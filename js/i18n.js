@@ -67,7 +67,7 @@ export const GUIDE = b(
 <h4>The world and its people</h4>
 <p>The land has 54 places in ten regions: villages and the capital of the Central Plains, ten sects (สำนัก) in the Sect Mountains, deep forests, high peaks, a neon megacity, the coast, the desert, haunted lands, the Castle of the Dark Lord and the Heavenly Realm. From age 12 you can travel for a little jade. Some places open only when you are older or stronger.</p>
 <p>Every place has someone to meet. Tap Talk to meet them, or wait and they will come to you. They can teach you an art, sell you goods, heal you, offer a bounty, or give you a task. Tasks ask you to carry a letter to another place, raise a stat, win rolls, or bring jade. Finish one for jade and a reward that fits the giver. You can carry three tasks at once.</p>
-<p>Choose Talk to chat. You get 3 to 5 replies, and when they ask you something (your name, what you seek, a riddle) you can also type your own answer, in English or Thai. People remember you: be kind and they become friends, pay more for tasks and may give you a gift. Mock them and they stop giving you work.</p>
+<p>Choose Talk to chat. Every step gives you two answers. People tell you their troubles, old stories, how they face long years, or test your skill, and each talk goes three steps deep, so it can end in 8 or more different ways: friendship, jade, treasure, an art, years of life, spirit, a curse or a darker heart. Some endings ask for a roll. People remember you: be kind and they become friends, pay more for tasks and may give you a gift.</p>
 <h4>Inventory</h4>
 <p>Your pack holds up to 24 things besides your dice items: potions to use, armor and charms to wear (they add to rolls), and treasures to sell for jade. You find them on the road, get them as rewards and buy them from merchants, smiths and healers.</p>
 <h4>Extending your life</h4>
@@ -102,7 +102,7 @@ export const GUIDE = b(
 <h4>โลกและผู้คน</h4>
 <p>แผ่นดินนี้มี 54 สถานที่ใน 10 ภูมิภาค ทั้งหมู่บ้านและเมืองหลวงแห่งที่ราบภาคกลาง สำนักสิบแห่งบนเทือกเขาสำนัก ป่าลึก ยอดเขาสูง มหานครนีออน ชายฝั่ง ทะเลทราย ดินแดนผีสิง ปราสาทจอมมาร และแดนสวรรค์ เมื่ออายุ 12 ปีคุณเดินทางได้โดยเสียหยกเล็กน้อย บางแห่งจะเปิดเมื่อคุณโตขึ้นหรือแข็งแกร่งขึ้น</p>
 <p>ทุกสถานที่มีผู้คนให้พบ แตะ "คุยกับ" เพื่อพบพวกเขา หรือรอให้พวกเขามาหาคุณเอง พวกเขาสอนวิชา ขายของ รักษาโรค ให้งานล่าค่าหัว หรือมอบภารกิจ ภารกิจมีทั้งนำจดหมายไปส่งอีกที่ เพิ่มค่าสถานะ ทอยชนะ หรือนำหยกมาให้ ทำสำเร็จจะได้หยกและรางวัลตามแบบของผู้ให้ภารกิจ รับภารกิจได้พร้อมกันสามอย่าง</p>
-<p>เลือก "พูดคุย" เพื่อสนทนา คุณจะมีคำตอบให้เลือก 3 ถึง 5 แบบ และเมื่อเขาถามคุณ (ชื่อ สิ่งที่แสวงหา หรือปริศนา) คุณพิมพ์ตอบเองได้ทั้งภาษาไทยและอังกฤษ ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้ ถ้าเยาะเย้ย เขาจะเลิกให้งานคุณ</p>
+<p>เลือก "พูดคุย" เพื่อสนทนา ทุกขั้นมีคำตอบให้เลือกสองแบบ ผู้คนจะเล่าเรื่องเดือดร้อน ตำนานเก่า วิธีรับมือกับกาลเวลา หรือขอทดสอบฝีมือคุณ แต่ละบทสนทนาลึกสามขั้น จึงจบได้ 8 แบบขึ้นไป ทั้งมิตรภาพ หยก สมบัติ วิชา อายุ จิตใจ คำสาป หรือใจที่มืดลง บางตอนจบต้องทอยลูกเต๋า ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้</p>
 <h4>กระเป๋า</h4>
 <p>กระเป๋าของคุณใส่ของได้ถึง 24 ชิ้น นอกจากไอเทมลูกเต๋า ทั้งยาที่ใช้ได้ ชุดเกราะและเครื่องรางที่สวมได้ (ช่วยเพิ่มแต้มทอย) และของมีค่าที่ขายเป็นหยกได้ หาได้ระหว่างทาง ได้เป็นรางวัล และซื้อได้จากพ่อค้า ช่างตีเหล็ก และหมอ</p>
 <h4>การยืดอายุขัย</h4>

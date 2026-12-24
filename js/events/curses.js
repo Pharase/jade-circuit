@@ -51,7 +51,9 @@ export default [
     when: S => (S.curses || []).length > 0 && (at('bell_town', 'stone_bell', 'peach_garden', 'flowing_cloud', 'celestial_stairs')(S) || Math.random() < 0.3),
     title: b('The exorcist monk', 'พระผู้ขับไล่'),
     text: S => cat(b('A monk with a string of peach-wood beads looks at you and frowns. “You carry ', 'พระรูปหนึ่งถือประคำไม้ท้อมองคุณแล้วขมวดคิ้ว "เจ้าแบกคำสาป '), String(S.curses.length), b(' curse(s). The newest is ', ' อย่างไว้ อย่างล่าสุดคือ'), CURSES[S.curses[S.curses.length - 1]].name, b('.”', '"')),
-    choices: S => { const id = S.curses[S.curses.length - 1], cost = 50 + 25 * S.curses.length; return [
+    choices: S => { const id = S.curses[S.curses.length - 1], cost = 50 + 25 * S.curses.length;
+      if (!id) return [{ label: b('Thank the monk', 'ขอบคุณพระ'), info: '', ai: 1, win: () => {} }];
+      return [
       { label: cat(b('Pay for the rite: ', 'จ่ายค่าพิธี: '), String(cost), b(' jade', ' หยก')), info: cat(b('Break ', 'ถอน'), CURSES[id].name), need: s => s.jade >= cost, ai: 1.6, win: () => { jade(-cost); liftCurse(id); } },
       { label: b('Endure the rite', 'อดทนผ่านพิธี'), info: b('Qi roll · free', 'ทอยปราณ · ไม่เสียเงิน'), check: { stat: 'qi', dc: 'hard' }, ai: 1.3, risk: 0.8, win: () => liftCurse(id), lose: () => health(-12, b('The curse fights back and the rite fails.', 'คำสาปต่อต้านและพิธีล้มเหลว')) },
       { label: b('Swallow the curse', 'กลืนคำสาปเข้าไป'), info: b('Turn it into power: +4 to a stat, the heart darkens', 'เปลี่ยนเป็นพลัง: สถานะ +4 ใจมืดลง'), ai: 0.5, win: () => { liftCurse(id); corrupt(18); add(pick(['body', 'mind', 'qi', 'charm']), 4); say(b('The monk steps back as the curse sinks into you and becomes yours.', 'พระถอยหนีเมื่อคำสาปจมลงในตัวคุณและกลายเป็นของคุณ')); } },

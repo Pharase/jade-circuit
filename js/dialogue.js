@@ -1,9 +1,12 @@
-// NPC conversations. Talking opens a small dialogue: the NPC speaks, you pick from 3 to 5 replies,
-// and some questions also take an answer typed in your own words (matched by keywords, English or Thai).
+// NPC conversations. Talking opens a small dialogue: the NPC speaks and you always pick from two answers.
+// Their stories are trees three steps deep (talks.js), each with 8 or more different endings.
+// (Typed answers below are kept for questions that may still ask one.)
 // NPCs remember you: how often you met, how much they like you (friend, -100 to 100), and gifts given.
 // To add a topic: add it to TOPICS. To add a typed question: add it to ASKS.
 import { G, say } from './state.js';
-import { add, jade, corrupt, loot, STAT_NAMES } from './status.js';
+import { add, jade, corrupt, loot, health, spirit, curse, learn, moreYears, STAT_NAMES } from './status.js';
+import { SKILLS } from './skills.js';
+import { TALKS } from './talks.js';
 import { PATHS, FORMS } from './paths.js';
 import { PLACES, REGIONS } from './world.js';
 import { pick } from './util.js';
@@ -114,28 +117,39 @@ export function talkChoices(p, S, ev) {
       lose: () => { befriend(p.id, -6); line(ev, p, b('You are a poor liar.', 'เจ้าโกหกไม่เก่งเลย')); ev.talk = { node: 'root' }; } },
     { label: b('Stay silent', 'นิ่งเงียบ'), info: '', keep: true, ai: 0.1, win: () => { befriend(p.id, -2); line(ev, p, b('Keep your secrets, then.', 'เก็บความลับไว้ก็ได้')); ev.talk = { node: 'root' }; } },
   ];
-  // root: 3 to 5 replies, each topic once per visit
-  const out = [];
-  if (m.friend >= 60 && !m.gift) out.push(say1('gift', { label: b('Accept their gift', 'รับของขวัญ'), info: b('For a close friend', 'สำหรับเพื่อนสนิท'), ai: 2, win: () => { m.gift = true; loot(); jade(15); line(ev, p, b('Take it. You have earned it, friend.', 'รับไปเถอะ เจ้าสมควรได้รับ สหาย')); } }));
-  if (!seen.place) out.push(say1('place', { label: b('Ask about this place', 'ถามเรื่องสถานที่นี้'), info: '', ai: 0.5, win: () => { befriend(p.id, 1); line(ev, p, LORE[p.region]); } }));
-  if (!seen.self) out.push(say1('self', { label: b('Ask about their life', 'ถามเรื่องชีวิตของเขา'), info: '', ai: 0.6, win: () => { befriend(p.id, 3); line(ev, p, SELF[n.role] || n.greet); } }));
-  if (!seen.seek && n.role !== 'darklord') out.push(say1('seek', { label: b('Ask for advice', 'ขอคำแนะนำ'), info: b('They ask you something · you can type', 'เขาจะถามคุณ · พิมพ์ตอบได้'), ai: 0.6, win: () => { ev.talk = { node: 'seek' }; line(ev, p, b('Advice? First tell me: what do you seek in this life?', 'คำแนะนำหรือ ก่อนอื่นบอกข้ามา เจ้าแสวงหาอะไรในชีวิตนี้')); } }));
-  if (!seen.riddle && RIDDLE_ROLES.includes(n.role)) out.push(say1('riddle', { label: b('Ask for a riddle', 'ขอปริศนา'), info: b('+Mind if you solve it · you can type', 'ไขได้ +ปัญญา · พิมพ์ตอบได้'), ai: 0.6, win: () => {
-    const r = Math.floor(Math.random() * RIDDLES.length);
-    ev.talk = { node: 'riddle', r, order: [0, 1, 2, 3].sort(() => Math.random() - 0.5) };
-    line(ev, p, RIDDLES[r].q);
-  } }));
-  if (!seen.name && !m.knowsName) out.push(say1('name', { label: b('Introduce yourself', 'แนะนำตัว'), info: b('You can type', 'พิมพ์ตอบได้'), ai: 0.5, win: () => { ev.talk = { node: 'name' }; line(ev, p, b('And who are you, stranger?', 'แล้วเจ้าเป็นใครกัน คนแปลกหน้า')); } }));
-  if (!seen.praise) out.push(say1('praise', { label: b('Pay them a compliment', 'ชมเชยเขา'), info: b('Charm roll · +friendship', 'ทอยเสน่ห์ · +มิตรภาพ'), check: { stat: 'charm', dc: 'easy' }, ai: 0.5, risk: 0.2,
-    win: () => { befriend(p.id, 6); line(ev, p, b('Ha! You flatter an old fool. Thank you.', 'ฮ่า! เจ้ายกยอคนแก่โง่ ๆ ขอบใจนะ')); },
-    lose: () => { befriend(p.id, -2); line(ev, p, b('…Was that meant to be kind?', '…นั่นตั้งใจจะชมหรือ')); } }));
-  if (!seen.rumor) out.push(say1('rumor', { label: b('Ask for news', 'ถามข่าวคราว'), info: '', ai: 0.4, win: () => {
+  if (T.node === 'tree') return treeChoices(p, S, ev);
+  // root: always two answers. A close friend's gift, then a conversation tree, then news
+  const first = [];
+  if (m.friend >= 60 && !m.gift) first.push(say1('gift', { label: b('Accept their gift', 'รับของขวัญ'), info: b('For a close friend', 'สำหรับเพื่อนสนิท'), ai: 2, win: () => { m.gift = true; loot(); line(ev, p, b('For you. Do not argue.', 'ของเจ้า ไม่ต้องเถียง')); } }));
+  const tree = nextTree(p, m, seen);
+  if (tree) first.push(say1('tree_' + tree, { label: b('Hear what is on their mind', 'ฟังเรื่องที่เขาอยากเล่า'), info: b('Two answers at each step · 8 or more endings', 'สองคำตอบในทุกขั้น · 8 ตอนจบขึ้นไป'), ai: 1.2,
+    win: () => { ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; line(ev, p, TALKS[tree].open); } }));
+  if (!first.length && !seen.rumor) first.push(say1('rumor', { label: b('Ask for news', 'ถามข่าวคราว'), info: '', ai: 0.4, win: () => {
     const o = pick(PLACES.filter(x => x.id !== p.id));
     line(ev, p, cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, ' (', REGIONS[o.region], b(') is looking for help.', ') กำลังหาคนช่วย')));
   } }));
-  if (!seen.insult) out.push(say1('insult', { label: b('Mock them', 'เยาะเย้ยเขา'), info: b('−friendship', '−มิตรภาพ'), ai: 0, win: () => { befriend(p.id, -10); corrupt(2); line(ev, p, b('Get out of my sight.', 'ไปให้พ้นหน้าข้า')); } }));
-  const pickN = out.slice(0, 4);
-  return [...pickN, done(ev, p)];
+  return [...first.slice(0, 1), done(ev, p)];
+}
+
+// A tree they have not told you this visit: their own kind of talk first, then the one you have heard least
+function nextTree(p, m, seen) {
+  const ok = Object.entries(TALKS).filter(([id, t]) => !seen['tree_' + id] && (!t.roles || t.roles.includes(p.npc.role)));
+  if (!ok.length) return null;
+  ok.sort((a, c) => (a[1].roles ? -1 : 0) - (c[1].roles ? -1 : 0) || ((m.trees || {})[a[0]] || 0) - ((m.trees || {})[c[0]] || 0) || Math.random() - 0.5);
+  return ok[0][0];
+}
+// The two answers at the current step of a conversation tree
+function treeChoices(p, S, ev) {
+  const T = ev.talk;
+  let node = TALKS[T.id];
+  for (const i of T.path) node = node.next[i];
+  const tools = { S, npc: p.npc, friend: n => befriend(p.id, n), jade, add, spirit, corrupt, health, loot, curse, learn: id => SKILLS[id] && learn(id), years: n => moreYears(n), win: () => { S.wins = (S.wins || 0) + 1; } };
+  return node.next.map((x, i) => {
+    if (x.next) return { label: x.label, info: x.info || '', keep: true, ai: 1 + Math.random() * 0.4, win: () => { T.path.push(i); line(ev, p, x.say); } };
+    const end = then => () => { then?.(tools); ev.talk = { node: 'root' }; };
+    return { label: x.label, info: x.info || '', keep: true, check: x.check, fight: x.fight, need: x.need, ai: (x.check ? 1.1 : 1) + Math.random() * 0.5, risk: x.check ? 0.8 : 0,
+      win: () => { end(x.fx)(); line(ev, p, x.say); }, lose: () => { end(x.bad)(); line(ev, p, x.badSay || b('That did not go well.', 'ไม่เป็นไปตามที่หวัง')); } };
+  });
 }
 
 // Answers, typed or picked

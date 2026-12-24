@@ -176,7 +176,7 @@ export function npcChoices(p, S, ev) {
     }));
   }
   out.push({
-    label: b('Talk', 'พูดคุย'), info: b('Chat with 3 to 5 replies; sometimes you can type your own answer', 'คุยกันด้วย 3 ถึง 5 คำตอบ บางครั้งพิมพ์ตอบเองได้'), ai: ev.used.talk ? 0 : 0.7, keep: true,
+    label: b('Talk', 'พูดคุย'), info: b('Two answers at each step, 8 or more endings', 'สองคำตอบในทุกขั้น มีตอนจบ 8 แบบขึ้นไป'), ai: ev.used.talk ? 0 : 0.7, keep: true,
     win: () => { ev.used.talk = true; ev.talk = { node: 'root' }; },
   });
   return [...out, ...services(p, S, ev), leave];
