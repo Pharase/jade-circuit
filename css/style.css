@@ -322,3 +322,12 @@ button.quest.open b{display:block}
 .qhud i{font-style:normal;color:var(--gold);flex:0 0 auto}
 .qhud span{overflow:hidden;text-overflow:ellipsis}
 html.th .qhud{font-size:clamp(11px,1.6vw,15px)}
+/* title page: content never hides above the top; species fill a fixed grid, more go to pages */
+.tbox{justify-content:flex-start;overflow:hidden}
+.tbox>:first-child{margin-top:auto}
+.tbox>:last-child{margin-bottom:auto}
+.species{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
+.species button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:64px}
+.species button b{font-weight:400;color:var(--ink)}
+.species button.on b{color:var(--gold)}
+@media (max-width:640px){.species{grid-template-columns:repeat(2,minmax(0,1fr))}.species button{min-height:52px}}

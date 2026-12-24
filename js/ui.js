@@ -45,9 +45,11 @@ function applyLang() {
 // ---- title page ----
 function renderTitle() {
   $('contBox').style.display = hasSave() ? '' : 'none';
+  if (!SPECIES[pickedSpecies]) pickedSpecies = 'human';
   setList('speciesBox', Object.entries(SPECIES).map(([k, s]) =>
-    '<button data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'));
-  requestAnimationFrame?.(() => fit($('title'), ['speciesBox']));
+    '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
+  const box = document.querySelector('.tbox');
+  if (box) fit(box, ['speciesBox']); else requestAnimationFrame?.(() => fit(document.querySelector('.tbox'), ['speciesBox']));
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
@@ -243,7 +245,12 @@ export function initUI() {
   $('nameIn').value = randomName();
   // title page
   document.addEventListener('click', ev => { const bt = ev.target.closest('[data-lang]'); if (bt) { setLang(bt.dataset.lang); applyLang(); } });
-  $('speciesBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-sp]'); if (bt) { pickedSpecies = bt.dataset.sp; renderTitle(); } });
+  $('speciesBox').addEventListener('click', ev => {
+    const bt = ev.target.closest('[data-sp]'); if (!bt) return;
+    pickedSpecies = bt.dataset.sp;
+    $('speciesBox').querySelectorAll?.('[data-sp]').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); });
+    setList('speciesBox', Object.entries(SPECIES).map(([k, s]) => '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
+  });
   $('randName').addEventListener('click', () => { $('nameIn').value = randomName(); });
   $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });
   $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });

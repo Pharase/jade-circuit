@@ -5,9 +5,10 @@
 const P = {};
 const $ = id => document.getElementById(id);
 
-export function setList(id, items, empty = '') {
-  const p = (P[id] ||= { page: 0, size: 999 });
-  p.items = items; p.empty = empty;
+export function setList(id, items, empty = '', max = 999) {
+  const p = (P[id] ||= { page: 0, size: max });
+  p.items = items; p.empty = empty; p.max = max;
+  if (p.size > max) p.size = max;
   draw(id);
 }
 export function draw(id) {
@@ -24,7 +25,7 @@ const over = box => box.scrollHeight > box.clientHeight + 1;
 export function fit(box, ids) {
   if (!box || !box.clientHeight) return;
   box.classList.remove('squeeze');
-  for (const id of ids) if (P[id]) { P[id].size = 999; draw(id); }
+  for (const id of ids) if (P[id]) { P[id].size = P[id].max || 999; draw(id); }
   let guard = 80;
   while (over(box) && guard--) {
     const shown = id => Math.min(P[id].size, P[id].items.length);
