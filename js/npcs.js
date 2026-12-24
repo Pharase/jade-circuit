@@ -123,7 +123,7 @@ function services(p, S, ev) {
   }]);
   if (n.role === 'guard') out.push(['bounty', {
     label: b('Take a bounty', 'รับงานล่าค่าหัว'), info: cat(b('Body roll · win ', 'ทอยกาย · ชนะได้ '), String(15 * t), ' ', b('jade', 'หยก')),
-    check: { stat: 'body', dc: t >= 3 ? 'heroic' : 'hard' }, ai: 1, risk: 1,
+    check: { stat: 'body', dc: t >= 3 ? 'heroic' : 'hard' }, ai: 1, risk: 1, fight: true,
     win: () => jade(15 * t), lose: () => health(-12, b('The outlaw gets away and leaves you bleeding.', 'คนร้ายหนีไปได้ และทิ้งบาดแผลไว้ให้คุณ')),
   }]);
   if (n.role === 'elder') out.push(['story', {
@@ -141,7 +141,7 @@ function services(p, S, ev) {
   if (n.role === 'darklord') {
     out.push(['duel', {
       label: b('Challenge the Dark Lord', 'ท้าดวลจอมมาร'), info: b('The hardest fight in the land', 'ศึกที่ยากที่สุดในแผ่นดิน'),
-      check: { stat: 'body', dc: 'mythic' }, ai: 1, risk: 5,
+      check: { stat: 'body', dc: 'mythic' }, ai: 1, risk: 5, fight: true,
       win: () => { flag('darklordSlain'); cutscene('victory', b('The Dark Lord falls', 'จอมมารล่มสลาย'), b('The land is free', 'แผ่นดินเป็นอิสระ')); jade(500); add('body', 8); add('qi', 8); corrupt(-50); G.anim.glow = 1; remember(b('You defeat the Dark Lord. The castle falls silent.', 'คุณปราบจอมมารได้ ปราสาทเงียบสงัดลง')); },
       lose: () => { corrupt(15); health(-55, b('The Dark Lord throws you from the castle walls.', 'จอมมารเหวี่ยงคุณตกจากกำแพงปราสาท')); },
     }]);

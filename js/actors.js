@@ -54,7 +54,7 @@ export function heroLook(S = G.S) {
 
 export function drawHero(cx, t, walking) {
   const A = G.anim, S = G.S, look = heroLook(S);
-  const lx = Math.round(-A.hurt * 5 + Math.sin(A.lunge * Math.PI) * 18);
+  const lx = Math.round(-A.hurt * 5 + Math.sin(A.lunge * Math.PI) * 18 + (A.dx || 0));
   const f = Math.floor(t * 8) % 3;
   let name = A.lunge > 0 && hasSprite(look + '_strike') ? look + '_strike' : look + '_run' + (walking ? f : 1);
   if (!hasSprite(name)) name = look + '_run0';
@@ -74,7 +74,7 @@ export function drawHero(cx, t, walking) {
 
 export function drawEntity(cx, e, t) {
   const A = G.anim;
-  const dx = Math.round(A.foeHit * 4);
+  const dx = Math.round(A.foeHit * 4 + (A.ex || 0));
   const float = e.sprite === 'orb' ? 10 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'drone' ? 9 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'jiangshi' ? Math.round(Math.abs(Math.sin(t * 4)) * 4) : 0;
   const [w] = spriteSize(e.sprite);
   const x = e.x + dx;

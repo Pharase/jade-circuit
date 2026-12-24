@@ -12,7 +12,9 @@ export const G = {
   wait: 0,          // time spent deciding (for Auto)
   roll: null,       // the dice roll in progress
   cut: null,        // a cutscene playing (see cutscene.js)
-  anim: { lunge: 0, hurt: 0, foeHit: 0, glow: 0 },
+  anim: { lunge: 0, hurt: 0, foeHit: 0, glow: 0, dx: 0, ex: 0, shake: 0 },
+  vs: null,         // a boss's VS intro
+  fight: null,      // a fight animation after a roll
   best: 0,
   ach: {},          // achievements earned in any life: id -> true
   hooks: { ui() {}, log() {}, dead() {}, tick() {}, toast() {}, saved() {} },  // set by ui.js

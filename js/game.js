@@ -11,6 +11,7 @@ import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
 import { save, clearSave } from './save.js';
 import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
+import { bossArrives, updateCombat, fightResult, isFight, drawVs, drawVsText } from './combat.js';
 
 const ROLL_TIME = 0.9, RESULT_TIME = 1.1, AUTO_DELAY = 1.0, ARRIVE_SPEED = RUN_SPEED * 3;
 
@@ -79,7 +80,7 @@ function update(dt) {
   const e = G.ent;
   if (e && !e.leaving && G.mode === 'live') {
     e.x -= ARRIVE_SPEED * dt;
-    if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; G.hooks.ui(); }
+    if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; bossArrives(G.event); G.hooks.ui(); }
   }
   if (e && e.leaving) {
     e.fade = (e.fade ?? 1) - dt * 1.5; e.x -= RUN_SPEED * dt;
@@ -89,7 +90,8 @@ function update(dt) {
     G.wait += dt;
     if (G.wait > AUTO_DELAY) { const p = aiPick(); if (p && G.mode === 'decide') choose(p.c, p.it); }
   }
-  for (const k in G.anim) G.anim[k] = Math.max(0, G.anim[k] - dt * 2);
+  for (const k of ['lunge', 'hurt', 'foeHit', 'glow']) G.anim[k] = Math.max(0, G.anim[k] - dt * 2);
+  updateCombat(dt);
   const R = G.roll;
   if (R) {
     R.t += dt;
@@ -97,7 +99,8 @@ function update(dt) {
       R.done = true;
       afterRoll(R.win);
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
-      if (R.win) { if (R.stat === 'body') { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
+      if (isFight(G.event, R.a)) fightResult(R.win);
+      if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
       else R.a.lose?.(R.total);
       G.hooks.ui();
     }
@@ -115,12 +118,15 @@ function render(dt, realDt) {
     drawSparks(lx, dt);
   }
   drawWeather(lx, realDt, T, scene);
-  if (!title) { if (G.cut) drawCut(lx, T); else if (G.mode === 'decide' || G.mode === 'rolling') drawStage(lx, T); }
+  if (!title) { if (G.cut) drawCut(lx, T); else if (G.mode === 'decide' || G.mode === 'rolling') drawStage(lx, T); drawVs(lx); }
   drawRollPixels(lx);
   sx.imageSmoothingEnabled = false;
-  sx.drawImage(low, 0, 0, W * ZOOM, H * ZOOM);
+  const sh = (G.anim.shake || 0) * 6, ox = sh ? Math.round((Math.random() - 0.5) * sh) : 0, oy = sh ? Math.round((Math.random() - 0.5) * sh) : 0;
+  if (sh) { sx.fillStyle = '#05070f'; sx.fillRect(0, 0, W * ZOOM, H * ZOOM); }
+  sx.drawImage(low, ox, oy, W * ZOOM, H * ZOOM);
   drawFloats(sx, dt);
   drawCutText(sx);
+  drawVsText(sx);
   drawRollText(sx);
   G.hooks.roll?.(rollWords());
 }
