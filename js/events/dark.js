@@ -2,6 +2,7 @@
 import { G, remember, say } from '../state.js';
 import { add, health, jade, flag, learn, advance, setPath, moreYears, corrupt, gainWeapon, heartShattering } from '../status.js';
 import { PATHS } from '../paths.js';
+import { hasKind } from '../species.js';
 import { b, cat } from '../i18n.js';
 
 export default [
@@ -62,13 +63,13 @@ export default [
   },
   // ---- species ----
   {
-    id: 'fox_tail', age: [30, 99999], repeat: true, gap: 30, sprite: 'orb', scene: 'bamboo', when: S => S.species === 'foxkin' && !S.flags.nineTails,
+    id: 'fox_tail', age: [30, 99999], repeat: true, gap: 30, sprite: 'orb', scene: 'bamboo', when: S => hasKind(S, 'foxkin') && !S.flags.nineTails,
     title: b('A new tail', 'หางใหม่'),
     text: b('Every few decades a fox-kin may grow another tail, if their spirit is strong.', 'ทุกไม่กี่ทศวรรษ เผ่าจิ้งจอกอาจงอกหางใหม่ หากวิญญาณแข็งแกร่ง'),
     choices: [{ label: b('Meditate under the moon', 'ทำสมาธิใต้แสงจันทร์'), info: b('Qi roll: +Charm, years', 'ทอยปราณ +เสน่ห์ +อายุ'), check: { stat: 'qi', dc: 'hard' }, win: () => { const t = (G.S.flags.tails || 1) + 1; flag('tails', t); add('charm', 4); moreYears(30); if (t >= 9) { flag('nineTails'); remember(b('You grow your ninth tail.', 'คุณงอกหางที่เก้า')); } else say(cat(b('You now have ', 'ตอนนี้คุณมี '), String(t), b(' tails.', ' หาง'))); }, lose: () => add('qi', 1), ai: 3 }],
   },
   {
-    id: 'dragon_wake', age: [25, 99999], sprite: 'orb', scene: 'mountain', when: S => S.species === 'dragon' && !S.flags.dragonAwake,
+    id: 'dragon_wake', age: [25, 99999], sprite: 'orb', scene: 'mountain', when: S => hasKind(S, 'dragon') && !S.flags.dragonAwake,
     title: b('The dragon stirs', 'มังกรตื่น'),
     text: b('Scales rise along your arms. The blood of your ancestors wants out.', 'เกล็ดผุดขึ้นตามแขน สายเลือดบรรพบุรุษต้องการออกมา'),
     choices: [

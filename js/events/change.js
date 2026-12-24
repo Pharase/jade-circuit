@@ -2,11 +2,11 @@
 // a few strange ones can happen anywhere. Your stats shift and your lifespan follows the new blood.
 import { G, say, remember } from '../state.js';
 import { add, health, jade, corrupt, mutate, moreYears } from '../status.js';
-import { SPECIES } from '../species.js';
+import { SPECIES, blocked } from '../species.js';
 import { b, cat } from '../i18n.js';
 
 const at = (...ids) => S => ids.includes(S.place);
-const not = id => S => S.species !== id;
+const not = id => S => !blocked(S, id);
 const rare = (p = 0.35) => () => Math.random() < p;
 const and = (...fs) => S => (S.flags.mutations || 0) < 3 && fs.every(f => f(S));
 const resist = (txt = b('You hold on to who you are.', 'คุณยึดมั่นในตัวตนเดิม')) => ({ label: b('Refuse the change', 'ปฏิเสธการเปลี่ยนแปลง'), info: b('Stay as you are', 'คงเป็นตัวเดิม'), ai: 0.8, win: () => say(txt) });
@@ -82,7 +82,7 @@ export default [
     title: b('A falling star', 'ดาวตก'),
     text: b('A star falls in a field near you. Its light is warm and humming, and it seems to be waiting for you.', 'ดาวดวงหนึ่งตกลงในทุ่งใกล้ตัวคุณ แสงของมันอบอุ่นและส่งเสียงฮัม ราวกับกำลังรอคุณอยู่'),
     choices: S => {
-      const to = Object.keys(SPECIES).filter(k => k !== S.species && k !== 'human' && SPECIES[k].start !== false).sort(() => Math.random() - 0.5)[0];
+      const to = Object.keys(SPECIES).filter(k => k !== 'human' && SPECIES[k].start !== false && !blocked(S, k)).sort(() => Math.random() - 0.5)[0];
       return [
         { label: b('Touch the star', 'สัมผัสดวงดาว'), info: b('Luck roll · your blood may change into something new', 'ทอยโชค · สายเลือดอาจเปลี่ยนเป็นสิ่งใหม่'), check: { dc: 'medium' }, ai: 1, risk: 0.5,
           win: () => mutate(to), lose: () => { health(-8); add('mind', 2); say(b('The star burns your hand and fades.', 'ดาวเผามือคุณแล้วดับไป')); } },

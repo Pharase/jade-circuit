@@ -3,7 +3,7 @@ import { G } from './state.js';
 import { GY, HX, C } from './config.js';
 import { drawSprite, spriteSize, hasSprite } from './sprites.js';
 import { lifeStage } from './status.js';
-import { SPECIES } from './species.js';
+import { SPECIES, kinds } from './species.js';
 import { WEAPONS } from './weapons.js';
 
 function shadow(cx, x, w) {
@@ -69,8 +69,7 @@ export function drawHero(cx, t, walking) {
   const auraColor = look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : look === 'immortal' || A.glow > 0 ? C.gold : S.corruption >= 70 || look === 'demon' ? '#ff4d6d' : null;
   if (auraColor) aura(cx, x, y - h / 2, auraColor, t);
   drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1 });
-  const mark = SPECIES[S.species]?.mark;
-  if (mark && look !== 'lich' && look !== 'digital') MARKS[mark](cx, x, y - h, t, h);
+  if (look !== 'lich' && look !== 'digital') for (const k of kinds(S)) { const mark = SPECIES[k]?.mark; if (mark) MARKS[mark](cx, x, y - h, t, h); }
   if (S.age >= 10 && look !== 'digital') weaponArt(cx, S.weapon, x, y, t);
   if (A.lunge > 0) slash(cx, x + 8, GY - 12, A.lunge, WEAPONS[S.weapon]?.color || C.jade);
 }

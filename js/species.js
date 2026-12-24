@@ -17,3 +17,32 @@ export const SPECIES = {
   yaoguai: { name: b('Beast demon', 'อสูรปีศาจ'), desc: b('A thousand-year beast in human skin. +250 years.', 'สัตว์อสูรพันปีในร่างมนุษย์ อายุ +250 ปี'), years: 250, stats: { body: 7, qi: 6, charm: -5 }, mark: 'tusks', corrupt: 1.5, start: false },
   synth: { name: b('Synth-born', 'กำเนิดสังเคราะห์'), desc: b('Grown in a lab. Sharp mind, +40 years, weak qi.', 'ถูกเพาะในห้องแล็บ สมองเฉียบคม อายุ +40 ปี ลมปราณอ่อน'), years: 40, stats: { mind: 8, qi: -4 }, mark: 'visor' },
 };
+
+// ---- mixing species ----
+// You keep your birth species and gain others on top (S.traits). Some mixes are impossible:
+// a steel body has no blood for a vampire or werewolf, the two bloods reject each other,
+// the dead and the digital cannot change, and metal keeps the mountain mist out.
+export const BLOOD = ['vampire', 'werewolf'];
+export const kinds = S => [S.species, ...(S.traits || [])];
+export const hasKind = (S, id) => kinds(S).includes(id);
+export const steel = S => (S.cyber || 0) >= 5 || S.form === 'digital';
+export function blocked(S, id) {
+  if (id === 'human') return S.species === 'human' && !(S.traits || []).length ? b('You are already human.', 'คุณเป็นมนุษย์อยู่แล้ว') : null;
+  if (hasKind(S, id)) return b('That blood already runs in you.', 'สายเลือดนี้อยู่ในตัวคุณแล้ว');
+  if (S.form === 'digital') return b('A mind in the net has no body to change.', 'จิตในเครือข่ายไม่มีร่างให้เปลี่ยน');
+  if (BLOOD.includes(id) && steel(S)) return b('Your steel body has no blood to turn.', 'ร่างเหล็กของคุณไม่มีเลือดให้เปลี่ยน');
+  if (BLOOD.includes(id) && S.form === 'lich') return b('Dead flesh cannot be bitten into new life.', 'ร่างที่ตายแล้วไม่อาจถูกกัดให้มีชีวิตใหม่');
+  if ((id === 'vampire' && hasKind(S, 'werewolf')) || (id === 'werewolf' && hasKind(S, 'vampire'))) return b('Vampire and wolf blood reject each other.', 'เลือดแวมไพร์และหมาป่าไม่อาจอยู่ร่วมกัน');
+  if (id === 'spirit' && (S.cyber || 0) >= 3) return b('Too much metal in you for the mist to take hold.', 'โลหะในร่างมากเกินกว่าที่หมอกจะซึมเข้า');
+  if (id === 'spirit' && hasKind(S, 'synth')) return b('A lab-grown body cannot hold a mountain spirit.', 'ร่างเพาะเลี้ยงไม่อาจรับวิญญาณภูเขา');
+  if (id === 'synth' && hasKind(S, 'spirit')) return b('Spirit flesh will not take a grown body.', 'ร่างวิญญาณไม่รับร่างเพาะเลี้ยง');
+  return null;
+}
+// The strongest blood counts in full, every other one adds half its years
+export const speciesYears = S => Math.round(kinds(S).map(k => SPECIES[k]?.years || 0).sort((a, c) => c - a).reduce((s, y, i) => s + (i ? y / 2 : y), 0));
+export const speciesCorrupt = S => kinds(S).reduce((s, k) => s + (SPECIES[k]?.corrupt || 0), 0);
+export function speciesName(S) {
+  const ks = kinds(S).filter((k, i) => i === 0 || k !== 'human'), parts = ks.map(k => SPECIES[k].name);
+  if (S.cyber) parts.push(b('Cyborg ' + S.cyber + '/5', 'ไซบอร์ก ' + S.cyber + '/5'));
+  return parts.reduce((a, p, i) => (i ? { en: a.en + ' · ' + p.en, th: a.th + ' · ' + (p.th || p.en) } : { en: p.en, th: p.th || p.en }), { en: '', th: '' });
+}

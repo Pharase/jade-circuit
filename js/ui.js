@@ -8,7 +8,7 @@ import { choicesFor } from './map.js';
 import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
-import { SPECIES } from './species.js';
+import { SPECIES, speciesName } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -75,7 +75,7 @@ export function refresh() {
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
-  $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(SPECIES[S.species].name);
+  $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(speciesName(S));
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';

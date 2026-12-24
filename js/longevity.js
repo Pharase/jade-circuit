@@ -3,7 +3,7 @@
 //   and the immortal arts (high peaks and heaven). Each opens as a scene with a roll.
 // To add one: add an entry to WAYS with where(S), info(S) and choices(S).
 import { G, say, remember } from './state.js';
-import { add, health, jade, corrupt, moreYears, learn, yearTick, lifespan } from './status.js';
+import { add, health, jade, corrupt, moreYears, learn, yearTick, lifespan, steelBody } from './status.js';
 import { SKILLS } from './skills.js';
 import { PLACE, REGIONS } from './world.js';
 import { cutscene } from './cutscene.js';
@@ -33,7 +33,7 @@ export const WAYS = {
       return [{
         label: cat(b('Undergo surgery: ', 'เข้ารับการผ่าตัด: '), CYBER_NAME[l]), info: cat(String(cost), b(' jade · Mind roll · +', ' หยก · ทอยปัญญา · +'), String(yrs), b(' years', ' ปี')),
         check: { stat: 'mind', dc }, need: s => s.jade >= cost, ai: 1.6, risk: 1.5,
-        win: () => { jade(-cost); S.cyber = l + 1; moreYears(yrs); add('body', 2); add('charm', -1); corrupt(3); cutscene('form', CYBER_NAME[l], cat('+', String(yrs), b(' years of life', ' ปีแห่งชีวิต'))); remember(cat(b('You get ', 'คุณได้รับ'), CYBER_NAME[l], b('. Lifespan: ', ' อายุขัย: '), String(lifespan()))); },
+        win: () => { jade(-cost); S.cyber = l + 1; if (S.cyber >= CYBER.length) steelBody(); moreYears(yrs); add('body', 2); add('charm', -1); corrupt(3); cutscene('form', CYBER_NAME[l], cat('+', String(yrs), b(' years of life', ' ปีแห่งชีวิต'))); remember(cat(b('You get ', 'คุณได้รับ'), CYBER_NAME[l], b('. Lifespan: ', ' อายุขัย: '), String(lifespan()))); },
         lose: () => { jade(-Math.floor(cost / 2)); health(-18, b('Your body rejects the part.', 'ร่างกายของคุณปฏิเสธชิ้นส่วนนั้น')); },
       }, leave];
     },

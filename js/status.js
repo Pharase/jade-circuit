@@ -6,7 +6,7 @@ import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS, skillBonus, skillYears } from './skills.js';
-import { SPECIES } from './species.js';
+import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, BLOOD } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
@@ -26,7 +26,7 @@ export const STAGE_NAMES = { baby: b('Baby', 'ทารก'), child: b('Child', 
 // ---- reading the life ----
 export function lifespan(S = G.S) {
   const sickYears = S.sick.reduce((s, x) => s + x.years, 0);
-  return Math.max(1, BASE_LIFESPAN + (SPECIES[S.species]?.years || 0) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears - sickYears);
+  return Math.max(1, BASE_LIFESPAN + speciesYears(S) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears - sickYears);
 }
 export function decay(S = G.S) { return Math.min(PATHS[S.path].decay(S.rank), FORMS[S.form].decay); }
 export function lifeStage(age = G.S.age) {
@@ -163,16 +163,33 @@ export function promote() {
   cutscene('promote', jobRank(S), JOBS[S.job].name);
   remember(cat(b('You are promoted to ', 'คุณได้เลื่อนตำแหน่งเป็น'), jobRank(S), '.'));
 }
-// A change of species in the middle of life: the old blood's gifts fade and the new one's arrive
+// A change of species in the middle of life. New blood is added on top of the old (S.traits);
+// a few mixes are impossible (see blocked in species.js). 'human' washes every other blood away.
+const stats = (id, sign) => { for (const [k, v] of Object.entries(SPECIES[id]?.stats || {})) add(k, sign * v); };
+export function loseKind(id, why) {
+  const S = G.S;
+  if (!kinds(S).includes(id)) return;
+  stats(id, -1);
+  if (S.species === id) S.species = 'human'; else S.traits = S.traits.filter(k => k !== id);
+  if (why) remember(why);
+}
 export function mutate(id) {
-  const S = G.S, from = SPECIES[S.species], to = SPECIES[id];
-  if (!to || S.species === id) return;
-  for (const [k, v] of Object.entries(from.stats || {})) add(k, -v);
-  for (const [k, v] of Object.entries(to.stats || {})) add(k, v);
-  S.species = id; S.flags.mutations = (S.flags.mutations || 0) + 1;
+  const S = G.S, to = SPECIES[id];
+  if (!to) return false;
+  const no = blocked(S, id);
+  if (no) { say(cat(b('The change does not take: ', 'การเปลี่ยนแปลงไม่เกิดขึ้น: '), no)); return false; }
+  S.traits ||= [];
+  if (id === 'human') { for (const k of kinds(S)) if (k !== 'human') stats(k, -1); S.species = 'human'; S.traits = []; }
+  else { stats(id, 1); if (S.species === 'human' && !S.traits.length) S.species = id; else S.traits.push(id); }
+  S.flags.mutations = (S.flags.mutations || 0) + 1;
   cutscene('mutate', to.name, b('Your blood changes', 'สายเลือดของคุณเปลี่ยนไป'));
   G.anim.glow = 1; sparks(HX, GY - 14, C.violet, 30);
   remember(cat(b('Your body changes. You are now ', 'ร่างกายของคุณเปลี่ยนไป ตอนนี้คุณคือ'), to.name, b('. Lifespan: ', ' อายุขัย: '), String(lifespan()), b(' years.', ' ปี')));
+  return true;
+}
+// A fully steel body has no blood left for a vampire or a werewolf
+export function steelBody() {
+  for (const k of BLOOD) loseKind(k, b('The last of your blood is replaced with coolant. The old hunger is gone.', 'เลือดหยดสุดท้ายถูกแทนที่ด้วยน้ำยาหล่อเย็น ความหิวกระหายเดิมหายไป'));
 }
 export function deposit(n) { const S = G.S; n = Math.min(n, S.jade); S.jade -= n; S.bank += n; G.hooks.ui(); }
 export function withdraw() { const S = G.S; S.jade += S.bank; S.bank = 0; G.hooks.ui(); }
@@ -232,7 +249,7 @@ export function yearTick() {
   S.jade = Math.max(0, S.jade + income(S) - upkeep(S));
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
   // the heart heals slowly, a cursed weapon darkens it
-  if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + (SPECIES[S.species]?.corrupt || 0) * 0.3 + gearCorrupt(S), 0, 100);
+  if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + speciesCorrupt(S) * 0.3 + gearCorrupt(S), 0, 100);
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);

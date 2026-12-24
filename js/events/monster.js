@@ -3,19 +3,19 @@
 // A pure spring in heaven (change.js) can still make you human again.
 import { G, say, remember } from '../state.js';
 import { add, health, jade, corrupt, mutate, moreYears, loot, sicken } from '../status.js';
-import { SPECIES } from '../species.js';
+import { SPECIES, hasKind, blocked } from '../species.js';
 import { b, cat } from '../i18n.js';
 
 const at = (...ids) => S => ids.includes(S.place);
 const can = S => (S.flags.mutations || 0) < 3;
-const is = id => S => S.species === id;
+const is = id => S => hasKind(S, id);
 const becomes = (id, how) => () => { mutate(id); remember(how); };
 
 export default [
   // ---- vampire ----
   {
     id: 'vampire_bite', age: [16, 99999], repeat: true, gap: 50, weight: 1.5, sprite: 'vampire', scene: 'old_cemetery',
-    when: S => can(S) && !['vampire'].includes(S.species) && (at('old_cemetery', 'ghost_village', 'bone_pagoda', 'blood_wastes', 'lower_slums')(S) || Math.random() < 0.04),
+    when: S => can(S) && !blocked(S, 'vampire') && (at('old_cemetery', 'ghost_village', 'bone_pagoda', 'blood_wastes', 'lower_slums')(S) || Math.random() < 0.04),
     title: b('A pale stranger', 'คนแปลกหน้าผู้ซีดเซียว'),
     text: b('A noble in black silk steps out of the fog. “Eternity is so lonely. Let me share it with you.” His smile shows two long fangs.', 'ขุนนางในชุดไหมดำก้าวออกจากหมอก "นิรันดร์ช่างเปล่าเปลี่ยว ให้ข้าแบ่งปันมันกับเจ้าเถิด" รอยยิ้มของเขาเผยเขี้ยวยาวสองซี่'),
     choices: [
@@ -45,7 +45,7 @@ export default [
   // ---- werewolf ----
   {
     id: 'wolf_bite', age: [12, 99999], repeat: true, gap: 50, weight: 1.5, sprite: 'werewolf', scene: 'ancient_pines',
-    when: S => can(S) && S.species !== 'werewolf' && (at('ancient_pines', 'rot_swamp', 'fern_valley', 'whisper_bamboo', 'eagle_cliff')(S) || Math.random() < 0.04),
+    when: S => can(S) && !blocked(S, 'werewolf') && (at('ancient_pines', 'rot_swamp', 'fern_valley', 'whisper_bamboo', 'eagle_cliff')(S) || Math.random() < 0.04),
     title: b('Howling under the full moon', 'เสียงหอนใต้จันทร์เต็มดวง'),
     text: b('Something huge and grey crashes out of the trees, half man and half wolf, eyes like lanterns.', 'บางสิ่งขนาดใหญ่สีเทาพุ่งออกจากแนวไม้ ครึ่งคนครึ่งหมาป่า ดวงตาดั่งโคมไฟ'),
     choices: [
@@ -73,7 +73,7 @@ export default [
   // ---- beast demon (yaoguai) ----
   {
     id: 'beast_core', age: [16, 99999], repeat: true, gap: 60, weight: 1.5, sprite: 'yaoguai', scene: 'dragon_spine',
-    when: S => can(S) && S.species !== 'yaoguai' && (at('dragon_spine', 'west_desert', 'buried_tomb', 'rot_swamp', 'demon_gate')(S) || Math.random() < 0.03),
+    when: S => can(S) && !blocked(S, 'yaoguai') && (at('dragon_spine', 'west_desert', 'buried_tomb', 'rot_swamp', 'demon_gate')(S) || Math.random() < 0.03),
     title: b('The thousand-year beast', 'อสูรพันปี'),
     text: b('A great beast lies dead in the rocks, and in its chest glows a beast core, the crystal of a thousand years of demonic qi.', 'อสูรร่างยักษ์นอนตายอยู่ท่ามกลางโขดหิน ในอกของมันเรืองแสงด้วยแก่นอสูร ผลึกปราณปีศาจที่สั่งสมมาพันปี'),
     choices: [
