@@ -1,7 +1,7 @@
 // The page around the canvas: title page, guide, achievements, character sheet, event card,
 // items, martial arts, weapons, money, fate die and pace.
 import { G, randomName } from './state.js';
-import { DICE, DIE_COST } from './config.js';
+import { DICE, DIE_COST, VERSION } from './config.js';
 import { ITEMS } from './items.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
@@ -268,6 +268,7 @@ export function initUI() {
     ev.stopPropagation(); turn(bt.dataset.pg, +bt.dataset.d);
   }, true);
   if (typeof window !== 'undefined') window.addEventListener?.('resize', () => { refresh(); renderTitle(); });
+  $('version').textContent = 'v' + VERSION;
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
   for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); fit($('guideModal').querySelector('.mbox'), ['guideText']); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });

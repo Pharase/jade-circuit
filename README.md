@@ -24,6 +24,10 @@ or an immortal.
 - Jobs and paths pay jade each year, living costs take some back, and the bank pays 5% a year.
 - Achievements carry over across every life. The in-game guide explains it all.
 
+## Version
+
+The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.0.0.
+
 ## Screen layout
 
 Everything fits on one screen with no page scrolling: a slim top bar (name, age, health, jade), the scene, one fixed panel, and a bottom nav bar with Play, World, Me, Bag, Work and Fate, and a menu button at the top right for the guide, achievements, language, full screen and the title page. Only the panel you pick is shown. On wide screens and phones held sideways the panel sits beside the scene.

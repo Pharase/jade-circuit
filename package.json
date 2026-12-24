@@ -1,1 +1,9 @@
-{ "name": "jade-circuit", "private": true, "type": "module", "scripts": { "start": "npx serve ." } }
+{
+  "name": "jade-circuit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "version": "1.0.0"
+}
