@@ -1,20 +1,28 @@
-// The body and the life: stats, health, sickness, lifespan, paths, forms, death.
-// Events change the life only through these helpers.
+// The body and the life: stats, health, sickness, lifespan, paths, forms, corruption,
+// martial arts, weapons, money, quests and death. Events change the life only through these helpers.
 import { G, say, remember } from './state.js';
-import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C } from './config.js';
+import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C, CORRUPTION } from './config.js';
 import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS, skillBonus, skillYears } from './skills.js';
+import { SPECIES } from './species.js';
+import { WEAPONS } from './weapons.js';
+import { JOBS, BANK_RATE, income, upkeep } from './money.js';
+import { QUESTS, currentQuest } from './quests.js';
+import { ACHIEVEMENTS } from './achievements.js';
+import { saveAchievements } from './save.js';
 import { pick } from './util.js';
+import { b, cat, L, UI } from './i18n.js';
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const STAT_NAMES = { body: 'Body', mind: 'Mind', qi: 'Qi', charm: 'Charm' };
+const clamp = (v, a, c) => Math.max(a, Math.min(c, v));
+export const STAT_NAMES = { body: b('Body', 'กาย'), mind: b('Mind', 'ปัญญา'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
+export const STAGE_NAMES = { baby: b('Baby', 'ทารก'), child: b('Child', 'เด็ก'), teen: b('Youth', 'วัยรุ่น'), adult: b('Adult', 'ผู้ใหญ่'), elder: b('Elder', 'ผู้เฒ่า') };
 
 // ---- reading the life ----
 export function lifespan(S = G.S) {
   const sickYears = S.sick.reduce((s, x) => s + x.years, 0);
-  return Math.max(1, BASE_LIFESPAN + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears - sickYears);
+  return Math.max(1, BASE_LIFESPAN + (SPECIES[S.species]?.years || 0) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears - sickYears);
 }
 export function decay(S = G.S) { return Math.min(PATHS[S.path].decay(S.rank), FORMS[S.form].decay); }
 export function lifeStage(age = G.S.age) {
@@ -24,13 +32,14 @@ export function lifeStage(age = G.S.age) {
   if (age < 60) return 'adult';
   return 'elder';
 }
-export const STAGE_NAMES = { baby: 'Baby', child: 'Child', teen: 'Youth', adult: 'Adult', elder: 'Elder' };
 export function title(S = G.S) {
   if (S.form !== 'human') return FORMS[S.form].name;
+  if (S.path === 'mortal') return S.job ? JOBS[S.job].name : STAGE_NAMES[lifeStage(S.age)];
   const P = PATHS[S.path];
-  return S.path === 'mortal' ? (S.flags.job || STAGE_NAMES[lifeStage(S.age)]) : P.ranks[Math.min(S.rank, P.ranks.length - 1)];
+  return P.ranks[Math.min(S.rank, P.ranks.length - 1)];
 }
-export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) : 0);
+const weaponBonus = (S, stat) => WEAPONS[S.weapon]?.bonus?.[stat] || 0;
+export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) + weaponBonus(S, stat) : 0);
 export const has = k => !!G.S.flags[k];
 
 // ---- changing the life ----
@@ -38,84 +47,155 @@ export function add(stat, n) {
   const S = G.S, before = S.stats[stat];
   S.stats[stat] = clamp(before + n, 0, STAT_MAX);
   const d = S.stats[stat] - before;
-  if (d) addFloat(HX, GY - 30, (d > 0 ? '+' : '') + d + ' ' + STAT_NAMES[stat], d > 0 ? C.jade : C.red);
+  if (d) addFloat(HX, GY - 30, cat(d > 0 ? '+' : '', String(d), ' ', STAT_NAMES[stat]), d > 0 ? C.jade : C.red);
 }
 export function health(n, why) {
   const S = G.S, before = S.health;
   S.health = clamp(S.health + n, 0, 100);
   const d = Math.round(S.health - before);
   if (d < 0) { G.anim.hurt = 1; sparks(HX, GY - 10, C.red, 8); }
-  if (d) addFloat(HX, GY - 40, (d > 0 ? '+' : '') + d + ' health', d > 0 ? C.jade : C.red);
+  if (d) addFloat(HX, GY - 40, cat(d > 0 ? '+' : '', String(d), ' ', UI.health), d > 0 ? C.jade : C.red);
   if (why) say(why);
-  if (S.health <= 0) die('Your body gave out.');
+  if (S.health <= 0) die(b('Your body gave out.', 'ร่างกายของคุณทนไม่ไหวอีกต่อไป'));
 }
 export function jade(n) {
   G.S.jade = Math.max(0, G.S.jade + n);
-  if (n) addFloat(HX + 8, GY - 48, (n > 0 ? '+' : '') + n + ' jade', C.gold);
+  if (n) addFloat(HX + 8, GY - 48, cat(n > 0 ? '+' : '', String(n), ' ', UI.jade), C.gold);
 }
 export function sicken(name, years) {
+  if (G.mode === 'dead') return;
   G.S.sick.push({ name, years });
-  remember('You fall ill with ' + name + '. It takes ' + years + ' years from your life.');
+  remember(cat(b('You fall ill with ', 'คุณล้มป่วยด้วย'), name, b('. It takes ', ' ซึ่งพรากอายุไป '), String(years), b(' years from your life.', ' ปี')));
   checkDeath();
 }
 export function cure() {
   const x = G.S.sick.shift();
-  if (x) say('You are cured of ' + x.name + ' and win back ' + x.years + ' years.');
+  if (x) say(cat(b('You are cured of ', 'คุณหายจาก'), x.name, b(' and win back ', ' และได้อายุคืน '), String(x.years), b(' years.', ' ปี')));
   return !!x;
 }
 export function flag(k, v = true) { G.S.flags[k] = v; }
 export function moreYears(n, why) { G.S.bonusYears += n; if (why) remember(why); }
 export function setPath(id) {
-  G.S.path = id; G.S.rank = 0;
-  remember('You become a ' + PATHS[id].ranks[0] + ' on the path of the ' + PATHS[id].name.toLowerCase() + '.');
+  G.S.path = id; G.S.rank = 0; G.S.quest = 0;
+  remember(cat(b('You set out as ', 'คุณเริ่มต้นในฐานะ'), PATHS[id].ranks[0], ' · ', PATHS[id].name, '.'));
 }
 export function advance() {
   const S = G.S, P = PATHS[S.path];
   if (S.rank >= P.ranks.length - 1) return;
   S.rank++; G.anim.glow = 1;
   sparks(HX, GY - 14, C.gold, 20);
-  remember('You reach ' + P.ranks[S.rank] + '. Your lifespan is now ' + lifespan() + ' years.');
-}
-export function learn(id) {
-  if (G.S.skills.includes(id)) return;
-  G.S.skills.push(id);
-  remember('You learn ' + SKILLS[id].name + ' (' + SKILLS[id].desc + ').');
+  remember(cat(b('You reach ', 'คุณบรรลุ'), P.ranks[S.rank], b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
 }
 export function setForm(id) {
   G.S.form = id; G.anim.glow = 1;
   sparks(HX, GY - 14, C.violet, 26);
-  remember('You become a ' + FORMS[id].name.toLowerCase() + '. Your lifespan is now ' + lifespan() + ' years.');
+  remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
 }
 export function loot() {
   const k = pick(LOOT);
   G.S.bag[k]++;
-  say('You find a ' + ITEMS[k].name + '.');
+  say(cat(b('You find: ', 'คุณพบ: '), ITEMS[k].name));
 }
 export function end(text) { G.S.ending = text; die(text); }
 
+// ---- martial arts ----
+export function learn(id) {
+  const S = G.S;
+  if (S.skills[id]) return train(id);
+  S.skills[id] = 1;
+  if (SKILLS[id].corrupt) corrupt(SKILLS[id].corrupt);
+  remember(cat(b('You learn ', 'คุณได้เรียนรู้'), SKILLS[id].name, ' (', SKILLS[id].desc, ').'));
+}
+export function train(id) {
+  const S = G.S, A = SKILLS[id];
+  if (!S.skills[id]) return learn(id);
+  if (S.skills[id] >= A.max) { say(cat(A.name, b(' is already at its peak.', ' ถึงขั้นสูงสุดแล้ว'))); return; }
+  S.skills[id]++;
+  if (A.corrupt) corrupt(A.corrupt);
+  G.anim.glow = 1;
+  say(cat(A.name, b(' rises to level ', ' ขึ้นสู่ระดับ '), String(S.skills[id]), '.'));
+}
+
+// ---- weapons ----
+export function gainWeapon(id, equipNow = true) {
+  const S = G.S;
+  if (!S.weapons.includes(id)) S.weapons.push(id);
+  remember(cat(b('You take up the ', 'คุณได้'), WEAPONS[id].name, '.'));
+  if (equipNow) equip(id);
+}
+export function equip(id) { if (G.S.weapons.includes(id)) { G.S.weapon = id; G.hooks.ui(); } }
+
+// ---- money ----
+export function getJob(id) { G.S.job = id; remember(cat(b('You start work as a ', 'คุณเริ่มทำงานเป็น'), JOBS[id].name, '.')); }
+export function deposit(n) { const S = G.S; n = Math.min(n, S.jade); S.jade -= n; S.bank += n; G.hooks.ui(); }
+export function withdraw() { const S = G.S; S.jade += S.bank; S.bank = 0; G.hooks.ui(); }
+
+// ---- corruption ----
+export function corrupt(n) {
+  const S = G.S;
+  S.corruption = clamp(S.corruption + n, 0, 100);
+  if (n > 0 && S.path !== 'demonic') addFloat(HX, GY - 56, cat('+', String(Math.round(n)), ' ', UI.corruption), '#b4004e');
+}
+export const heartShattering = S => S.path !== 'demonic' && S.corruption >= CORRUPTION.shatterAt;
+
+// Called by the game after every roll
+export function afterRoll(won) {
+  const S = G.S;
+  if (won) { S.failStreak = 0; return; }
+  S.failStreak++;
+  const extra = S.failStreak >= CORRUPTION.streakFrom ? (S.failStreak - CORRUPTION.streakFrom + 1) * CORRUPTION.perStreak : 0;
+  corrupt(CORRUPTION.perFail + extra);
+}
+
+// ---- quests and achievements ----
+export function checkQuest() {
+  const S = G.S, q = currentQuest(S);
+  if (!q || !q.done(S)) return;
+  S.quest++;
+  jade(q.reward);
+  remember(cat(b('Quest complete: ', 'ภารกิจสำเร็จ: '), q.goal, ' (+', String(q.reward), ' ', UI.jade, ')'));
+  if (S.quest >= (QUESTS[S.path] || []).length) flag('questDone');
+}
+export function checkAchievements() {
+  const S = G.S;
+  let changed = false;
+  for (const [id, a] of Object.entries(ACHIEVEMENTS)) {
+    if (G.ach[id] || !a.test(S)) continue;
+    G.ach[id] = true; changed = true;
+    G.hooks.toast(cat(UI.unlocked, ': ', a.name));
+  }
+  if (changed) saveAchievements();
+}
+
 // ---- time ----
 export function checkDeath() {
-  if (G.mode !== 'dead' && G.S.age >= lifespan()) die('You reached the end of your years.');
+  if (G.mode !== 'dead' && G.mode !== 'title' && G.S.age >= lifespan()) die(b('You reached the end of your years.', 'คุณใช้อายุขัยจนหมดสิ้น'));
 }
 
 // Called once for each year that passes
 export function yearTick() {
   const S = G.S, age = Math.floor(S.age), stage = lifeStage(age);
-  // growing up
-  if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.55) S.stats[k] = clamp(S.stats[k] + 1, 0, STAT_MAX);
-  // income
-  if (age >= 14) S.jade += 2 + Math.floor(S.stats.mind / 20) + (S.flags.jobPay || 0);
+  // growing up, and training focus
+  if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.5) S.stats[k] = clamp(S.stats[k] + 1, 0, STAT_MAX);
+  if (age >= 6 && Math.random() < (age < 60 ? 0.6 : 0.3)) S.stats[S.focus] = clamp(S.stats[S.focus] + 1, 0, STAT_MAX);
+  // money
+  S.jade = Math.max(0, S.jade + income(S) - upkeep(S));
+  if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
+  // the heart heals slowly, a cursed weapon darkens it
+  if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + (SPECIES[S.species]?.corrupt || 0) * 0.3, 0, 100);
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
-  if (S.health <= 0) die('Old age caught up with you.');
+  checkQuest();
+  checkAchievements();
+  if (S.health <= 0) die(b('Old age caught up with you.', 'ความชราตามทันคุณ'));
   checkDeath();
 }
 
 export function useInstant(k) {
   const S = G.S, I = ITEMS[k];
-  if (!I?.instant || S.bag[k] <= 0 || G.mode === 'rolling' || G.mode === 'dead') return;
+  if (!I?.instant || S.bag[k] <= 0 || G.mode === 'rolling' || G.mode === 'dead' || G.mode === 'title') return;
   S.bag[k]--;
   I.use();
   G.hooks.ui();
@@ -124,8 +204,10 @@ export function useInstant(k) {
 export function die(text) {
   if (G.mode === 'dead') return;
   const S = G.S;
-  G.mode = 'dead'; G.pending = null; G.event = null;
-  S.story.push('Age ' + Math.floor(S.age) + ': ' + text);
+  G.mode = 'dead'; G.event = null;
+  S.dead = true;
+  S.story.push(cat({ en: 'Age ', th: 'อายุ ' }, String(Math.floor(S.age)), ': ', text));
+  checkAchievements();
   if (S.age > G.best) { G.best = Math.floor(S.age); try { localStorage.setItem('jadecircuit.bestAge', G.best); } catch (e) {} }
   G.hooks.dead(text);
   G.hooks.ui();

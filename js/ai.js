@@ -2,6 +2,7 @@
 import { G } from './state.js';
 import { DICE } from './config.js';
 import { ITEMS } from './items.js';
+import { WEAPONS } from './weapons.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
 import { statBonus, useInstant } from './status.js';
@@ -10,6 +11,11 @@ export function aiPick() {
   const S = G.S, n = DICE[S.die];
   if (S.bag.lotus > 0 && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
   const cs = choicesFor().filter(c => !c.need || c.need(S));
+  if (G.event?.def.shop === 'weapons') {
+    const best = cs.filter(c => c.weapon && S.jade - WEAPONS[c.weapon].price >= 20).sort((a, c) => WEAPONS[c.weapon].price - WEAPONS[a.weapon].price)[0];
+    const cur = WEAPONS[S.weapon]?.price || 0;
+    return { c: best && WEAPONS[best.weapon].price > cur ? best : cs[cs.length - 1], it: null };
+  }
   if (G.event?.def.shop) {
     const buy = cs.find(c => c.item && S.bag[c.item] < 2 && S.jade - ITEMS[c.item].cost >= 15);
     return { c: buy || cs[cs.length - 1], it: null };

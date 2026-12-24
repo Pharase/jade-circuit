@@ -92,3 +92,59 @@ ol li:first-child{color:var(--ink)}
 @media(max-width:640px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
   .frame{width:min(100%,calc(70vh*16/9));margin-inline:auto}
 }
+/* ---- v3: title page, modals, new panels, Thai ---- */
+html.th body,html.th button,html.th input{font-family:Mitr,VT323,sans-serif}
+html.th body{font-size:17px}html.th button{font-size:16px}html.th .acts button span,html.th .bag button small{font-size:14px}
+html.th h3,html.th .logbox summary{font-family:Mitr,"Press Start 2P",sans-serif;font-size:15px}
+header{align-items:center}
+.menu{margin-left:auto;text-align:center}
+.saved{color:var(--jade);font-size:16px;opacity:0;transition:opacity .3s}.saved.on{opacity:1}
+.title{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#2a1747 0%,#0a0f1d 60%) fixed;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+.title.on{display:block}
+.tbox{max-width:720px;margin:0 auto;text-align:center}
+.tbox h1{font-size:clamp(24px,6vw,44px);margin:18px 0 4px}
+.th-sub{color:var(--gold);margin:0 0 10px}
+.tbox>p{color:var(--ink)}
+.tbox h3{margin-top:18px}
+.langs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.langs button{min-width:110px;text-align:center}.langs button.on{background:var(--jade);color:#04120c}
+.cont{margin:14px 0}
+.big{font-family:var(--px);font-size:14px;padding:14px 22px;text-align:center}
+.primary{background:var(--jade);color:#04120c;box-shadow:inset -3px -3px 0 #1f9a70,inset 3px 3px 0 #9affd8}
+.field{display:block;text-align:left;margin:8px auto;max-width:420px}
+.namerow{display:flex;gap:8px;margin-top:4px}
+input{flex:1;font:20px/1.2 var(--body);color:var(--ink);background:#0d1428;border:3px solid #0b0d17;box-shadow:0 0 0 2px var(--line);padding:9px;min-height:44px}
+input:focus-visible{outline:3px solid var(--gold)}
+.species{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;text-align:left;margin-bottom:16px}
+.species button small{display:block;color:var(--mute);font-size:16px;margin-top:4px}
+.species button.on{box-shadow:inset 0 0 0 3px var(--gold);background:#2a2a1c}
+.trow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(5,7,15,.82);padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--panel);border:3px solid #0b0d17;box-shadow:0 0 0 2px var(--line);padding:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto}
+.mbox h4{color:var(--gold);margin:14px 0 4px;font-weight:400}
+.mbox p{margin:0 0 6px}
+.mclose{margin-top:14px;width:100%;text-align:center}
+.mrow{display:flex;flex-direction:column;gap:8px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.ach{padding:8px;border:3px solid #0b0d17;background:#141c33;opacity:.5}
+.ach.got{opacity:1;box-shadow:inset 0 0 0 2px var(--gold)}
+.ach small{display:block;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:40;background:#2a2a1c;border:3px solid #0b0d17;box-shadow:0 0 0 2px var(--gold);padding:10px 16px;opacity:0;pointer-events:none;transition:all .3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.quest{margin:0 0 10px;padding:6px 10px;background:#1a2442;border-left:4px solid var(--gold)}
+.quest span{color:var(--gold)}.quest b{font-weight:400}
+.bar.dark i{background:repeating-linear-gradient(90deg,#b4004e 0 6px,#ff4d8a 6px 8px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{flex:1 1 90px;text-align:center;min-height:40px}
+.chips button.on{background:var(--jade);color:#04120c}
+.chips button small{display:block;font-size:15px;opacity:.8}
+.arts{display:grid;gap:6px;margin-bottom:10px}
+.art{background:#1a2442;border:3px solid #0b0d17;padding:5px 8px}
+.art span{float:right;color:var(--gold)}.art small{display:block;color:var(--mute)}
+section h3{margin-top:12px}section h3:first-child{margin-top:0}
+@media(max-width:640px){
+  .species{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:1fr 1fr}
+  .menu{min-height:40px;padding:6px 10px}
+}

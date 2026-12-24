@@ -1,8 +1,10 @@
-// Drawing the hero (who changes with age and form) and whoever stands on the road.
+// Drawing the hero (who changes with age, species, path and form) and whoever stands on the road.
 import { G } from './state.js';
 import { GY, HX, C } from './config.js';
 import { drawSprite, spriteSize, hasSprite } from './sprites.js';
 import { lifeStage } from './status.js';
+import { SPECIES } from './species.js';
+import { WEAPONS } from './weapons.js';
 
 function shadow(cx, x, w) {
   cx.fillStyle = 'rgba(0,0,0,.45)';
@@ -10,12 +12,12 @@ function shadow(cx, x, w) {
   cx.fillRect(Math.round(x - w / 2) + 3, GY + 1, Math.max(1, w - 6), 1);
 }
 
-function slash(cx, x, y, a) {
-  cx.fillStyle = a > 0.5 ? '#eafff7' : C.jade;
+function slash(cx, x, y, a, col) {
+  cx.fillStyle = a > 0.5 ? '#eafff7' : col;
   for (let q = -1.2; q <= 1.0; q += 0.09) cx.fillRect(Math.round(x + Math.cos(q) * 15), Math.round(y + Math.sin(q) * 15), 2, 1);
 }
 
-// A flickering pixel halo for forms beyond mortal
+// A flickering pixel halo for forms beyond mortal, or a dark heart
 function aura(cx, x, y, color, t) {
   cx.fillStyle = color;
   for (let q = 0; q < Math.PI * 2; q += 0.22) {
@@ -24,11 +26,29 @@ function aura(cx, x, y, color, t) {
   }
 }
 
+// Species details drawn on top of the sprite
+const MARKS = {
+  ears(cx, x, top) { cx.fillStyle = '#ff9a4d'; cx.fillRect(x - 5, top - 1, 2, 2); cx.fillRect(x - 5, top - 2, 1, 1); cx.fillRect(x + 3, top - 1, 2, 2); cx.fillRect(x + 4, top - 2, 1, 1); },
+  horns(cx, x, top) { cx.fillStyle = '#f2c14e'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x - 5, top - 2, 1, 1); cx.fillRect(x + 3, top - 1, 1, 2); cx.fillRect(x + 4, top - 2, 1, 1); },
+  glow(cx, x, top, t) { cx.fillStyle = '#9fd8ff'; if (Math.sin(t * 4) > 0) { cx.fillRect(x - 7, top + 4, 1, 1); cx.fillRect(x + 7, top + 8, 1, 1); } else { cx.fillRect(x - 6, top + 10, 1, 1); cx.fillRect(x + 6, top + 3, 1, 1); } },
+  visor(cx, x, top, t, h) { cx.fillStyle = '#6fdcff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 4, 1); },
+};
+
+function weaponArt(cx, w, x, y, t) {
+  const W2 = WEAPONS[w]; if (!W2?.look) return;
+  cx.fillStyle = W2.color;
+  if (W2.look === 'blade') { for (let i = 0; i < 7; i++) cx.fillRect(x + 6 + i, y - 12 - i, 1, 1); cx.fillStyle = '#f2c14e'; cx.fillRect(x + 5, y - 11, 2, 1); }
+  else if (W2.look === 'staff') { cx.fillRect(x + 8, y - 24, 1, 24); cx.fillStyle = Math.sin(t * 4) > 0 ? '#ffffff' : W2.color; cx.fillRect(x + 7, y - 26, 3, 3); }
+  else if (W2.look === 'glove') { cx.fillRect(x + 6, y - 13, 3, 3); if (Math.sin(t * 9) > 0.5) { cx.fillStyle = '#ffffff'; cx.fillRect(x + 9, y - 13, 1, 1); } }
+}
+
 // Which sprite set the hero uses now
 export function heroLook(S = G.S) {
   if (S.form !== 'human') return S.form;
+  const stage = lifeStage(S.age);
+  if (S.path === 'demonic' && stage !== 'baby' && stage !== 'child') return 'demon';
   if (S.path === 'scientist' && S.rank >= 2 && S.age >= 18) return 'chrome';
-  return lifeStage(S.age);
+  return stage;
 }
 
 export function drawHero(cx, t, walking) {
@@ -42,9 +62,13 @@ export function drawHero(cx, t, walking) {
   const x = HX + lx, y = GY - (floaty ? bob : -bob);
   const [w, h] = spriteSize(name);
   shadow(cx, x, Math.max(8, w - 2));
-  if (look === 'immortal' || look === 'lich' || look === 'digital' || A.glow > 0) aura(cx, x, y - h / 2, look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : C.gold, t);
+  const auraColor = look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : look === 'immortal' || A.glow > 0 ? C.gold : S.corruption >= 70 || look === 'demon' ? '#ff4d6d' : null;
+  if (auraColor) aura(cx, x, y - h / 2, auraColor, t);
   drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1 });
-  if (A.lunge > 0) slash(cx, x + 8, GY - 12, A.lunge);
+  const mark = SPECIES[S.species]?.mark;
+  if (mark && look !== 'lich' && look !== 'digital') MARKS[mark](cx, x, y - h, t, h);
+  if (S.age >= 10 && look !== 'digital') weaponArt(cx, S.weapon, x, y, t);
+  if (A.lunge > 0) slash(cx, x + 8, GY - 12, A.lunge, WEAPONS[S.weapon]?.color || C.jade);
 }
 
 export function drawEntity(cx, e, t) {

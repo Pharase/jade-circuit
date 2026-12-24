@@ -1,14 +1,15 @@
-// Game flow: time passing, events arriving, choosing, rolling, and the frame loop.
+// Game flow: time passing, events arriving, choosing, rolling, saving, and the frame loop.
 import { G, fresh } from './state.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
 import { roll as rollDice } from './dice.js';
-import { pickEvent, openEvent, scheduleNext, yearScale } from './map.js';
-import { statBonus, yearTick, checkDeath } from './status.js';
+import { pickEvent, openEvent, scheduleNext, yearScale, currentScene } from './map.js';
+import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest, checkAchievements } from './status.js';
 import { aiPick } from './ai.js';
-import { drawBackdrop, drawRain } from './scenery.js';
+import { drawBackdrop, drawWeather } from './scenery.js';
 import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
+import { save, clearSave } from './save.js';
 
 const ROLL_TIME = 0.9, RESULT_TIME = 1.1, AUTO_DELAY = 1.0, ARRIVE_SPEED = RUN_SPEED * 3;
 
@@ -35,18 +36,30 @@ function finish(c) {
   G.event = null;
   if (G.ent) G.ent.leaving = true;
   scheduleNext();
+  if (heartShattering(G.S)) G.S.nextEvent = G.S.age + 0.3;
   G.mode = 'live';
-  checkDeath();
+  checkQuest(); checkAchievements(); checkDeath();
+  save();
   G.hooks.ui();
 }
 
-export function restart() {
-  const { auto, speed } = G.S;
-  G.S = fresh(); G.S.auto = auto; G.S.speed = speed;
-  G.ent = null; G.event = null; G.mode = 'live'; G.roll = null; G.pending = null;
+// Start a new life from the title page
+export function newLife(opts) {
+  const keep = G.S ? { auto: G.S.auto, speed: G.S.speed } : {};
+  clearSave();
+  G.S = Object.assign(fresh(opts), keep);
+  G.ent = null; G.event = null; G.roll = null; G.mode = 'live';
+  clearEffects();
+  save();
+  G.hooks.ui(); G.hooks.log();
+}
+export function continueLife(S) {
+  G.S = S; G.ent = null; G.event = null; G.roll = null; G.mode = 'live';
+  if (G.S.nextEvent < G.S.age) G.S.nextEvent = G.S.age + 0.5;
   clearEffects();
   G.hooks.ui(); G.hooks.log();
 }
+export function toTitle() { if (G.mode !== 'dead') save(); G.mode = 'title'; G.event = null; G.ent = null; G.roll = null; G.hooks.ui(); }
 
 function update(dt) {
   const S = G.S;
@@ -54,18 +67,19 @@ function update(dt) {
     const before = Math.floor(S.age);
     S.age += dt / (SECONDS_PER_YEAR / yearScale(S.age));
     S.walked += RUN_SPEED * dt;
-    for (let y = before + 1; y <= Math.floor(S.age) && G.mode === 'live'; y++) yearTick();
+    let ticked = false;
+    for (let y = before + 1; y <= Math.floor(S.age) && G.mode === 'live'; y++) { yearTick(); ticked = true; }
+    if (ticked && G.mode === 'live') save();
     G.hooks.tick();
     if (G.mode === 'live' && !G.event && S.age >= S.nextEvent) {
       const def = pickEvent();
       if (def) openEvent(def); else scheduleNext();
     }
-  }
+  } else if (G.mode === 'title') S.walked += RUN_SPEED * dt * 0.6;
   const e = G.ent;
   if (e && !e.leaving && G.mode === 'live') {
     e.x -= ARRIVE_SPEED * dt;
-    const stop = HX + STOP_GAP;
-    if (e.x <= stop) { e.x = stop; G.mode = 'decide'; G.wait = 0; G.hooks.ui(); }
+    if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; G.hooks.ui(); }
   }
   if (e && e.leaving) {
     e.fade = (e.fade ?? 1) - dt * 1.5; e.x -= RUN_SPEED * dt;
@@ -81,6 +95,7 @@ function update(dt) {
     R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
+      afterRoll(R.win);
       if (R.win) { if (R.stat === 'body') { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
       else R.a.lose?.(R.total);
       G.hooks.ui();
@@ -91,12 +106,14 @@ function update(dt) {
 
 let T = 0;
 function render(dt, realDt) {
-  const walking = G.mode === 'live';
-  drawBackdrop(lx, G.S.walked, T);
-  if (G.ent) drawEntity(lx, G.ent, T);
-  drawHero(lx, T, walking);
-  drawSparks(lx, dt);
-  drawRain(lx, realDt);
+  const title = G.mode === 'title', scene = title ? 'city' : currentScene();
+  drawBackdrop(lx, G.S.walked, T, scene, realDt);
+  if (!title) {
+    if (G.ent) drawEntity(lx, G.ent, T);
+    drawHero(lx, T, G.mode === 'live');
+    drawSparks(lx, dt);
+  }
+  drawWeather(lx, realDt, T, scene);
   drawRollPixels(lx);
   sx.imageSmoothingEnabled = false;
   sx.drawImage(low, 0, 0, W * ZOOM, H * ZOOM);
@@ -110,7 +127,7 @@ export function start(canvas) {
   let last = performance.now();
   const frame = now => {
     const realDt = Math.min(0.05, (now - last) / 1000); last = now;
-    const dt = realDt * G.S.speed; T += dt;
+    const dt = realDt * (G.mode === 'title' ? 1 : G.S.speed); T += dt;
     update(dt);
     render(dt, realDt);
     requestAnimationFrame(frame);

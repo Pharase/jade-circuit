@@ -1,39 +1,42 @@
 // Shared game state. Every module reads and writes G. G.S is the saved life (plain JSON).
 import { START, START_HEALTH, NAMES } from './config.js';
+import { SPECIES } from './species.js';
 import { pick } from './util.js';
+import { cat } from './i18n.js';
 
 export const G = {
   S: null,          // the current life
   ent: null,        // the event figure on the road
-  event: null,      // the open event { def, choices }
-  mode: 'live',     // live | decide | rolling | dead
+  event: null,      // the open event
+  mode: 'title',    // title | live | decide | rolling | dead
   wait: 0,          // time spent deciding (for Auto)
   roll: null,       // the dice roll in progress
-  pending: null,    // 'close' when the event is over
   anim: { lunge: 0, hurt: 0, foeHit: 0, glow: 0 },
   best: 0,
-  hooks: { ui() {}, log() {}, dead() {}, tick() {} },  // set by ui.js
+  ach: {},          // achievements earned in any life: id -> true
+  hooks: { ui() {}, log() {}, dead() {}, tick() {}, toast() {}, saved() {} },  // set by ui.js
 };
 try { G.best = +localStorage.getItem('jadecircuit.bestAge') || 0; } catch (e) {}
+try { G.ach = JSON.parse(localStorage.getItem('jadecircuit.ach') || '{}'); } catch (e) {}
 
-export function fresh() {
+export const randomName = () => pick(NAMES.family) + ' ' + pick(NAMES.given);
+
+export function fresh({ name, species = 'human' } = {}) {
+  const sp = SPECIES[species] || SPECIES.human;
+  const stats = { body: 10, mind: 10, qi: 5, charm: 10 };
+  for (const [k, v] of Object.entries(sp.stats)) stats[k] = Math.max(0, stats[k] + v);
   return {
-    name: pick(NAMES.family) + ' ' + pick(NAMES.given),
+    v: 2, name: (name || '').trim().slice(0, 24) || randomName(), species,
     age: 0, nextEvent: 0, walked: 0,
-    health: START_HEALTH,
-    stats: { body: 10, mind: 10, qi: 5, charm: 10 },
-    jade: START.jade,
-    path: 'mortal', rank: 0,        // path id and how far along it you are
-    form: 'human',                  // human | lich | cyborg | digital | immortal
-    sick: [],                       // [{ name, years }]
-    skills: [],                     // learned technique ids
-    flags: {},                      // story flags
-    seen: {},                       // event ids already met
-    bonusYears: 0,                  // extra lifespan from events
+    health: START_HEALTH, stats,
+    jade: START.jade, bank: 0, job: null,
+    path: 'mortal', rank: 0, quest: 0, focus: 'body',
+    form: 'human', corruption: 0, failStreak: 0,
+    sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],
+    flags: {}, seen: {}, bonusYears: 0,
     die: 0, bag: { ...START.bag }, sel: null,
     auto: false, speed: 1,
-    log: [], story: [],             // recent lines, and the big moments of this life
-    ending: null,
+    log: [], story: [], ending: null,
   };
 }
 G.S = fresh();
@@ -47,6 +50,6 @@ export function say(t) {
 
 // Record a big life moment for the obituary
 export function remember(t) {
-  G.S.story.push('Age ' + Math.floor(G.S.age) + ': ' + t);
+  G.S.story.push(cat({ en: 'Age ', th: 'อายุ ' }, String(Math.floor(G.S.age)), ': ', t));
   say(t);
 }

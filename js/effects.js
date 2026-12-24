@@ -1,6 +1,7 @@
 // Sparks (drawn in game pixels) and floating numbers (drawn crisp on the screen layer).
 import { rnd } from './util.js';
 import { ZOOM, FONT } from './config.js';
+import { L } from './i18n.js';
 
 let sparksList = [], floats = [];
 
@@ -26,8 +27,9 @@ export function drawFloats(sx, dt) {
   for (const f of floats) {
     const x = Math.round(f.x * ZOOM), y = Math.round((f.y - f.a * 10) * ZOOM);
     sx.globalAlpha = 1 - f.a / 1.2;
-    sx.fillStyle = '#0b0d17'; sx.fillText(f.t, x + 3, y + 3);
-    sx.fillStyle = f.c; sx.fillText(f.t, x, y);
+    const t = L(f.t);
+    sx.fillStyle = '#0b0d17'; sx.fillText(t, x + 3, y + 3);
+    sx.fillStyle = f.c; sx.fillText(t, x, y);
   }
   sx.globalAlpha = 1;
 }

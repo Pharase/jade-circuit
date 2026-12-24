@@ -1,0 +1,17 @@
+// Saving: the life saves itself to this browser every year and after each event.
+const KEY = 'jadecircuit.save.v2';
+import { G, fresh } from './state.js';
+
+export function save() {
+  if (!G.S || G.mode === 'title') return;
+  try { localStorage.setItem(KEY, JSON.stringify(G.S)); G.hooks.saved(); } catch (e) {}
+}
+export function hasSave() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(d && d.v === 2 && d.health > 0 && !d.ending && !d.dead); } catch (e) { return false; }
+}
+export function loadSave() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 2) return Object.assign(fresh({ species: d.species }), d); } catch (e) {}
+  return null;
+}
+export function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
+export function saveAchievements() { try { localStorage.setItem('jadecircuit.ach', JSON.stringify(G.ach)); } catch (e) {} }

@@ -1,83 +1,91 @@
 // Life events from birth to age 12.
-// Event fields: id, title, text, age [min, max], weight, sprite, when(S), repeat, gap, choices.
+// Event fields: id, title, text, age [min, max], weight, sprite, scene, when(S), repeat, gap, choices.
 // Choice fields: label, info, check { stat, dc }, need(S), win(v), lose(v), ai, risk.
+// Every text is b(english, thai).
 import { G, remember, say } from '../state.js';
-import { add, health, jade, sicken, flag, has, loot } from '../status.js';
+import { add, health, jade, sicken, flag, loot } from '../status.js';
+import { b } from '../i18n.js';
 
 export default [
   {
-    id: 'birth', age: [0, 0.6], weight: 9999, sprite: 'orb',
-    title: 'Born under the jade moon',
-    text: S => `Rain hums on neon tiles as ${S.name} takes a first breath. Fate rolls the dice for your family.`,
+    id: 'birth', age: [0, 0.6], weight: 9999, sprite: 'orb', scene: 'village',
+    title: b('Born under the jade moon', 'ถือกำเนิดใต้จันทร์หยก'),
+    text: S => b(`Rain hums on neon tiles as ${S.name} takes a first breath. Fate rolls the dice for your family.`, `สายฝนกระทบกระเบื้องนีออน ขณะที่ ${S.name} สูดลมหายใจแรก ชะตาทอยลูกเต๋าเลือกครอบครัวให้คุณ`),
     choices: [{
-      label: 'Take your first breath', info: 'High rolls mean a richer house', check: { dc: 'medium' },
-      win: v => { flag('noble'); jade(30); add('mind', 3); add('charm', 2); remember('You are born into a noble house of the upper city.'); },
-      lose: v => { flag('poor'); add('body', 3); add('qi', 1); remember('You are born to rice farmers under the city wall.'); },
+      label: b('Take your first breath', 'สูดลมหายใจแรก'), info: b('High rolls mean a richer house', 'แต้มสูงได้เกิดในบ้านที่ร่ำรวย'), check: { dc: 'medium' },
+      win: () => { flag('noble'); jade(30); add('mind', 3); add('charm', 2); remember(b('You are born into a noble house of the upper city.', 'คุณเกิดในตระกูลขุนนางแห่งนครชั้นบน')); },
+      lose: () => { flag('poor'); add('body', 3); add('qi', 1); remember(b('You are born to rice farmers under the city wall.', 'คุณเกิดในครอบครัวชาวนาใต้กำแพงเมือง')); },
     }],
   },
   {
-    id: 'first_steps', age: [1, 2.5], sprite: 'orb',
-    title: 'First steps',
-    text: 'You pull yourself up and wobble across the room. Three things catch your eye.',
+    id: 'first_steps', age: [1, 2.5], sprite: 'orb', scene: 'village',
+    title: b('First steps', 'ก้าวแรก'),
+    text: b('You pull yourself up and wobble across the room. Three things catch your eye.', 'คุณพยุงตัวลุกขึ้นและเดินโซเซข้ามห้อง มีสามสิ่งที่สะดุดตา'),
     choices: [
-      { label: 'Toddle to the sword rack', info: '+Body', check: { stat: 'body', dc: 'easy' }, win: () => add('body', 3), lose: () => health(-5, 'You bump your head on the rack.') },
-      { label: 'Toddle to the scrolls', info: '+Mind', check: { stat: 'mind', dc: 'easy' }, win: () => add('mind', 3), lose: () => say('You chew on a scroll instead.') },
-      { label: 'Toddle to the glowing chip', info: '+Mind, a strange future', check: { stat: 'mind', dc: 'easy' }, win: () => { flag('chip'); add('mind', 2); remember('You find a humming data chip and refuse to let go of it.'); }, lose: () => health(-3, 'The chip gives you a tiny shock.') },
+      { label: b('Toddle to the sword rack', 'เตาะแตะไปที่ชั้นวางดาบ'), info: b('+Body', '+กาย'), check: { stat: 'body', dc: 'easy' }, win: () => add('body', 3), lose: () => health(-5, b('You bump your head on the rack.', 'คุณหัวโขกชั้นวาง')) },
+      { label: b('Toddle to the scrolls', 'เตาะแตะไปที่คัมภีร์'), info: b('+Mind', '+ปัญญา'), check: { stat: 'mind', dc: 'easy' }, win: () => add('mind', 3), lose: () => say(b('You chew on a scroll instead.', 'คุณเอาคัมภีร์เข้าปากแทน')) },
+      { label: b('Toddle to the glowing chip', 'เตาะแตะไปที่ชิปเรืองแสง'), info: b('+Mind, a strange future', '+ปัญญา อนาคตแปลกประหลาด'), check: { stat: 'mind', dc: 'easy' }, win: () => { flag('chip'); add('mind', 2); remember(b('You find a humming data chip and refuse to let go of it.', 'คุณพบชิปข้อมูลที่ส่งเสียงหึ่ง และไม่ยอมปล่อยมือ')); }, lose: () => health(-3, b('The chip gives you a tiny shock.', 'ชิปช็อตคุณเบา ๆ')) },
     ],
   },
   {
-    id: 'spirit_fever', age: [2, 9], sprite: 'orb',
-    title: 'Spirit fever',
-    text: 'A burning fever comes with the monsoon. The herbalist shakes their head.',
+    id: 'spirit_fever', age: [2, 9], sprite: 'orb', scene: 'village',
+    title: b('Spirit fever', 'ไข้วิญญาณ'),
+    text: b('A burning fever comes with the monsoon. The herbalist shakes their head.', 'ไข้ร้อนรุมมากับมรสุม หมอสมุนไพรส่ายหน้า'),
     choices: [
-      { label: 'Fight it off', info: 'Fail: a lasting sickness', check: { stat: 'body', dc: 'medium' }, win: () => { add('body', 2); say('You sweat the fever out.'); }, lose: () => { health(-15); sicken('weak lungs', 8); }, risk: 3 },
-      { label: 'Drink bitter tea · 5 jade', info: 'Safe, costs jade', need: S => S.jade >= 5, win: () => { jade(-5); health(-5, 'The tea is foul, but it works.'); } },
+      { label: b('Fight it off', 'ต่อสู้กับไข้'), info: b('Fail: a lasting sickness', 'พลาด: ป่วยเรื้อรัง'), check: { stat: 'body', dc: 'medium' }, win: () => { add('body', 2); say(b('You sweat the fever out.', 'คุณขับไข้ออกมาทางเหงื่อ')); }, lose: () => { health(-15); sicken(b('weak lungs', 'ปอดอ่อนแอ'), 8); }, risk: 3 },
+      { label: b('Drink bitter tea · 5 jade', 'ดื่มชาขม · 5 หยก'), info: b('Safe, costs jade', 'ปลอดภัย เสียหยก'), need: S => S.jade >= 5, win: () => { jade(-5); health(-5, b('The tea is foul, but it works.', 'ชาขมปี๋ แต่ได้ผล')); } },
     ],
   },
   {
-    id: 'wandering_master', age: [5, 12], sprite: 'master',
-    title: 'A wandering master watches',
-    text: 'An old man in an orange robe stops to watch you play at fighting with a stick.',
+    id: 'wandering_master', age: [5, 12], sprite: 'master', scene: 'village',
+    title: b('A wandering master watches', 'ปรมาจารย์พเนจรเฝ้ามอง'),
+    text: b('An old master in an orange robe stops to watch you play at fighting with a stick.', 'ปรมาจารย์ชราในชุดคลุมสีส้มหยุดดูคุณเล่นฟันดาบด้วยกิ่งไม้'),
     choices: [
-      { label: 'Show him your stance', info: '+Qi, talent', check: { stat: 'qi', dc: 'medium' }, win: () => { flag('talent'); add('qi', 8); remember('A wandering master sees talent in you.'); }, lose: () => { add('charm', 1); say('He smiles and walks on.'); }, ai: 3 },
-      { label: 'Hide behind the well', info: 'Nothing happens', win: () => say('He laughs and leaves a sweet bun.') },
+      { label: b('Show your stance', 'แสดงท่าตั้งรับ'), info: b('+Qi, talent', '+ปราณ พรสวรรค์'), check: { stat: 'qi', dc: 'medium' }, win: () => { flag('talent'); add('qi', 8); remember(b('A wandering master sees talent in you.', 'ปรมาจารย์พเนจรเห็นพรสวรรค์ในตัวคุณ')); }, lose: () => { add('charm', 1); say(b('The master smiles and walks on.', 'ปรมาจารย์ยิ้มแล้วเดินจากไป')); }, ai: 3 },
+      { label: b('Hide behind the well', 'แอบหลังบ่อน้ำ'), info: b('Nothing happens', 'ไม่มีอะไรเกิดขึ้น'), win: () => say(b('The master laughs and leaves a sweet bun.', 'ปรมาจารย์หัวเราะแล้ววางซาลาเปาไว้ให้')) },
     ],
   },
   {
-    id: 'bully', age: [6, 12], sprite: 'villager',
-    title: 'Mud and pride',
-    text: "The magistrate's son shoves you into the mud in front of everyone.",
+    id: 'bully', age: [6, 12], sprite: 'villager', scene: 'village',
+    title: b('Mud and pride', 'โคลนกับศักดิ์ศรี'),
+    text: b("The magistrate's child shoves you into the mud in front of everyone.", 'ลูกของนายอำเภอผลักคุณล้มลงโคลนต่อหน้าทุกคน'),
     choices: [
-      { label: 'Push back', info: '+Body or a bruise', check: { stat: 'body', dc: 'medium' }, win: () => { add('body', 2); add('charm', 1); }, lose: () => health(-10, 'You lose the scuffle.') },
-      { label: 'Talk your way out', info: '+Charm', check: { stat: 'charm', dc: 'medium' }, win: () => add('charm', 3), lose: () => add('charm', -1) },
-      { label: 'Walk away', info: '+Mind', win: () => add('mind', 1) },
+      { label: b('Push back', 'ผลักกลับ'), info: b('+Body or a bruise', '+กาย หรือฟกช้ำ'), check: { stat: 'body', dc: 'medium' }, win: () => { add('body', 2); add('charm', 1); }, lose: () => health(-10, b('You lose the scuffle.', 'คุณแพ้การตะลุมบอน')) },
+      { label: b('Talk your way out', 'พูดเอาตัวรอด'), info: b('+Charm', '+เสน่ห์'), check: { stat: 'charm', dc: 'medium' }, win: () => add('charm', 3), lose: () => add('charm', -1) },
+      { label: b('Walk away', 'เดินหนี'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 1) },
     ],
   },
   {
-    id: 'fox_riddle', age: [5, 12], sprite: 'orb',
-    title: 'The fox spirit’s riddle',
-    text: 'A nine-tailed fox with LED eyes blocks the bamboo path. “Answer, little one.”',
+    id: 'fox_riddle', age: [5, 12], sprite: 'orb', scene: 'bamboo',
+    title: b('The fox spirit’s riddle', 'ปริศนาของวิญญาณจิ้งจอก'),
+    text: b('A nine-tailed fox with LED eyes blocks the bamboo path. “Answer, little one.”', 'จิ้งจอกเก้าหางดวงตาไฟ LED ขวางทางในป่าไผ่ "ตอบมาสิ เจ้าตัวน้อย"'),
     choices: [
-      { label: 'Answer the riddle', info: 'Fail: a curse', check: { stat: 'mind', dc: 'hard' }, win: () => { add('qi', 5); add('mind', 3); loot(); }, lose: () => sicken('fox curse', 5), ai: 2, risk: 2 },
-      { label: 'Run home', info: 'Safe', win: () => say('You run all the way home.') },
+      { label: b('Answer the riddle', 'ตอบปริศนา'), info: b('Fail: a curse', 'พลาด: ต้องคำสาป'), check: { stat: 'mind', dc: 'hard' }, win: () => { add('qi', 5); add('mind', 3); loot(); }, lose: () => sicken(b('fox curse', 'คำสาปจิ้งจอก'), 5), ai: 2, risk: 2 },
+      { label: b('Run home', 'วิ่งกลับบ้าน'), info: b('Safe', 'ปลอดภัย'), win: () => say(b('You run all the way home.', 'คุณวิ่งกลับบ้านไม่หยุด')) },
     ],
   },
   {
-    id: 'village_school', age: [6, 12], sprite: 'orb',
-    title: 'The village school exam',
-    text: 'The teacher holds up a scroll of characters and a cracked tablet of code.',
+    id: 'village_school', age: [6, 12], sprite: 'orb', scene: 'village',
+    title: b('The village school exam', 'สอบโรงเรียนประจำหมู่บ้าน'),
+    text: b('The teacher holds up a scroll of characters and a cracked tablet of code.', 'ครูชูคัมภีร์ตัวอักษรกับแท็บเล็ตโค้ดที่แตกร้าว'),
     choices: [
-      { label: 'Sit the exam', info: '+Mind', check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 5); flag('school'); remember('You top the village school exam.'); }, lose: () => add('mind', 1) },
-      { label: 'Skip and climb trees', info: '+Body', win: () => add('body', 2) },
+      { label: b('Sit the exam', 'เข้าสอบ'), info: b('+Mind', '+ปัญญา'), check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 5); flag('school'); remember(b('You top the village school exam.', 'คุณสอบได้ที่หนึ่งของหมู่บ้าน')); }, lose: () => add('mind', 1) },
+      { label: b('Skip and climb trees', 'โดดเรียนไปปีนต้นไม้'), info: b('+Body', '+กาย'), win: () => add('body', 2) },
     ],
   },
   {
-    id: 'fallen_drone', age: [6, 12], sprite: 'drone',
-    title: 'A drone in the rice field',
-    text: 'A broken courier drone sputters in the mud, its belly full of parts.',
+    id: 'fallen_drone', age: [6, 12], sprite: 'drone', scene: 'village',
+    title: b('A drone in the rice field', 'โดรนตกในนาข้าว'),
+    text: b('A broken courier drone sputters in the mud, its belly full of parts.', 'โดรนส่งของพังเสียงดังแปร่งอยู่ในโคลน ท้องของมันเต็มไปด้วยชิ้นส่วน'),
     choices: [
-      { label: 'Repair it', info: '+Mind, jade', check: { stat: 'mind', dc: 'hard' }, win: () => { flag('chip'); add('mind', 4); jade(10); }, lose: () => health(-5, 'It zaps you.') },
-      { label: 'Sell it for scrap', info: '+8 jade', win: () => jade(8) },
+      { label: b('Repair it', 'ซ่อมมัน'), info: b('+Mind, jade', '+ปัญญา ได้หยก'), check: { stat: 'mind', dc: 'hard' }, win: () => { flag('chip'); add('mind', 4); jade(10); }, lose: () => health(-5, b('It zaps you.', 'มันช็อตคุณ')) },
+      { label: b('Sell it for scrap', 'ขายเป็นเศษเหล็ก'), info: b('+8 jade', '+8 หยก'), win: () => jade(8) },
     ],
+  },
+  {
+    id: 'wooden_sword', age: [7, 12], sprite: 'villager', scene: 'village',
+    title: b('A gift from grandfather', 'ของขวัญจากคุณปู่'),
+    text: b('Your grandfather carves you a wooden sword from peach wood.', 'คุณปู่แกะสลักดาบไม้จากไม้ท้อให้คุณ'),
+    choices: [{ label: b('Take it', 'รับไว้'), info: b('Wooden sword, +1 Body rolls', 'ดาบไม้ +1 การทอยกาย'), win: () => { G.S.weapons.includes('woodSword') || G.S.weapons.push('woodSword'); G.S.weapon = 'woodSword'; remember(b('Grandfather gives you a peach-wood sword.', 'คุณปู่มอบดาบไม้ท้อให้คุณ')); } }],
   },
 ];

@@ -19,11 +19,11 @@ export const STAT_MAX = 100;
 
 // Dice
 export const DICE = [6, 8, 10, 12, 20, 100];
-export const DIE_COST = [0, 25, 55, 100, 180, 450];   // jade to reach each die
+export const DIE_COST = [0, 30, 80, 160, 320, 800];   // jade to reach each die
 export const STAT_BONUS_DIV = 10;   // roll bonus = stat / this
 
 // Named difficulty targets used by events (dc: 'hard' etc.)
-export const DC = { easy: 3, medium: 5, hard: 8, heroic: 12, legendary: 18, mythic: 28, divine: 45 };
+export const DC = { easy: 3, medium: 5, hard: 8, heroic: 12, legendary: 18, mythic: 28, divine: 55 };
 
 export const START = {
   jade: 5,
@@ -38,7 +38,16 @@ export const NAMES = {
   given: ['Feng', 'Yue', 'Xue', 'Long', 'Hua', 'Jin', 'Ying', 'Lei', 'Zhen', 'An'],
 };
 
-export const FONT = '"Press Start 2P", monospace';
+// Corruption: failing fills the heart with darkness
+export const CORRUPTION = {
+  perFail: 4,          // added by every failed roll
+  streakFrom: 2,       // failing this many in a row adds more
+  perStreak: 3,        // extra for each failure past the streak start
+  shatterAt: 100,      // the heart shatters here
+  fadePerYear: 0.6,      // the heart heals a little each year
+};
+
+export const FONT = '"Press Start 2P", Mitr, monospace';
 
 export const C = {
   jade: '#3fe0a8', red: '#ff4d6d', gold: '#f2c14e', blue: '#6fa8ff', violet: '#c084ff',

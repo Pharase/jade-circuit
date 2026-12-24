@@ -1,78 +1,135 @@
-// The page around the canvas: the character sheet, the event card, items, forge and pace.
-import { G, say } from './state.js';
+// The page around the canvas: title page, guide, achievements, character sheet, event card,
+// items, martial arts, weapons, money, fate die and pace.
+import { G, randomName } from './state.js';
 import { DICE, DIE_COST } from './config.js';
 import { ITEMS } from './items.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
-import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant } from './status.js';
+import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
-import { choose, restart } from './game.js';
+import { SPECIES } from './species.js';
+import { WEAPONS } from './weapons.js';
+import { JOBS, income, upkeep } from './money.js';
+import { ACHIEVEMENTS } from './achievements.js';
+import { currentQuest } from './quests.js';
+import { choose, newLife, continueLife, toTitle } from './game.js';
+import { hasSave, loadSave } from './save.js';
+import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
 
 const $ = id => document.getElementById(id);
+const T = x => esc(L(x));
 const pct = p => Math.round(p * 100) + '%';
+let pickedSpecies = 'human';
 
+// ---- language ----
+function applyLang() {
+  document.documentElement.lang = getLang();
+  document.documentElement.classList.toggle('th', getLang() === 'th');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(UI[el.dataset.i18n]); });
+  for (const id of ['langs', 'langs2']) $(id).innerHTML = Object.entries(LANGS).map(([k, v]) => '<button data-lang="' + k + '" class="' + (k === getLang() ? 'on' : '') + '">' + v + '</button>').join('');
+  $('guideText').innerHTML = L(GUIDE);
+  renderTitle();
+  refresh(); refreshLog();
+}
+
+// ---- title page ----
+function renderTitle() {
+  $('contBox').style.display = hasSave() ? '' : 'none';
+  $('speciesBox').innerHTML = Object.entries(SPECIES).map(([k, s]) =>
+    '<button data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>').join('');
+}
+function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
+
+// ---- the top bar, every frame or so ----
 export function refreshTop() {
-  const S = G.S, L = lifespan();
+  const S = G.S, Ls = lifespan();
   $('name').textContent = S.name;
   $('age').textContent = Math.floor(S.age);
-  $('span').textContent = L;
-  $('agebar').style.width = Math.min(100, 100 * S.age / L) + '%';
+  $('span').textContent = Ls;
+  $('agebar').style.width = Math.min(100, 100 * S.age / Ls) + '%';
   $('hpbar').style.width = S.health + '%'; $('hptxt').textContent = Math.round(S.health);
+  $('cobar').style.width = S.corruption + '%'; $('cotxt').textContent = Math.round(S.corruption);
   $('jade').textContent = S.jade;
 }
 
 export function refresh() {
   const S = G.S, ev = G.event;
+  showTitle(G.mode === 'title');
+  if (G.mode === 'title') return;
   refreshTop();
-  $('title').textContent = title() + ' · ' + STAGE_NAMES[lifeStage()];
-  $('path').textContent = PATHS[S.path].name + (S.form !== 'human' ? ' · ' + FORMS[S.form].name : '');
+  $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(SPECIES[S.species].name);
+  $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
+  const q = currentQuest(S);
+  $('questTxt').textContent = q ? L(q.goal) : '—';
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
-    '<div class="st"><span>' + STAT_NAMES[k] + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' to rolls</small></div>').join('');
-  $('sick').textContent = S.sick.length ? S.sick.map(x => x.name + ' (−' + x.years + ' yrs)').join(', ') : 'None';
-  $('skills').textContent = S.skills.length ? S.skills.map(id => SKILLS[id].name).join(', ') : 'None yet';
+    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
+  $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
-    $('encTitle').textContent = ev.title;
-    $('encText').textContent = ev.text;
+    $('encTitle').textContent = L(ev.title);
+    $('encText').textContent = L(ev.text);
     const n = DICE[S.die];
     $('acts').innerHTML = choicesFor(ev).map((c, i) => {
-      const ok = !c.need || c.need(S), b = statBonus(c.stat), p = chance(n, S.sel, c.T - b);
-      const odds = c.T > 0 ? (c.stat ? STAT_NAMES[c.stat] + ' +' + b + ' · ' : 'Luck · ') + 'need ' + c.T + ' · <em class="' + (p < 0.4 ? 'low' : '') + '">' + pct(p) + '</em> · ' : '';
-      return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + esc(c.label) + '<span>' + odds + esc(c.info || '') + '</span></button>';
+      const ok = !c.need || c.need(S), bo = statBonus(c.stat), p = chance(n, S.sel, c.T - bo);
+      const odds = c.T > 0 ? (c.stat ? T(STAT_NAMES[c.stat]) + ' +' + bo : T(UI.luck)) + ' · ' + T(UI.need) + ' ' + c.T + ' · <em class="' + (p < 0.4 ? 'low' : '') + '">' + pct(p) + '</em> · ' : '';
+      return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + '<span>' + odds + T(c.info || '') + '</span></button>';
     }).join('');
   } else if (G.mode === 'dead') {
-    $('encTitle').textContent = 'The end of a life'; $('encText').textContent = 'Your story is written.'; $('acts').innerHTML = '';
+    $('encTitle').textContent = L(UI.endOfLife); $('encText').textContent = L(UI.storyWritten); $('acts').innerHTML = '';
   } else {
-    $('encTitle').textContent = 'Life goes on';
-    $('encText').textContent = 'The years pass in rain and neon. Something will happen soon.';
-    $('acts').innerHTML = '';
+    $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); $('acts').innerHTML = '';
   }
 
   $('bag').innerHTML = Object.keys(ITEMS).map(k => {
     const I = ITEMS[k], off = S.bag[k] <= 0 || G.mode === 'rolling' || G.mode === 'dead';
-    return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' +
-      esc(I.name) + ' ×' + S.bag[k] + '<small>' + esc(I.desc) + '</small></button>';
+    return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + T(I.name) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
   }).join('');
+
+  $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
+  const arts = Object.entries(S.skills);
+  $('artsBox').innerHTML = arts.length ? arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + '</small></div>').join('') : '<p class="sub">' + T(UI.noArts) + '</p>';
+  $('weaponBox').innerHTML = S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
+    (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>').join('');
+
+  $('jobTxt').textContent = S.job ? L(JOBS[S.job].name) : L(UI.noJob);
+  $('incTxt').textContent = '+' + income(S); $('upTxt').textContent = '−' + upkeep(S);
+  $('bankTxt').textContent = S.bank;
+  $('depBtn').disabled = S.jade < 20 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
 
   $('ladder').innerHTML = DICE.map((d, i) => '<span class="' + (i <= S.die ? 'have' : '') + '">d' + d + '</span>').join('');
   const nd = S.die + 1;
-  $('upDie').textContent = nd < DICE.length ? 'Upgrade to d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' jade' : 'Die is at d100';
+  $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
-  $('auto').textContent = 'Auto decide: ' + (S.auto ? 'on' : 'off'); $('auto').classList.toggle('on', S.auto);
-  $('spd').textContent = 'Speed ' + S.speed + 'x';
+  $('auto').textContent = L(UI.auto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
+  $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
 }
 
-export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + esc(t) + '</li>').join(''); }
+export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); }
 
 function showDeath(text) {
   const S = G.S;
-  $('overtitle').textContent = S.ending ? 'Ascended' : 'Here lies ' + S.name;
-  $('overtxt').textContent = text + ' You lived ' + Math.floor(S.age) + ' years as a ' + title().toLowerCase() + '. Your longest life so far: ' + G.best + ' years.';
-  $('story').innerHTML = S.story.slice(-12).map(t => '<li>' + esc(t) + '</li>').join('');
+  $('overtitle').textContent = S.ending ? L(UI.ascended) : L(UI.hereLies) + ' ' + S.name;
+  $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.';
+  $('story').innerHTML = S.story.slice(-12).map(t => '<li>' + T(t) + '</li>').join('');
   $('over').classList.add('on');
 }
+
+function showAchievements() {
+  const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
+  $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
+  $('achList').innerHTML = ids.map(id => '<div class="ach ' + (G.ach[id] ? 'got' : '') + '"><b>' + T(ACHIEVEMENTS[id].name) + '</b><small>' + T(ACHIEVEMENTS[id].desc) + '</small></div>').join('');
+  $('achModal').classList.add('on');
+}
+
+let toastTimer = 0;
+function toast(t) {
+  $('toast').textContent = L(t); $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600);
+}
+let savedTimer = 0;
+function saved() { $('savedTag').classList.add('on'); clearTimeout(savedTimer); savedTimer = setTimeout(() => $('savedTag').classList.remove('on'), 900); }
 
 let lastRoll = '';
 function showRoll(w) {
@@ -86,23 +143,42 @@ function showRoll(w) {
 }
 
 export function initUI() {
-  G.hooks.roll = showRoll;
-  G.hooks.ui = refresh; G.hooks.log = refreshLog; G.hooks.dead = showDeath; G.hooks.tick = refreshTop;
+  Object.assign(G.hooks, { roll: showRoll, ui: refresh, log: refreshLog, dead: showDeath, tick: refreshTop, toast, saved });
+  $('nameIn').value = randomName();
+  // title page
+  document.addEventListener('click', ev => { const bt = ev.target.closest('[data-lang]'); if (bt) { setLang(bt.dataset.lang); applyLang(); } });
+  $('speciesBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-sp]'); if (bt) { pickedSpecies = bt.dataset.sp; renderTitle(); } });
+  $('randName').addEventListener('click', () => { $('nameIn').value = randomName(); });
+  $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });
+  $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
+  // modals
+  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { $('menuModal').classList.remove('on'); $('guideModal').classList.add('on'); });
+  for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { $('menuModal').classList.remove('on'); showAchievements(); });
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
+  $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
+  $('titleBtn').addEventListener('click', () => { $('menuModal').classList.remove('on'); toTitle(); });
+  $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
+  // game
   $('acts').addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b || !G.event) return;
-    const c = choicesFor()[+b.dataset.i]; if (c) choose(c, G.S.sel);
+    const bt = ev.target.closest('button'); if (!bt || !G.event) return;
+    const c = choicesFor()[+bt.dataset.i]; if (c) choose(c, G.S.sel);
   });
   $('bag').addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const k = b.dataset.k;
+    const bt = ev.target.closest('button'); if (!bt) return;
+    const k = bt.dataset.k;
     if (ITEMS[k]?.instant) { useInstant(k); return; }
     G.S.sel = G.S.sel === k ? null : k; refresh();
   });
+  $('focusBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-focus]'); if (bt) { G.S.focus = bt.dataset.focus; refresh(); } });
+  $('weaponBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) equip(bt.dataset.w); });
+  $('depBtn').addEventListener('click', () => deposit(20));
+  $('wdBtn').addEventListener('click', () => withdraw());
   $('upDie').addEventListener('click', () => {
     const S = G.S, nd = S.die + 1;
-    if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; say('Your fate grows: your die is now a d' + DICE[nd] + '.'); refresh(); }
+    if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; refresh(); }
   });
   $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; refresh(); });
   $('spd').addEventListener('click', () => { G.S.speed = G.S.speed >= 4 ? 1 : G.S.speed * 2; refresh(); });
-  $('again').addEventListener('click', () => { $('over').classList.remove('on'); restart(); });
+  $('again').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: randomName(), species: G.S.species }); });
+  applyLang();
 }

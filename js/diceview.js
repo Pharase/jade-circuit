@@ -2,6 +2,7 @@
 import { G } from './state.js';
 import { W, ZOOM, FONT, C } from './config.js';
 import { STAT_NAMES } from './status.js';
+import { L, UI } from './i18n.js';
 
 // Shape for each die size: [corners, vertical stretch, start angle]; missing = round (d100)
 const SHAPES = { 6: [4, 1, Math.PI / 4], 8: [4, 1, -Math.PI / 2], 10: [4, 1.3, -Math.PI / 2], 12: [5, 1, -Math.PI / 2], 20: [6, 1, -Math.PI / 2] };
@@ -57,9 +58,9 @@ export function rollWords(Rl = G.roll) {
   if (!Rl) return null;
   const done = Rl.t >= Rl.dur;
   return {
-    head: 'd' + Rl.n + (Rl.bonus ? ' + ' + STAT_NAMES[Rl.stat] + ' ' + Rl.bonus : '') + ' · need ' + Rl.T + '+',
-    note: done ? [Rl.res.note, Rl.bonus ? Rl.res.v + ' + ' + Rl.bonus + ' = ' + Rl.total : ''].filter(Boolean).join(' · ') : '',
-    res: done ? (Rl.win ? 'SUCCESS ' : 'MISS ') + Rl.total : '',
+    head: 'd' + Rl.n + (Rl.bonus ? ' + ' + L(STAT_NAMES[Rl.stat]) + ' ' + Rl.bonus : '') + ' · ' + L(UI.need) + ' ' + Rl.T + '+',
+    note: done ? [L(Rl.res.note), Rl.bonus ? Rl.res.v + ' + ' + Rl.bonus + ' = ' + Rl.total : ''].filter(Boolean).join(' · ') : '',
+    res: done ? L(Rl.win ? UI.success : UI.miss) + ' ' + Rl.total : '',
     win: Rl.win, done,
   };
 }

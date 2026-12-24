@@ -9,11 +9,20 @@ or an immortal.
 
 ## Play
 
+- The title page lets you pick a name, a species (human, fox-kin, dragon-blooded, spirit-born, synth-born) and the language (English or ไทย).
+- Your life saves itself every year. Continue it from the title page.
+
 - Choices show the stat they use, the number you need and your chance.
 - Your roll is the die plus your stat bonus (stat ÷ 10) plus skill bonuses.
 - Spend jade to grow the fate die from d6 up to d100.
 - Tap an item before a choice to use it on that roll. Lotus Elixir cures a sickness at once.
 - Auto decide lets your character choose alone. Speed goes up to 4x.
+- Each path has a main quest. Events that move it forward come more often.
+- Pick a training focus to grow one stat each year.
+- Train martial arts up to level 5 and equip weapons for bigger rolls.
+- Failed rolls, betrayals and dark choices fill the corruption meter. When it is full, your heart shatters and you may fall to the demonic path.
+- Jobs and paths pay jade each year, living costs take some back, and the bank pays 5% a year.
+- Achievements carry over across every life. The in-game guide explains it all.
 
 ## Run it locally
 
@@ -31,40 +40,55 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | --- | --- |
 | `index.html`, `css/style.css` | Page layout and style, including the phone layout |
 | `js/main.js` | Entry point |
+| `js/i18n.js` | English and Thai text for the page, plus the guide |
+| `js/save.js` | Saving the life and achievements in the browser |
+| `js/species.js` | Species and their lifespans |
+| `js/weapons.js` | Weapons and their roll bonuses |
+| `js/money.js` | Jobs, yearly income, living costs and the bank |
+| `js/quests.js` | Main quest goals for each path |
+| `js/achievements.js` | Achievements |
 | `js/config.js` | Numbers: time per year, lifespan, dice, costs, difficulty targets |
 | `js/state.js` | The shared state `G` and the saved life `G.S` |
 | `js/status.js` | Stats, health, sickness, lifespan, paths, forms, aging and death |
 | `js/paths.js` | Life paths and their ranks, and forms like lich |
-| `js/skills.js` | Techniques that add to rolls or add years |
+| `js/skills.js` | Martial arts with levels: roll bonuses, years, corruption |
 | `js/items.js` | Items and how each changes a roll |
 | `js/dice.js` | Exact odds and the actual roll |
 | `js/map.js` | The road of life: when events come and which one |
-| `js/events/*.js` | Life events: `childhood`, `youth`, `adult`, `elder`, `paths` |
+| `js/events/*.js` | Life events: `childhood`, `youth`, `adult`, `elder`, `paths`, `dark` |
 | `js/ai.js` | Auto decide |
 | `js/sprites.js` | Pixel sprites as letter grids, for every life stage, form and person |
-| `js/scenery.js`, `js/actors.js`, `js/diceview.js`, `js/effects.js` | Drawing |
+| `js/scenery.js` | Eleven scenes (village, sect, mountain, academy, city, lab, market, bamboo, cemetery, demon, heaven) |
+| `js/actors.js`, `js/diceview.js`, `js/effects.js` | Drawing the hero, the die and effects |
 | `js/game.js` | Time, events, rolls and the frame loop |
 | `js/ui.js` | The panels and buttons below the canvas |
 
 ## Adding things
 
-**An event:** add an object to a file in `js/events/`:
+Every text is written as `b('English', 'ไทย')` so it shows in both languages.
+
+**An event:** add an object to a file in `js/events/`. Its `scene` sets the background:
 
 ```js
 {
-  id: 'river_spirit', age: [10, 60], repeat: true, gap: 10, sprite: 'orb',
-  title: 'A river spirit', text: 'A spirit rises from the canal.',
+  id: 'river_spirit', age: [10, 60], repeat: true, gap: 10, sprite: 'orb', scene: 'bamboo',
+  title: b('A river spirit', 'วิญญาณแห่งสายน้ำ'), text: b('A spirit rises from the canal.', 'วิญญาณผุดขึ้นจากคลอง'),
   when: S => S.stats.qi > 20,
   choices: [
-    { label: 'Bargain', info: '+Qi', check: { stat: 'qi', dc: 'hard' },
-      win: () => add('qi', 5), lose: () => health(-10, 'It drags you under.') },
-    { label: 'Walk on', win: () => {} },
+    { label: b('Bargain', 'ต่อรอง'), info: b('+Qi', '+ปราณ'), check: { stat: 'qi', dc: 'hard' },
+      win: () => add('qi', 5), lose: () => health(-10, b('It drags you under.', 'มันลากคุณจมลง')) },
+    { label: b('Walk on', 'เดินต่อ'), win: () => {} },
   ],
 }
 ```
 
 Helpers from `status.js`: `add`, `health`, `jade`, `sicken`, `cure`, `flag`, `has`,
-`setPath`, `advance`, `learn`, `setForm`, `moreYears`, `loot`, `end`.
+`setPath`, `advance`, `learn`, `train`, `setForm`, `moreYears`, `loot`, `corrupt`,
+`gainWeapon`, `getJob`, `end`.
+
+**A species, weapon, job, quest goal or achievement:** add an entry to its file.
+
+**A scene:** add an entry to `SCENES` in `js/scenery.js` and use its name in events or paths.
 
 **A path:** add it to `PATHS` in `js/paths.js`, then events that call `setPath('id')` and `advance()`.
 

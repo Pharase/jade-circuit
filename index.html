@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" id="root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,53 +8,85 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Jade Circuit</title>
-<meta name="claude:search" content="Jade Circuit is a pixel-art life simulator set in a rainy wuxia city lit by neon. You are born, grow up and age as time passes, and life events arrive as choices settled by dice rolls, with paths like kung fu cultivation, wizardry that can end in becoming a lich, and mad science with cyber implants. It looks like an 8-bit side-scroller with jade and crimson neon. Also a life sim, dice roguelite or idle story game.">
+<meta name="claude:search" content="Jade Circuit is a pixel-art life simulator in English and Thai, set in a rainy wuxia world lit by neon. You are born, grow up and age as time passes, and life events arrive as choices settled by dice rolls, with paths like kung fu cultivation, wizardry that can end in becoming a lich, and mad science with cyber implants. It looks like an 8-bit side-scroller with jade and crimson neon. Also a life sim, dice roguelite or idle story game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;600&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="title" id="title">
+  <div class="tbox">
+    <h1>Jade Circuit</h1>
+    <p class="th-sub">玉路 · ยุทธภพนีออน</p>
+    <p data-i18n="tagline"></p>
+    <div class="langs" id="langs"></div>
+    <div class="cont" id="contBox"><p class="sub" data-i18n="savedLife"></p><button id="contBtn" class="big" data-i18n="cont"></button></div>
+    <h3 data-i18n="newLife"></h3>
+    <label class="field"><span data-i18n="yourName"></span><span class="namerow"><input id="nameIn" maxlength="24" autocomplete="off"><button id="randName" data-i18n="random"></button></span></label>
+    <h3 data-i18n="species"></h3>
+    <div class="species" id="speciesBox"></div>
+    <button id="startBtn" class="big primary" data-i18n="begin"></button>
+    <div class="trow"><button id="guideBtn1" data-i18n="guide"></button><button id="achBtn1" data-i18n="achievements"></button></div>
+  </div>
+</div>
+<div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="menuModal"><div class="mbox"><h3 data-i18n="menu"></h3><div class="mrow"><button id="guideBtn2" data-i18n="guide"></button><button id="achBtn2" data-i18n="achievements"></button><button id="titleBtn" data-i18n="toTitle"></button></div><div class="langs" id="langs2"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="toast" id="toast"></div>
 <header>
   <h1>Jade Circuit</h1>
-  <p>Live a whole life in a neon jianghu, from your first breath to the grave, or past it. Every turn of fate is a roll of the die.</p>
+  <button id="menuBtn" class="menu" data-i18n="menu"></button>
+  <span class="saved" id="savedTag" data-i18n="saved"></span>
 </header>
 <main>
   <div class="stats">
-    <div class="who"><b id="name">Lin Feng</b> <span id="title">Baby</span></div>
-    <div class="meter">Age <b id="age">0</b> / <span id="span">120</span><div class="bar age"><i id="agebar"></i></div></div>
-    <div class="meter">Health <b id="hptxt">100</b><div class="bar"><i id="hpbar"></i></div></div>
-    <div class="stat">Jade <b id="jade">0</b></div>
+    <div class="who"><b id="name">Lin Feng</b> <span id="titleTxt">Baby</span></div>
+    <div class="meter"><span data-i18n="age"></span> <b id="age">0</b> / <span id="span">120</span><div class="bar age"><i id="agebar"></i></div></div>
+    <div class="meter"><span data-i18n="health"></span> <b id="hptxt">100</b><div class="bar"><i id="hpbar"></i></div></div>
+    <div class="meter"><span data-i18n="corruption"></span> <b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
+    <div class="stat"><span data-i18n="jade"></span> <b id="jade">0</b></div>
   </div>
   <div class="frame">
     <canvas id="scene" width="960" height="540" aria-label="The game scene"></canvas>
     <div class="rollbox" id="rollbox" aria-live="polite"><p id="rollHead"></p><p id="rollNote"></p><p id="rollRes"></p></div>
-    <div class="over" id="over"><div><h2 id="overtitle">Here lies you</h2><p id="overtxt"></p><ol id="story" class="story"></ol><button id="again">Be born again</button></div></div>
+    <div class="over" id="over"><div><h2 id="overtitle"></h2><p id="overtxt"></p><ol id="story" class="story"></ol><div class="trow"><button id="again" class="big" data-i18n="bornAgain"></button><button id="overTitle" data-i18n="toTitle"></button></div></div></div>
   </div>
   <div class="deck">
     <section>
-      <h3 id="encTitle">Life goes on</h3>
-      <p class="sub" id="encText">The years pass in rain and neon.</p>
+      <p class="quest"><span data-i18n="quest"></span>: <b id="questTxt"></b></p>
+      <h3 id="encTitle"></h3>
+      <p class="sub" id="encText"></p>
       <div class="acts" id="acts"></div>
       <div class="bag" id="bag"></div>
-      <p class="note">Tap an item first to use it on your next roll. Lotus Elixir works at once. The chance on each choice already counts your stat and item.</p>
-      <details class="logbox" open><summary>Recent life</summary><ol id="log"></ol></details>
+      <p class="note" data-i18n="itemsNote"></p>
+      <details class="logbox" open><summary data-i18n="recent"></summary><ol id="log"></ol></details>
     </section>
     <section>
-      <h3>You</h3>
-      <p class="sub" id="path">Mortal</p>
+      <h3 data-i18n="you"></h3>
+      <p class="sub" id="path"></p>
       <div id="stats" class="sheet"></div>
-      <p class="kv"><span>Sickness</span> <b id="sick">None</b></p>
-      <p class="kv"><span>Skills</span> <b id="skills">None yet</b></p>
-      <h3>Fate die</h3>
+      <p class="kv"><span data-i18n="sickness"></span>: <b id="sick"></b></p>
+      <h3 data-i18n="focus"></h3>
+      <div class="chips" id="focusBox"></div>
+      <h3 data-i18n="arts"></h3>
+      <div class="arts" id="artsBox"></div>
+      <h3 data-i18n="weapon"></h3>
+      <div class="chips" id="weaponBox"></div>
+      <h3 data-i18n="money"></h3>
+      <p class="kv"><span data-i18n="job"></span>: <b id="jobTxt"></b></p>
+      <p class="kv"><span data-i18n="income"></span> <b id="incTxt"></b> · <span data-i18n="upkeep"></span> <b id="upTxt"></b> <span data-i18n="perYear"></span></p>
+      <p class="kv"><span data-i18n="bank"></span>: <b id="bankTxt">0</b> <small data-i18n="interest"></small></p>
+      <div class="row"><button id="depBtn" data-i18n="deposit"></button><button id="wdBtn" data-i18n="withdraw"></button></div>
+      <h3 data-i18n="fateDie"></h3>
       <div class="ladder" id="ladder"></div>
       <div class="row"><button id="upDie"></button></div>
-      <h3>Pace</h3>
+      <h3 data-i18n="pace"></h3>
       <div class="toggles">
-        <button id="auto">Auto decide: off</button>
-        <button id="spd">Speed 1x</button>
+        <button id="auto"></button>
+        <button id="spd"></button>
       </div>
-      <p class="note">With Auto on, you weigh the odds and choose by yourself. You can still pick first.</p>
+      <p class="note" data-i18n="autoNote"></p>
     </section>
   </div>
 </main>

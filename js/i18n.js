@@ -1,0 +1,74 @@
+// Languages. Text anywhere in the game can be a plain string or { en, th }.
+// L(x) picks the current language. b(en, th) builds a two-language string.
+// To add a language: add its code to LANGS and a column to UI, then give events that key.
+export const LANGS = { en: 'English', th: 'ไทย' };
+let lang = 'en';
+try { lang = localStorage.getItem('jadecircuit.lang') || (navigator.language || '').startsWith('th') && 'th' || 'en'; } catch (e) {}
+
+export const getLang = () => lang;
+export function setLang(l) { lang = LANGS[l] ? l : 'en'; try { localStorage.setItem('jadecircuit.lang', lang); } catch (e) {} }
+export const b = (en, th) => ({ en, th });
+export function L(x) {
+  if (x == null) return '';
+  if (typeof x === 'string' || typeof x === 'number') return String(x);
+  return x[lang] ?? x.en ?? '';
+}
+// Join two-language pieces into one two-language string
+export const cat = (...parts) => ({ en: parts.map(p => (typeof p === 'object' ? p.en : p)).join(''), th: parts.map(p => (typeof p === 'object' ? (p.th ?? p.en) : p)).join('') });
+
+// Fixed words on the page
+export const UI = {
+  tagline: b('Live a whole life in a neon jianghu, from your first breath to the grave, or past it. Every turn of fate is a roll of the die.', 'ใช้ชีวิตทั้งชีวิตในยุทธภพแสงนีออน ตั้งแต่ลมหายใจแรกจนถึงหลุมศพ หรือไกลกว่านั้น ทุกโชคชะตาตัดสินด้วยการทอยลูกเต๋า'),
+  newLife: b('New life', 'เริ่มชีวิตใหม่'), cont: b('Continue', 'เล่นต่อ'), guide: b('Guide', 'วิธีเล่น'), achievements: b('Achievements', 'ความสำเร็จ'),
+  yourName: b('Your name', 'ชื่อของคุณ'), species: b('Species', 'เผ่าพันธุ์'), begin: b('Be born', 'ถือกำเนิด'), random: b('Random', 'สุ่ม'),
+  menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
+  age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
+  lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
+  endOfLife: b('The end of a life', 'จุดจบของชีวิต'), storyWritten: b('Your story is written.', 'เรื่องราวของคุณถูกจารึกแล้ว'),
+  itemsNote: b('Tap an item first to use it on your next roll. Lotus Elixir works at once.', 'แตะไอเทมก่อนเพื่อใช้กับการทอยครั้งถัดไป ยาบัวทิพย์ใช้ได้ทันที'),
+  recent: b('Recent life', 'เหตุการณ์ล่าสุด'), you: b('You', 'ตัวคุณ'), sickness: b('Sickness', 'โรคภัย'), none: b('None', 'ไม่มี'),
+  arts: b('Martial arts', 'วิชายุทธ์'), noArts: b('None yet', 'ยังไม่มี'), weapon: b('Weapon', 'อาวุธ'), equip: b('Equip', 'ถือ'),
+  quest: b('Main quest', 'ภารกิจหลัก'), focus: b('Training focus', 'ฝึกฝนเน้น'), fateDie: b('Fate die', 'ลูกเต๋าชะตา'),
+  upgradeTo: b('Upgrade to', 'อัปเกรดเป็น'), dieMax: b('Die is at d100', 'ลูกเต๋าถึง d100 แล้ว'),
+  pace: b('Pace', 'ความเร็ว'), auto: b('Auto decide', 'ตัดสินใจอัตโนมัติ'), on: b('on', 'เปิด'), off: b('off', 'ปิด'), speed: b('Speed', 'ความเร็ว'),
+  autoNote: b('With Auto on, you weigh the odds and choose by yourself. You can still pick first.', 'เมื่อเปิดอัตโนมัติ ตัวละครจะชั่งน้ำหนักและเลือกเอง คุณยังเลือกก่อนได้'),
+  money: b('Money', 'การเงิน'), income: b('Income', 'รายได้'), upkeep: b('Living costs', 'ค่าครองชีพ'), perYear: b('a year', 'ต่อปี'),
+  bank: b('Bank', 'ธนาคาร'), deposit: b('Deposit 20', 'ฝาก 20'), withdraw: b('Withdraw all', 'ถอนทั้งหมด'), interest: b('5% interest a year', 'ดอกเบี้ย 5% ต่อปี'),
+  job: b('Work', 'อาชีพ'), noJob: b('No job', 'ไม่มีงาน'),
+  need: b('need', 'ต้องได้'), luck: b('Luck', 'ดวง'), toRolls: b('to rolls', 'ต่อการทอย'),
+  hereLies: b('Here lies', 'ที่นี่คือที่พักของ'), ascended: b('Ascended', 'บรรลุเซียน'), bornAgain: b('Be born again', 'เกิดใหม่อีกครั้ง'), toTitle: b('Title screen', 'หน้าแรก'),
+  livedYears: b('You lived', 'คุณมีชีวิตอยู่'), years: b('years', 'ปี'), asA: b('as', 'ในฐานะ'), longest: b('Your longest life so far', 'ชีวิตที่ยาวที่สุดของคุณ'),
+  unlocked: b('Achievement unlocked', 'ปลดล็อกความสำเร็จ'), of: b('of', 'จาก'),
+  success: b('SUCCESS', 'สำเร็จ'), miss: b('MISS', 'พลาด'),
+  savedLife: b('A saved life is waiting', 'มีชีวิตที่บันทึกไว้'),
+};
+
+export const GUIDE = b(
+`<h4>How a life works</h4>
+<p>You are born and a year passes every few seconds. Events come to you on the road. Each choice shows the stat it uses, the number you need and your chance.</p>
+<h4>Rolls</h4>
+<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die from d6 to d100. Tap an item before a choice to use it on that roll.</p>
+<h4>Lifespan</h4>
+<p>A strong, healthy human can reach 120. Sickness takes years away, and old age wears down your health. Some species live longer.</p>
+<h4>Paths</h4>
+<p>At 15 you choose: the sword sect (cultivator), the wizard academy, a mad scientist's lab, or an ordinary trade. Each path has a main quest and can stretch your life: realms of cultivation, the lich ritual, cyber implants and a mind upload.</p>
+<h4>Corruption</h4>
+<p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
+<h4>Money</h4>
+<p>Your work and your path bring jade each year, and living costs take some back. Keep spare jade in the bank for 5% a year.</p>
+<h4>Saving</h4>
+<p>Your life saves itself every year. Continue from the title page. Achievements stay with you across every life.</p>`,
+`<h4>ชีวิตดำเนินไปอย่างไร</h4>
+<p>คุณถือกำเนิด และหนึ่งปีผ่านไปทุกไม่กี่วินาที เหตุการณ์จะเข้ามาหาคุณระหว่างทาง แต่ละตัวเลือกจะบอกค่าสถานะที่ใช้ แต้มที่ต้องได้ และโอกาสสำเร็จ</p>
+<h4>การทอย</h4>
+<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋าจาก d6 ไปจนถึง d100 แตะไอเทมก่อนเลือกเพื่อใช้กับการทอยนั้น</p>
+<h4>อายุขัย</h4>
+<p>มนุษย์ที่แข็งแรงอยู่ได้ถึง 120 ปี โรคภัยจะลดอายุขัย และความชราจะกัดกร่อนสุขภาพ บางเผ่าพันธุ์มีอายุยืนกว่า</p>
+<h4>เส้นทาง</h4>
+<p>เมื่ออายุ 15 คุณเลือกได้ว่าจะเข้าสำนักกระบี่ (ผู้บำเพ็ญ) สถาบันเวทมนตร์ ห้องแล็บของนักวิทยาศาสตร์บ้า หรืออาชีพธรรมดา ทุกเส้นทางมีภารกิจหลักและยืดอายุได้ ทั้งขั้นบำเพ็ญ พิธีลิช อวัยวะไซเบอร์ และการอัปโหลดจิต</p>
+<h4>ความมืด</h4>
+<p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
+<h4>การเงิน</h4>
+<p>งานและเส้นทางของคุณให้หยกทุกปี และค่าครองชีพจะหักคืนบางส่วน ฝากหยกที่เหลือในธนาคารเพื่อรับดอกเบี้ย 5% ต่อปี</p>
+<h4>การบันทึก</h4>
+<p>ชีวิตของคุณบันทึกเองทุกปี เล่นต่อได้จากหน้าแรก ความสำเร็จจะติดตัวคุณไปทุกชาติ</p>`);

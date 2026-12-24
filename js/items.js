@@ -5,36 +5,37 @@
 // An instant item has instant: true and use() instead.
 // To add an item: add an entry here and a starting count in START.bag (config.js).
 import { health, cure } from './status.js';
+import { b } from './i18n.js';
 
 export const ITEMS = {
   pill: {
-    name: 'Qi Pill', cost: 15, desc: '+3 to the roll',
+    name: b('Qi Pill', 'ยาลมปราณ'), cost: 15, desc: b('+3 to the roll', '+3 แต้ม'),
     value: ([a]) => a + 3,
-    note: ([a]) => `Qi Pill: ${a} + 3`,
+    note: ([a]) => b(`Qi Pill: ${a} + 3`, `ยาลมปราณ: ${a} + 3`),
   },
   eye: {
-    name: 'Cyber Eye', cost: 30, desc: 'Roll twice, keep the higher', rolls: 2,
+    name: b('Cyber Eye', 'ตาไซเบอร์'), cost: 30, desc: b('Roll twice, keep the higher', 'ทอยสองครั้ง เก็บค่าสูง'), rolls: 2,
     value: ([a, b]) => Math.max(a, b),
-    note: ([a, b]) => `Cyber Eye: ${a} and ${b}`,
+    note: ([x, y]) => b(`Cyber Eye: ${x} and ${y}`, `ตาไซเบอร์: ${x} และ ${y}`),
   },
   tali: {
-    name: 'Iron Talisman', cost: 25, desc: 'Roll can’t fall below half the die',
+    name: b('Iron Talisman', 'ยันต์เหล็ก'), cost: 25, desc: b('Roll can’t fall below half the die', 'แต้มไม่ต่ำกว่าครึ่งลูกเต๋า'),
     value: ([a], n) => Math.max(a, Math.ceil(n / 2)),
-    note: ([a], n, v) => (v > a ? `Talisman lifts ${a} to ${v}` : 'Talisman held'),
+    note: ([a], n, v) => (v > a ? b(`Talisman lifts ${a} to ${v}`, `ยันต์ยก ${a} เป็น ${v}`) : b('Talisman held', 'ยันต์ไม่ได้ช่วย')),
   },
   mirror: {
-    name: 'Mirror Coin', cost: 35, desc: 'A low roll flips to its mirror face',
+    name: b('Mirror Coin', 'เหรียญกระจก'), cost: 35, desc: b('A low roll flips to its mirror face', 'แต้มต่ำพลิกเป็นด้านตรงข้าม'),
     value: ([a], n) => Math.max(a, n + 1 - a),
-    note: ([a], n, v) => (v > a ? `Mirror flips ${a} to ${v}` : `Mirror kept ${a}`),
+    note: ([a], n, v) => (v > a ? b(`Mirror flips ${a} to ${v}`, `กระจกพลิก ${a} เป็น ${v}`) : b(`Mirror kept ${a}`, `กระจกคง ${a}`)),
   },
   chip: {
-    name: 'Overclock Chip', cost: 60, desc: 'Doubles the roll',
+    name: b('Overclock Chip', 'ชิปโอเวอร์คล็อก'), cost: 60, desc: b('Doubles the roll', 'แต้มคูณสอง'),
     value: ([a]) => a * 2,
-    note: ([a]) => `Overclock: ${a} × 2`,
+    note: ([a]) => b(`Overclock: ${a} × 2`, `โอเวอร์คล็อก: ${a} × 2`),
   },
   lotus: {
-    name: 'Lotus Elixir', cost: 20, desc: 'Cures one sickness and heals 25 health', instant: true,
-    use: () => { cure(); health(25, 'The lotus elixir warms your blood.'); },
+    name: b('Lotus Elixir', 'ยาบัวทิพย์'), cost: 20, desc: b('Cures one sickness and heals 25 health', 'รักษาโรคหนึ่งอย่างและฟื้นสุขภาพ 25'), instant: true,
+    use: () => { cure(); health(25, b('The lotus elixir warms your blood.', 'ยาบัวทิพย์อุ่นซ่านไปทั่วเลือด')); },
   },
 };
 

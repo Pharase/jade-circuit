@@ -73,6 +73,7 @@ export const SPRITES = {
   ...Object.fromEntries(Object.entries(runFrames('elder', ELDER_TOP, HERO_LEGS, { pal: { r: '#59607a', R: '#3b4054', h: '#b7b2a5', H: '#8a857a', d: '#8a7a9a', D: '#5a4a6a' } })).map(([k, v]) => [k, { ...v, rows: withCane(v.rows) }])),
   adult_strike: { rows: [...HERO_STRIKE_TOP, ...HERO_LEGS[0]] },
   // forms
+  ...runFrames('demon', HERO_TOP, HERO_LEGS, { pal: { r: '#2a0a12', R: '#14040a', g: '#ff4d6d', n: '#ff4d6d', h: '#3a1a22', H: '#240c14', d: '#8a0f2a', D: '#5a0a1a', c: '#ff8a8a', C: '#a02a3a' } }),
   ...runFrames('chrome', swap(HERO_TOP, { s: 'w', S: 'W', r: 'p', R: 'P' }), HERO_LEGS),
   ...runFrames('immortal', HERO_TOP, HERO_LEGS, { pal: { r: '#e8d9a8', R: '#b89f62', g: '#fff2b0', d: '#f2c14e', D: '#b8892e', n: '#fff2b0' } }),
   ...runFrames('digital', HERO_TOP, HERO_LEGS, { pal: { h: '#2a6a8a', H: '#1a4a6a', s: '#7ff0ff', S: '#3ab0d0', r: '#1a4a7a', R: '#0e2e52', d: '#7ff0ff', D: '#3ab0d0', p: '#1a3a6a', P: '#0e2240', n: '#ffffff' } }),
