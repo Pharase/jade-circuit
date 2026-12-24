@@ -1,45 +1,46 @@
 // Global numbers for the whole game. Change balance here.
+
 // The world is drawn on a small pixel canvas, then scaled up with crisp pixels.
 export const W = 240, H = 135;      // world size in game pixels
 export const ZOOM = 4;              // screen pixels per game pixel (canvas is 960 x 540)
 export const GY = 108;              // ground line
 export const HX = 64;               // hero x position
-export const RUN_SPEED = 44;        // game pixels per second at 1x
-export const PX_PER_LI = 11;        // distance unit
-export const STOP_GAP = 38;         // how close an encounter stops to the hero (boss adds 18)
+export const RUN_SPEED = 30;        // game pixels per second at 1x
+export const STOP_GAP = 34;         // how close an event figure stops to the hero
 
+// Time
+export const SECONDS_PER_YEAR = 4;  // real seconds for one year of life at 1x
+export const EVENT_GAP = [0.8, 1.6];// years between life events (random in range)
+
+// Life
+export const BASE_LIFESPAN = 120;   // a strong, healthy mortal can reach this
+export const START_HEALTH = 100;
+export const STAT_MAX = 100;
+
+// Dice
 export const DICE = [6, 8, 10, 12, 20, 100];
-export const DIE_COST = [0, 25, 55, 100, 180, 450];   // cost to reach each die
+export const DIE_COST = [0, 25, 55, 100, 180, 450];   // jade to reach each die
+export const STAT_BONUS_DIV = 10;   // roll bonus = stat / this
 
-export const ENCOUNTERS_PER_STAGE = 5;  // the last one of each stage is a boss
-export const MARKET_EVERY = 5;          // force a market after this many encounters without one
+// Named difficulty targets used by events (dc: 'hard' etc.)
+export const DC = { easy: 3, medium: 5, hard: 8, heroic: 12, legendary: 18, mythic: 28, divine: 45 };
 
 export const START = {
-  hp: 30,
-  jade: 15,
-  bag: { pill: 2, eye: 1, tali: 1, mirror: 0, chip: 0, lotus: 1 },
+  jade: 5,
+  bag: { pill: 1, eye: 0, tali: 1, mirror: 0, chip: 0, lotus: 1 },
 };
 
-// Scaling by stage number s (1, 2, 3 ...)
-export const BAL = {
-  guard: s => Math.round(2 + (s - 1) * 1.4 + Math.random() * 2),
-  atk: s => Math.round(3 + (s - 1) * 1.3),
-  hp: s => Math.round(6 + (s - 1) * 6),
-  reward: s => 8 + s * 5,
-  bossReward: s => 30 + s * 12,
-  rest: s => 3 + s,                 // HP regained after a win
-  dropChance: 0.25,
-  bodyCost: lv => 25 + 15 * lv,
-  bodyHp: 10,
-  boss: { guard: 2, atk: 1.25, hp: 2 },
-};
-
-// Weighted table of items that enemies and chests can drop
+// Items that can be found
 export const LOOT = ['pill', 'pill', 'eye', 'tali', 'mirror', 'chip', 'lotus'];
+
+export const NAMES = {
+  family: ['Lin', 'Mo', 'Bai', 'Xu', 'Yan', 'Qin', 'Shen', 'Han', 'Su', 'Wei'],
+  given: ['Feng', 'Yue', 'Xue', 'Long', 'Hua', 'Jin', 'Ying', 'Lei', 'Zhen', 'An'],
+};
 
 export const FONT = '"Press Start 2P", monospace';
 
 export const C = {
-  jade: '#3fe0a8', red: '#ff4d6d', gold: '#f2c14e', blue: '#6fa8ff',
+  jade: '#3fe0a8', red: '#ff4d6d', gold: '#f2c14e', blue: '#6fa8ff', violet: '#c084ff',
   ink: '#e8f1ff', mute: '#93a3c4', panel: '#0d1428',
 };

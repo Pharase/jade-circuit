@@ -4,7 +4,7 @@
 //   note(raw, n, v): the line shown under the die
 // An instant item has instant: true and use() instead.
 // To add an item: add an entry here and a starting count in START.bag (config.js).
-import { heal } from './status.js';
+import { health, cure } from './status.js';
 
 export const ITEMS = {
   pill: {
@@ -33,8 +33,8 @@ export const ITEMS = {
     note: ([a]) => `Overclock: ${a} × 2`,
   },
   lotus: {
-    name: 'Lotus Elixir', cost: 20, desc: 'Heals 15 HP now', instant: true,
-    use: () => heal(15),
+    name: 'Lotus Elixir', cost: 20, desc: 'Cures one sickness and heals 25 health', instant: true,
+    use: () => { cure(); health(25, 'The lotus elixir warms your blood.'); },
   },
 };
 

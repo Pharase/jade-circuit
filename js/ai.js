@@ -1,29 +1,32 @@
-// Auto decide: pick the move and item with the best expected outcome.
-import { G, die } from './state.js';
+// Auto decide: pick the choice and item with the best expected outcome.
+import { G } from './state.js';
+import { DICE } from './config.js';
 import { ITEMS } from './items.js';
-import { expect } from './dice.js';
-import { actionsFor } from './map.js';
-import { useInstant } from './status.js';
-
-const MARKET_RESERVE = 10;   // jade Auto keeps after shopping
-const MAX_STACK = 3;         // Auto stops buying an item at this count
+import { chance } from './dice.js';
+import { choicesFor } from './map.js';
+import { statBonus, useInstant } from './status.js';
 
 export function aiPick() {
-  const S = G.S, e = G.ent, n = die();
-  if (S.hp <= S.maxHp * 0.4 && S.bag.lotus > 0) useInstant('lotus');
-  const acts = actionsFor(e).filter(a => !a.need || a.need());
-  if (e.type === 'market') {
-    const buy = acts.find(a => a.item && S.jade - ITEMS[a.item].cost >= MARKET_RESERVE && S.bag[a.item] < MAX_STACK);
-    return { a: buy || acts.find(a => a.id === 'pass'), it: null };
+  const S = G.S, n = DICE[S.die];
+  if (S.bag.lotus > 0 && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
+  const cs = choicesFor().filter(c => !c.need || c.need(S));
+  if (G.event?.def.shop) {
+    const buy = cs.find(c => c.item && S.bag[c.item] < 2 && S.jade - ITEMS[c.item].cost >= 15);
+    return { c: buy || cs[cs.length - 1], it: null };
   }
   const items = [null, ...Object.keys(S.bag).filter(k => !ITEMS[k].instant && S.bag[k] > 0)];
-  const urgent = e.boss || S.hp < S.maxHp * 0.5;
   let best = null;
-  for (const a of acts) for (const it of items) {
-    if (a.T <= 0 && it) continue;
-    let sc = a.T <= 0 ? a.score(0, true) : expect(n, it, a.T, a.score);
-    if (it) sc -= ITEMS[it].cost * (urgent ? 0.05 : 0.2);
-    if (!best || sc > best.sc) best = { a, it, sc };
+  for (const c of cs) for (const it of items) {
+    if (c.T <= 0 && it) continue;
+    let sc;
+    if (c.T <= 0) sc = c.ai ?? 0.5;
+    else {
+      const p = chance(n, it, c.T - statBonus(c.stat));
+      sc = p * (c.ai ?? 1) - (1 - p) * (c.risk ?? 1);
+      if (it) sc -= ITEMS[it].cost * 0.03 * (p > 0.9 ? 3 : 1);
+    }
+    sc += Math.random() * 0.4 * Math.max(1, c.ai ?? 1);
+    if (!best || sc > best.sc) best = { c, it, sc };
   }
   return best;
 }

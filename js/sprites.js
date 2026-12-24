@@ -15,6 +15,8 @@ export const PALETTE = {
   w: '#c9d2e3', W: '#7d879c', // steel
   y: '#f2c14e', Y: '#fff2b0', // gold
   b: '#6fa8ff', // neon blue
+  o: '#2a1d1d', // dark hair
+  e: '#f4f4f4', // white hair and beards
 };
 
 const HERO_TOP = [
@@ -44,12 +46,75 @@ const HERO_LEGS = [
 ];
 const HERO_STRIKE_TOP = HERO_TOP.map((r, i) => i === 9 ? 'dd..krrrgrrkcccw' : i === 10 ? 'd...krrrgrrkk..w' : r);
 
+// Swap colours in a set of rows: map of letter -> letter
+const swap = (rows, map) => rows.map(r => [...r].map(c => map[c] || c).join(''));
+const setAt = (row, i, ch) => row.slice(0, i) + ch + row.slice(i + 1);
+
+// Old age: white beard and a cane
+const ELDER_TOP = HERO_TOP.map((r, i) => (i === 7 ? '..dd.kkSeeek....' : i === 8 ? '.dd.kgreeegkw...' : r));
+const withCane = rows => rows.map((r, i) => (i >= 11 ? setAt(r.padEnd(16, '.'), 14, i === 11 ? 'k' : 'H') : r));
+
+const CHILD_TOP = ['...kkkk...', '..kooook..', '.kooooook.', '.kooSssk..', '.koSsksk..', '..kSsssk..', '...kssk...', '..krrrrk..', '.kkrrgrkk.', '..kdddddk.', '..krrrrk..'];
+const CHILD_LEGS = [
+  ['..kpk.kpk.', '.kpk...kpk', '.kkk...kkk'],
+  ['...kpkpk..', '...kpkpk..', '...kkkkk..'],
+  ['...kpkpk..', '..kpk.kpk.', '..kkk.kkk.'],
+];
+const TEEN_TOP = ['.....kkkkk......', '....kooooook....', '....kooSsssk....', ...HERO_TOP.slice(6)];
+
+const runFrames = (name, top, legs, extra = {}) => Object.fromEntries(legs.map((l, i) => [name + '_run' + i, { rows: [...top, ...l], ...extra }]));
+
 export const SPRITES = {
-  hero_run0: { rows: [...HERO_TOP, ...HERO_LEGS[0]] },
-  hero_run1: { rows: [...HERO_TOP, ...HERO_LEGS[1]] },
-  hero_run2: { rows: [...HERO_TOP, ...HERO_LEGS[2]] },
-  hero_stand: { rows: [...HERO_TOP, ...HERO_LEGS[1]] },
-  hero_strike: { rows: [...HERO_STRIKE_TOP, ...HERO_LEGS[0]] },
+  // the hero at each stage of life (run0..run2 are walking frames)
+  baby_run0: { rows: ['..kkkk..', '.kooook.', '.kSssok.', '.kskssk.', '.kssssk.', 'kddddddk', 'kddDdddk', '.kddddk.', '..kkkk..'] },
+  ...runFrames('child', CHILD_TOP, CHILD_LEGS),
+  ...runFrames('teen', TEEN_TOP, HERO_LEGS),
+  ...runFrames('adult', HERO_TOP, HERO_LEGS),
+  ...Object.fromEntries(Object.entries(runFrames('elder', ELDER_TOP, HERO_LEGS, { pal: { r: '#59607a', R: '#3b4054', h: '#b7b2a5', H: '#8a857a', d: '#8a7a9a', D: '#5a4a6a' } })).map(([k, v]) => [k, { ...v, rows: withCane(v.rows) }])),
+  adult_strike: { rows: [...HERO_STRIKE_TOP, ...HERO_LEGS[0]] },
+  // forms
+  ...runFrames('chrome', swap(HERO_TOP, { s: 'w', S: 'W', r: 'p', R: 'P' }), HERO_LEGS),
+  ...runFrames('immortal', HERO_TOP, HERO_LEGS, { pal: { r: '#e8d9a8', R: '#b89f62', g: '#fff2b0', d: '#f2c14e', D: '#b8892e', n: '#fff2b0' } }),
+  ...runFrames('digital', HERO_TOP, HERO_LEGS, { pal: { h: '#2a6a8a', H: '#1a4a6a', s: '#7ff0ff', S: '#3ab0d0', r: '#1a4a7a', R: '#0e2e52', d: '#7ff0ff', D: '#3ab0d0', p: '#1a3a6a', P: '#0e2240', n: '#ffffff' } }),
+  lich_run0: {
+    pal: { X: '#3a2550', x: '#24173a', z: '#e6e0cc', v: '#c084ff' },
+    rows: [
+      '......kkkk......', '.....kXXXXk.....', '....kXXXXXXk....', '...kXXkkkkXXk...', '...kXkvkkvkXk...', '...kXkzzzzkXk...',
+      '....kXkzzkXk....', '...kkXXXXXXkk...', '..kXXXXyXXXXXk..', '.kXXxXXyXXXxXXk.', 'kzkkxXXyXXXxkkzk', 'zk..kXXyXXXk..kz',
+      '....kXXXXXXk..v.', '....kXXXXXXXk.k.', '...kXXXXXXXXk.k.', '...kXXXXXXXXXkk.', '..kXXXXXXXXXXk..', '..kxXXXXXXXXxk..',
+      '..kxxXXXXXXxxk..', '..kkxxxxxxxxkk..', '...kkkkkkkkkk...',
+    ],
+  },
+
+  // people and things met on the road
+  master: {
+    pal: { o: '#d9822b', O: '#a85e1a', e: '#f4f4f4' },
+    rows: ['......kkkk......', '.....kssssk.....', '....ksssssk.....', '....kskssssk....', '....ksssssk.....', '....keeeeek.....', '.....keeek......',
+      '...kkoooookk....', '..koooooooook...', '.kooOooooooook..', '.ksoOoooooook...', '..koOoooooook...', '..kyyyyyyyyk....', '..koOooooook....',
+      '..koOooooook....', '..koOoooooook...', '..kOOOOOOOOOk...', '...kpk...kpk....', '...kpk...kpk....', '..kPPk..kPPk....', '..kkkk..kkkk....'],
+  },
+  mage: {
+    pal: { X: '#5a3a9a', x: '#3a2468', e: '#d0d0d0', v: '#c084ff' },
+    rows: ['........k.......', '.......kXk......', '......kXXXk.....', '.....kXXyXXk....', '....kXXXXXXXk...', '..kkkkkkkkkkkkk.', '....kssssk......',
+      '....kskssk......', '....kssssk......', '....keeeek......', '...kkXXXXkk.....', '..kXXXXXXXXk....', '.vkXXxXXXXXk....', '.kkXXxXXXXXk....',
+      '.k.kXxXXXXk.....', '.k.kXxXXXXk.....', '.k.kXxXXXXXk....', '.k.kXXXXXXXk....', '.k.kxxxxxxxk....', '.k..kpk.kpk.....', '.k..kPk.kPk.....', '.k..kkk.kkk.....'],
+  },
+  scientist: {
+    pal: { o: '#e6e6e6', l: '#e8eef5', L: '#a9b6c6' },
+    rows: ['......kkkk......', '.....koooook....', '....kokooooko...', '....kbbbbbbk....', '....kssssssk....', '....kssksssk....', '.....kssssk.....',
+      '...kkllllllkk...', '..klllldlllllk..', '.kslllldllllllk.', '..klllllllllck..', '..klllllllllck..', '..kllllllllllk..', '..kllllllllllk..',
+      '..kLLLLLLLLLLk..', '...kpk....kpk...', '...kpk....kpk...', '..kPPk...kPPk...', '..kkkk...kkkk...'],
+  },
+  villager: {
+    pal: { o: '#3a2a1e', u: '#4a7a5a', U: '#2e5a3e' },
+    rows: ['......kkkk......', '.....kooook.....', '....koooooook...', '....kosssssk....', '....ksskssk.....', '.....kssssk.....', '....kkuuuukk....',
+      '...kuuuuuuuuk...', '..kuuuuuuuuuuk..', '..ksuuuuuuuusk..', '...kuuuuuuuuk...', '...kyyyyyyyyk...', '...kuuuuuuuuk...', '...kuuuuuuuuk...',
+      '...kUUUUUUUUk...', '....kpk..kpk....', '....kpk..kpk....', '...kPPk.kPPk....', '...kkkk.kkkk....'],
+  },
+  orb: {
+    pal: { v: '#7ff0d0', V: '#3fb898', Y: '#ffffff' },
+    rows: ['...kkk...', '..kvvvk..', '.kvYvvvk.', 'kvYvvvvVk', 'kvvvvvvVk', 'kvvvvvVVk', '.kvvvVVk.', '..kVVVk..', '...kkk...'],
+  },
 
   bandit: {
     pal: { b: '#2a1d1d', o: '#6b4634', O: '#45291e', e: '#3a2a2a' },
@@ -154,4 +219,5 @@ export function drawSprite(cx, name, x, y, { flip = false, white = false, alpha 
   else cx.drawImage(c, left, top);
   cx.restore();
 }
+export const hasSprite = name => !!SPRITES[name];
 export const spriteSize = name => { const c = spriteCanvas(name); return [c.width, c.height]; };

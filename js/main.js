@@ -1,10 +1,11 @@
-// Entry point: wire the page, restore a saved run, start the loop.
+// Entry point: wire the page, restore a saved life, start the loop.
 import { G, fresh } from './state.js';
 import { initUI, refresh, refreshLog } from './ui.js';
 import { start } from './game.js';
 
 function boot(data) {
-  if (data && data.S && typeof data.S.hp === 'number' && data.S.hp > 0) G.S = Object.assign(fresh(), data.S);
+  // a life saved in the middle of an event starts again just after it
+  if (data && data.S && typeof data.S.age === 'number' && data.S.health > 0 && !data.S.ending) G.S = Object.assign(fresh(), data.S);
   initUI();
   refresh(); refreshLog();
   start(document.getElementById('scene'));

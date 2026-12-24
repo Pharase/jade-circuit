@@ -22,7 +22,7 @@ export function drawSparks(cx, dt) {
 // Screen layer
 export function drawFloats(sx, dt) {
   floats = floats.filter(f => (f.a += dt) < 1.2);
-  sx.textAlign = 'center'; sx.font = '16px ' + FONT;
+  sx.textAlign = 'center'; sx.font = '22px ' + FONT;
   for (const f of floats) {
     const x = Math.round(f.x * ZOOM), y = Math.round((f.y - f.a * 10) * ZOOM);
     sx.globalAlpha = 1 - f.a / 1.2;

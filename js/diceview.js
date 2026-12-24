@@ -1,10 +1,11 @@
 // The die and the roll result. The panel and die are pixels; the text is on the screen layer.
 import { G } from './state.js';
 import { W, ZOOM, FONT, C } from './config.js';
+import { STAT_NAMES } from './status.js';
 
 // Shape for each die size: [corners, vertical stretch, start angle]; missing = round (d100)
 const SHAPES = { 6: [4, 1, Math.PI / 4], 8: [4, 1, -Math.PI / 2], 10: [4, 1.3, -Math.PI / 2], 12: [5, 1, -Math.PI / 2], 20: [6, 1, -Math.PI / 2] };
-const PX = W / 2, PY = 34, R = 13;   // die centre and size in game pixels
+const PX = W / 2, PY = 32, R = 13;   // die centre and size in game pixels
 const BX = PX - 62, BY = 4, BW = 124, BH = 66;  // panel box
 
 function corners(n, rot) {
@@ -47,14 +48,18 @@ export function drawRollText(sx) {
   const Rl = G.roll; if (!Rl) return;
   const spinning = Rl.t < Rl.dur, x = PX * ZOOM;
   sx.textAlign = 'center';
-  sx.font = '12px ' + FONT; sx.fillStyle = C.mute;
-  sx.fillText('d' + Rl.n + '  ' + Rl.a.label + '  need ' + Rl.T + '+', x, (BY + 7) * ZOOM + 4);
-  sx.font = '30px ' + FONT; sx.fillStyle = C.ink;
-  sx.fillText(String(spinning ? 1 + Math.floor(Math.random() * Rl.n) : Rl.res.v), x, PY * ZOOM + 15);
-  if (!spinning) {
-    sx.font = '12px ' + FONT; sx.fillStyle = C.gold;
-    if (Rl.res.note) sx.fillText(Rl.res.note, x, (BY + BH - 13) * ZOOM);
-    sx.font = '16px ' + FONT; sx.fillStyle = Rl.win ? C.jade : C.red;
-    sx.fillText((Rl.win ? 'SUCCESS ' : 'MISS ') + Rl.res.v, x, (BY + BH - 4) * ZOOM);
-  }
+  sx.font = '36px ' + FONT; sx.fillStyle = C.ink;
+  sx.fillText(String(spinning ? 1 + Math.floor(Math.random() * Rl.n) : Rl.res.v), x, PY * ZOOM + 18);
+}
+
+// Words about the roll, for the HTML layer over the canvas (stays readable on phones)
+export function rollWords(Rl = G.roll) {
+  if (!Rl) return null;
+  const done = Rl.t >= Rl.dur;
+  return {
+    head: 'd' + Rl.n + (Rl.bonus ? ' + ' + STAT_NAMES[Rl.stat] + ' ' + Rl.bonus : '') + ' · need ' + Rl.T + '+',
+    note: done ? [Rl.res.note, Rl.bonus ? Rl.res.v + ' + ' + Rl.bonus + ' = ' + Rl.total : ''].filter(Boolean).join(' · ') : '',
+    res: done ? (Rl.win ? 'SUCCESS ' : 'MISS ') + Rl.total : '',
+    win: Rl.win, done,
+  };
 }
