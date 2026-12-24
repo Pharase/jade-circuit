@@ -48,7 +48,7 @@ function applyLang() {
 function renderTitle() {
   $('contBox').style.display = hasSave() ? '' : 'none';
   if (!SPECIES[pickedSpecies]) pickedSpecies = 'human';
-  setList('speciesBox', Object.entries(SPECIES).map(([k, s]) =>
+  setList('speciesBox', Object.entries(SPECIES).filter(([, s]) => s.start !== false).map(([k, s]) =>
     '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
   const box = document.querySelector('.tbox');
   if (box) fit(box, ['speciesBox']); else requestAnimationFrame?.(() => fit(document.querySelector('.tbox'), ['speciesBox']));
@@ -256,7 +256,7 @@ export function initUI() {
     const bt = ev.target.closest('[data-sp]'); if (!bt) return;
     pickedSpecies = bt.dataset.sp;
     $('speciesBox').querySelectorAll?.('[data-sp]').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); });
-    setList('speciesBox', Object.entries(SPECIES).map(([k, s]) => '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
+    setList('speciesBox', Object.entries(SPECIES).filter(([, s]) => s.start !== false).map(([k, s]) => '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
   });
   $('randName').addEventListener('click', () => { $('nameIn').value = randomName(); });
   $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });

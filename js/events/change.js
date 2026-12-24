@@ -82,7 +82,7 @@ export default [
     title: b('A falling star', 'ดาวตก'),
     text: b('A star falls in a field near you. Its light is warm and humming, and it seems to be waiting for you.', 'ดาวดวงหนึ่งตกลงในทุ่งใกล้ตัวคุณ แสงของมันอบอุ่นและส่งเสียงฮัม ราวกับกำลังรอคุณอยู่'),
     choices: S => {
-      const to = Object.keys(SPECIES).filter(k => k !== S.species && k !== 'human').sort(() => Math.random() - 0.5)[0];
+      const to = Object.keys(SPECIES).filter(k => k !== S.species && k !== 'human' && SPECIES[k].start !== false).sort(() => Math.random() - 0.5)[0];
       return [
         { label: b('Touch the star', 'สัมผัสดวงดาว'), info: b('Luck roll · your blood may change into something new', 'ทอยโชค · สายเลือดอาจเปลี่ยนเป็นสิ่งใหม่'), check: { dc: 'medium' }, ai: 1, risk: 0.5,
           win: () => mutate(to), lose: () => { health(-8); add('mind', 2); say(b('The star burns your hand and fades.', 'ดาวเผามือคุณแล้วดับไป')); } },

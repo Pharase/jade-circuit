@@ -26,7 +26,7 @@ or an immortal.
 
 ## Version
 
-The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.0.0.
+The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.1.0.
 
 ## Screen layout
 
@@ -80,6 +80,7 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/inventory.js` | The pack: potions, armor and charms that add to rolls, and treasures to sell |
 | `js/jobs.js` | 17 occupations with four ranks, pay, main stat and where they are offered |
 | `js/events/work.js` | Job board, a hard day at work, and promotion reviews |
+| `js/events/monster.js` | Vampire, werewolf and beast demon transformations, and their life events |
 | `js/events/change.js` | Rare events that change your species during a life |
 | `js/longevity.js` | Ways you choose to extend your life: cyborg surgery, secluded cultivation, immortal arts |
 | `js/combat.js` | Boss VS intros and fight animations: clash during the roll, slash combo on a win, the foe's strike and screen shake on a loss |

@@ -9,7 +9,7 @@ import { WEAPONS } from './weapons.js';
 import { L } from './i18n.js';
 
 export const FIGHTS = new Set(['jiangshi_rising', 'assassin', 'drone_raid', 'hunters', 'last_stand', 'paladins', 'data_storm', 'tournament', 'bandits', 'rival', 'tribulation', 'devour', 'dark_manual']);
-export const BOSSES = new Set(['last_stand', 'tournament', 'rival', 'assassin', 'hunters', 'paladins', 'tribulation', 'npc_dark_castle', 'npc_demon_gate']);
+export const BOSSES = new Set(['vampire_bite', 'wolf_bite', 'last_stand', 'tournament', 'rival', 'assassin', 'hunters', 'paladins', 'tribulation', 'npc_dark_castle', 'npc_demon_gate']);
 export const isFight = (ev, c) => !!ev && !!c && c.T > 0 && (c.fight || (FIGHTS.has(ev.id) && !ev.def.npc));
 
 // ---- the VS intro, when a boss reaches you ----

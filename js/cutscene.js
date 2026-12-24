@@ -9,7 +9,7 @@ import { L } from './i18n.js';
 
 export const BIG = new Set(['birth', 'coming_of_age', 'late_master', 'wedding', 'heir', 'inheritance', 'breakthrough', 'tribulation', 'phylactery', 'upload', 'implant', 'ascension',
   'heart_shatters', 'devour', 'redemption', 'dragon_wake', 'fox_tail', 'fox_kiss', 'dragon_blood', 'spirit_merge', 'synth_rebuild', 'demon_blood', 'pure_spring', 'strange_star',
-  'promotion', 'last_stand', 'immortal_peach', 'npc_dark_castle', 'npc_abyss_throne', 'npc_palace_clouds', 'way_cyber', 'way_retreat', 'way_xian']);
+  'promotion', 'last_stand', 'immortal_peach', 'npc_dark_castle', 'npc_abyss_throne', 'npc_palace_clouds', 'way_cyber', 'way_retreat', 'way_xian', 'vampire_bite', 'wolf_bite', 'beast_core']);
 export const isBig = ev => !!ev && BIG.has(ev.id);
 
 // Colour themes for each kind of moment
@@ -18,7 +18,7 @@ const THEME = {
   love: ['#ffb0c8', '#ff4d6d'], promote: ['#f2c14e', '#3fe0a8'], victory: ['#fff2b0', '#3fe0a8'], ascend: ['#ffffff', '#f2c14e'], fate: ['#6fa8ff', '#f2c14e'],
 };
 const themeFor = id => /heart_shatters|devour|demon|abyss|dark_castle/.test(id) ? 'dark' : /wedding|heir/.test(id) ? 'love' : /promotion|inheritance/.test(id) ? 'promote'
-  : /phylactery|upload|implant|synth/.test(id) ? 'form' : /fox|dragon|spirit|star|spring/.test(id) ? 'mutate' : /ascension|palace|peach/.test(id) ? 'ascend' : /breakthrough|tribulation/.test(id) ? 'rank' : 'fate';
+  : /phylactery|upload|implant|synth/.test(id) ? 'form' : /vampire|wolf|beast/.test(id) ? 'dark' : /fox|dragon|spirit|star|spring/.test(id) ? 'mutate' : /ascension|palace|peach/.test(id) ? 'ascend' : /breakthrough|tribulation/.test(id) ? 'rank' : 'fate';
 
 // ---- cutscenes after the result ----
 export function cutscene(kind, title, sub = '') {

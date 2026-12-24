@@ -25,9 +25,11 @@ export const WAYS = {
     where: S => region(S) === 'neon', whereText: REGIONS.neon,
     open: S => (S.cyber || 0) < CYBER.length && S.age >= 18,
     info: S => { const l = S.cyber || 0; return l >= CYBER.length ? b('Your body is fully chrome.', 'ร่างของคุณเป็นโครมทั้งตัวแล้ว') : cat(CYBER_NAME[l], ' · +', String(CYBER[l][0]), b(' years · ', ' ปี · '), String(80 * (l + 1)), b(' jade', ' หยก')); },
-    text: S => cat(b('A street surgeon lays out gleaming parts. “Next upgrade: ', 'ศัลยแพทย์ข้างถนนวางชิ้นส่วนเงาวับ "อัปเกรดถัดไป: '), CYBER_NAME[S.cyber || 0], b('. It will hurt.”', ' จะเจ็บนะ"')),
+    text: S => cat(b('A street surgeon lays out gleaming parts. “Next upgrade: ', 'ศัลยแพทย์ข้างถนนวางชิ้นส่วนเงาวับ "อัปเกรดถัดไป: '), CYBER_NAME[Math.min(S.cyber || 0, 4)], b('. It will hurt.”', ' จะเจ็บนะ"')),
     choices: S => {
-      const l = S.cyber || 0, [yrs, dc] = CYBER[l], cost = 80 * (l + 1);
+      const l = S.cyber || 0;
+      if (l >= CYBER.length) return [leave];
+      const [yrs, dc] = CYBER[l], cost = 80 * (l + 1);
       return [{
         label: cat(b('Undergo surgery: ', 'เข้ารับการผ่าตัด: '), CYBER_NAME[l]), info: cat(String(cost), b(' jade · Mind roll · +', ' หยก · ทอยปัญญา · +'), String(yrs), b(' years', ' ปี')),
         check: { stat: 'mind', dc }, need: s => s.jade >= cost, ai: 1.6, risk: 1.5,
@@ -62,6 +64,7 @@ export const WAYS = {
       : b('On a cliff above the clouds, someone has carved the breathing of immortals into the rock.', 'บนหน้าผาเหนือเมฆ มีผู้สลักวิธีหายใจของเหล่าเซียนไว้บนศิลา')),
     choices: S => {
       const lv = S.skills.xianArt || 0;
+      if (lv >= SKILLS.xianArt.max) return [leave];
       return [{
         label: cat(lv ? b('Train ', 'ฝึก') : b('Learn ', 'เรียน'), SKILLS.xianArt.name, ' (Lv ' + (lv + 1) + ')'), info: b('Qi roll · win: +20 years of life', 'ทอยปราณ · ชนะ: อายุ +20 ปี'),
         check: { stat: 'qi', dc: XIAN_DC[lv] }, ai: 1.8, risk: 1,

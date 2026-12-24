@@ -32,6 +32,9 @@ const MARKS = {
   horns(cx, x, top) { cx.fillStyle = '#f2c14e'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x - 5, top - 2, 1, 1); cx.fillRect(x + 3, top - 1, 1, 2); cx.fillRect(x + 4, top - 2, 1, 1); },
   glow(cx, x, top, t) { cx.fillStyle = '#9fd8ff'; if (Math.sin(t * 4) > 0) { cx.fillRect(x - 7, top + 4, 1, 1); cx.fillRect(x + 7, top + 8, 1, 1); } else { cx.fillRect(x - 6, top + 10, 1, 1); cx.fillRect(x + 6, top + 3, 1, 1); } },
   demonhorns(cx, x, top) { cx.fillStyle = '#ff4d6d'; cx.fillRect(x - 4, top - 2, 1, 3); cx.fillRect(x - 5, top - 3, 1, 1); cx.fillRect(x + 3, top - 2, 1, 3); cx.fillRect(x + 4, top - 3, 1, 1); },
+  fangs(cx, x, top, t, h) { cx.fillStyle = '#ff2040'; cx.fillRect(x - 2, top + Math.round(h * 0.16), 1, 1); cx.fillRect(x + 1, top + Math.round(h * 0.16), 1, 1); cx.fillStyle = '#ffffff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 1, 1); cx.fillRect(x + 1, top + Math.round(h * 0.26), 1, 1); },
+  wolfears(cx, x, top) { cx.fillStyle = '#8a8a9a'; cx.fillRect(x - 5, top - 2, 2, 3); cx.fillRect(x - 5, top - 3, 1, 1); cx.fillRect(x + 3, top - 2, 2, 3); cx.fillRect(x + 4, top - 3, 1, 1); },
+  tusks(cx, x, top, t, h) { cx.fillStyle = '#f4f0e0'; cx.fillRect(x - 3, top + Math.round(h * 0.27), 1, 2); cx.fillRect(x + 2, top + Math.round(h * 0.27), 1, 2); cx.fillStyle = '#c0502a'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x + 3, top - 1, 1, 2); },
   visor(cx, x, top, t, h) { cx.fillStyle = '#6fdcff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 4, 1); },
 };
 
