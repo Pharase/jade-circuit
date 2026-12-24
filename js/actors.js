@@ -35,6 +35,7 @@ const MARKS = {
   fangs(cx, x, top, t, h) { cx.fillStyle = '#ff2040'; cx.fillRect(x - 2, top + Math.round(h * 0.16), 1, 1); cx.fillRect(x + 1, top + Math.round(h * 0.16), 1, 1); cx.fillStyle = '#ffffff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 1, 1); cx.fillRect(x + 1, top + Math.round(h * 0.26), 1, 1); },
   wolfears(cx, x, top) { cx.fillStyle = '#8a8a9a'; cx.fillRect(x - 5, top - 2, 2, 3); cx.fillRect(x - 5, top - 3, 1, 1); cx.fillRect(x + 3, top - 2, 2, 3); cx.fillRect(x + 4, top - 3, 1, 1); },
   tusks(cx, x, top, t, h) { cx.fillStyle = '#f4f0e0'; cx.fillRect(x - 3, top + Math.round(h * 0.27), 1, 2); cx.fillRect(x + 2, top + Math.round(h * 0.27), 1, 2); cx.fillStyle = '#c0502a'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x + 3, top - 1, 1, 2); },
+  elfears(cx, x, top, t, h) { const y = top + Math.round(h * 0.3); cx.fillStyle = '#ffd0b0'; cx.fillRect(x - 8, y, 3, 1); cx.fillRect(x - 10, y - 1, 2, 1); cx.fillRect(x - 11, y - 2, 1, 1); cx.fillRect(x + 6, y, 3, 1); cx.fillRect(x + 9, y - 1, 2, 1); cx.fillRect(x + 11, y - 2, 1, 1); },
   visor(cx, x, top, t, h) { cx.fillStyle = '#6fdcff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 4, 1); },
 };
 

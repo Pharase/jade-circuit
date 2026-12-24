@@ -8,5 +8,6 @@ import dark from './dark.js';
 import work from './work.js';
 import change from './change.js';
 import monster from './monster.js';
+import kin from './kin.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin];

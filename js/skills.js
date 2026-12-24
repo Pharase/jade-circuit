@@ -5,23 +5,82 @@
 // Events teach them with learn('id') and train them with train('id').
 // To add an art: add an entry, then teach it in an event.
 import { b } from './i18n.js';
+import { SPECIES } from './species.js';
 
 export const SKILLS = {
-  ironBody: { name: b('Iron Body', 'กายเหล็ก'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1 } },
-  cloudStep: { name: b('Cloud Step', 'ก้าวเมฆา'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 0.5, qi: 0.5 } },
-  flowingPalm: { name: b('Flowing Palm', 'ฝ่ามือสายน้ำ'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 1, qi: 1 } },
-  nineDragons: { name: b('Nine Dragons Fist', 'หมัดเก้ามังกร'), desc: b('Strong Body rolls', 'การทอยกายอย่างแรง'), max: 5, per: { body: 2 } },
-  swordHeart: { name: b('Sword Heart', 'จิตกระบี่'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1.5 } },
-  turtleBreath: { name: b('Turtle Breathing', 'ลมหายใจเต่า'), desc: b('+5 years a level', 'อายุ +5 ปีต่อระดับ'), max: 5, per: {}, years: 5 },
-  arcaneSight: { name: b('Arcane Sight', 'เนตรเวท'), desc: b('Mind and Qi rolls', 'การทอยปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 0.5 } },
-  necromancy: { name: b('Necromancy', 'วิชาปลุกศพ'), desc: b('Qi rolls', 'การทอยปราณ'), max: 5, per: { qi: 1.5 }, corrupt: 5 },
-  silverTongue: { name: b('Silver Tongue', 'ลิ้นเงิน'), desc: b('Charm rolls', 'การทอยเสน่ห์'), max: 5, per: { charm: 1.5 } },
-  hackDeck: { name: b('Neural Hack', 'แฮกประสาท'), desc: b('Mind rolls', 'การทอยปัญญา'), max: 5, per: { mind: 1.5 } },
-  nanoReflex: { name: b('Nano Reflex', 'ปฏิกิริยานาโน'), desc: b('Every roll', 'ทุกการทอย'), max: 3, per: { body: 0.5, mind: 0.5, qi: 0.5, charm: 0.5 } },
-  xianArt: { name: b('Immortal Arts', 'วิชาเซียน'), desc: b('+20 years a level, Qi rolls', 'อายุ +20 ปีต่อระดับ การทอยปราณ'), max: 5, per: { qi: 0.5 }, years: 20 },
-  heartDevour: { name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
+  ironBody: { school: 'martial', name: b('Iron Body', 'กายเหล็ก'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1 } },
+  cloudStep: { school: 'martial', name: b('Cloud Step', 'ก้าวเมฆา'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 0.5, qi: 0.5 } },
+  flowingPalm: { school: 'martial', name: b('Flowing Palm', 'ฝ่ามือสายน้ำ'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 1, qi: 1 } },
+  nineDragons: { school: 'martial', name: b('Nine Dragons Fist', 'หมัดเก้ามังกร'), desc: b('Strong Body rolls', 'การทอยกายอย่างแรง'), max: 5, per: { body: 2 } },
+  swordHeart: { school: 'martial', name: b('Sword Heart', 'จิตกระบี่'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1.5 } },
+  turtleBreath: { school: 'immortal', name: b('Turtle Breathing', 'ลมหายใจเต่า'), desc: b('+5 years a level', 'อายุ +5 ปีต่อระดับ'), max: 5, per: {}, years: 5 },
+  arcaneSight: { school: 'arcane', name: b('Arcane Sight', 'เนตรเวท'), desc: b('Mind and Qi rolls', 'การทอยปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 0.5 } },
+  necromancy: { school: 'dark', name: b('Necromancy', 'วิชาปลุกศพ'), desc: b('Qi rolls', 'การทอยปราณ'), max: 5, per: { qi: 1.5 }, corrupt: 5 },
+  silverTongue: { school: 'charm', name: b('Silver Tongue', 'ลิ้นเงิน'), desc: b('Charm rolls', 'การทอยเสน่ห์'), max: 5, per: { charm: 1.5 } },
+  hackDeck: { school: 'tech', name: b('Neural Hack', 'แฮกประสาท'), desc: b('Mind rolls', 'การทอยปัญญา'), max: 5, per: { mind: 1.5 } },
+  nanoReflex: { school: 'tech', name: b('Nano Reflex', 'ปฏิกิริยานาโน'), desc: b('Every roll', 'ทุกการทอย'), max: 3, per: { body: 0.5, mind: 0.5, qi: 0.5, charm: 0.5 } },
+  xianArt: { school: 'immortal', name: b('Immortal Arts', 'วิชาเซียน'), desc: b('+20 years a level, Qi rolls', 'อายุ +20 ปีต่อระดับ การทอยปราณ'), max: 5, per: { qi: 0.5 }, years: 20 },
+  // Arts of one blood: only a teacher of your own kind can show them (events/kin.js)
+  bloodMoon: { school: 'kin', kin: 'vampire', name: b('Blood Moon Scripture', 'คัมภีร์จันทร์โลหิต'), desc: b('Cultivate with blood instead of breath. Qi and Charm', 'บำเพ็ญด้วยโลหิตแทนลมหายใจ ปราณและเสน่ห์'), max: 5, per: { qi: 1, charm: 1 }, years: 15, corrupt: 3 },
+  moonHowl: { school: 'kin', kin: 'werewolf', name: b('Moon-Howl Body', 'กายหอนจันทรา'), desc: b('The wolf inside, tamed. Body', 'หมาป่าในกายที่ถูกฝึกให้เชื่อง กาย'), max: 5, per: { body: 1.5, qi: 0.5 }, years: 5 },
+  beastRefine: { school: 'kin', kin: 'yaoguai', name: b('Beast-Refining Furnace', 'เตาหลอมกายอสูร'), desc: b('Burn away the beast to climb toward immortality. Qi', 'เผาความเป็นอสูรทิ้งเพื่อไต่สู่ความเป็นเซียน ปราณ'), max: 5, per: { qi: 1.5 }, years: 20 },
+  circuitMeridian: { school: 'kin', kin: 'cyborg', name: b('Circuit Meridians', 'เส้นลมปราณวงจร'), desc: b('Run qi through wires and chrome. Mind and Qi', 'เดินลมปราณผ่านสายไฟและโครม ปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 1 }, years: 10 },
+  nineTailCharm: { school: 'kin', kin: 'foxkin', name: b('Nine-Tail Allure', 'มนตร์เก้าหาง'), desc: b('Fox magic of mist and desire. Charm and Qi', 'เวทจิ้งจอกแห่งหมอกและความปรารถนา เสน่ห์และปราณ'), max: 5, per: { charm: 1.5, qi: 0.5 }, years: 10 },
+  dragonBreath: { school: 'kin', kin: 'dragon', name: b('Dragon Breath Canon', 'คัมภีร์ลมหายใจมังกร'), desc: b('Breathe like your ancestors. Body and Qi', 'หายใจดั่งบรรพบุรุษ กายและปราณ'), max: 5, per: { body: 1, qi: 1 }, years: 15 },
+  mistSutra: { school: 'kin', kin: 'spirit', name: b('Mountain Mist Sutra', 'สูตรหมอกภูผา'), desc: b('Become the mist you were born from. Qi', 'กลายเป็นหมอกที่ให้กำเนิดเจ้า ปราณ'), max: 5, per: { qi: 2 }, years: 15 },
+  hellfire: { school: 'kin', kin: 'demonkin', name: b('Hellfire Meridians', 'เส้นลมปราณไฟนรก'), desc: b('Your dark blood burns as qi. Body and Qi', 'เลือดมารลุกไหม้เป็นปราณ กายและปราณ'), max: 5, per: { body: 1, qi: 1.5 }, corrupt: 4 },
+  synthLogic: { school: 'kin', kin: 'synth', name: b('Lab-Born Logic Dao', 'เต๋าตรรกะห้องแล็บ'), desc: b('Treat the Dao as code. Mind', 'มองเต๋าเป็นรหัสโปรแกรม ปัญญา'), max: 5, per: { mind: 2 } },
+  moonleafSong: { school: 'kin', kin: 'elf', name: b('Moonleaf Song', 'บทเพลงใบจันทรา'), desc: b('Elven song that talks to trees and stars. Mind, Qi and Charm', 'บทเพลงเอลฟ์ที่พูดกับต้นไม้และดวงดาว ปัญญา ปราณและเสน่ห์'), max: 5, per: { mind: 1, qi: 1, charm: 0.5 }, years: 20 },
+  heartDevour: { school: 'dark', name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
 };
 
 export const skillLevel = (S, id) => S.skills[id] || 0;
-export const skillBonus = (S, stat) => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.floor((SKILLS[id]?.per?.[stat] || 0) * lv), 0);
-export const skillYears = S => Object.entries(S.skills).reduce((s, [id, lv]) => s + (SKILLS[id]?.years || 0) * lv, 0);
+// ---- comprehension (ความเข้าใจในวิชา) ----
+// Anyone can cultivate, but how well an art is understood depends on your blood and your stats.
+// A score of 1 is ordinary. It sets how fast you learn (each lesson adds that much insight,
+// a full point is a level) and how much power and life each level gives.
+export const SCHOOLS = {
+  martial: b('Martial', 'ยุทธ์'), immortal: b('Immortal', 'เซียน'), arcane: b('Arcane', 'เวท'), dark: b('Dark', 'มาร'),
+  charm: b('Charm', 'เสน่ห์'), tech: b('Tech', 'เทค'), kin: b('Bloodline', 'สายเลือด'),
+};
+const AFF = {
+  human: { martial: 1.1 },
+  foxkin: { charm: 1.5, arcane: 1.2, martial: 0.8 },
+  dragon: { martial: 1.4, immortal: 1.2, tech: 0.7 },
+  spirit: { immortal: 1.5, arcane: 1.3, martial: 0.8, tech: 0.4 },
+  demonkin: { dark: 1.6, martial: 1.2, immortal: 0.6 },
+  vampire: { dark: 1.4, arcane: 1.2, charm: 1.2, immortal: 0.5 },
+  werewolf: { martial: 1.5, arcane: 0.5, immortal: 0.7, tech: 0.6 },
+  yaoguai: { immortal: 1.3, martial: 1.2, charm: 0.6, tech: 0.5 },
+  synth: { tech: 1.6, arcane: 0.8, immortal: 0.5 },
+  elf: { arcane: 1.6, immortal: 1.3, charm: 1.2, martial: 0.8, tech: 0.7, dark: 0.4 },
+};
+const FORM_AFF = { lich: { dark: 1.3, immortal: 0.3 }, digital: { tech: 1.5, martial: 0.2, immortal: 0.4 }, immortal: { immortal: 1.6, dark: 0.3 } };
+const STAT_OF = { martial: 'body', immortal: 'qi', arcane: 'mind', dark: 'qi', charm: 'charm', tech: 'mind', kin: 'qi' };
+export const kinOf = S => [S.species, ...(S.traits || []), ...((S.cyber || 0) >= 1 ? ['cyborg'] : [])];
+// How well your blood, cyber parts and form suit a school
+export function affinity(S, school, kin) {
+  if (school === 'kin') return kinOf(S).includes(kin) ? 1.6 : 0;
+  let f = AFF[S.species]?.[school] ?? 1;
+  for (const k of S.traits || []) f *= 1 + ((AFF[k]?.[school] ?? 1) - 1) * 0.6;
+  const c = S.cyber || 0;
+  if (school === 'tech') f *= 1 + 0.12 * c;
+  if (school === 'immortal' || school === 'arcane') f *= 1 - 0.1 * c;
+  if (school === 'martial') f *= 1 + 0.04 * c;
+  return f * (FORM_AFF[S.form]?.[school] ?? 1);
+}
+// Comprehension of one art (or of a whole school when id is a school name)
+export function comprehension(S, id) {
+  const A = SKILLS[id], school = A ? A.school : id;
+  const per = A && Object.keys(A.per).length ? A.per : { [STAT_OF[school]]: 1 };
+  const w = Object.values(per).reduce((a, v) => a + v, 0);
+  const avg = Object.entries(per).reduce((a, [k, v]) => a + (S.stats[k] || 0) * v, 0) / w;
+  const statF = Math.min(2, 0.6 + avg / 50 + (S.stats.mind || 0) * 0.004);
+  return Math.max(0.2, Math.min(3, affinity(S, school, A?.kin) * statF));
+}
+const GRADES = [[0.6, b('Dull', 'ทึบ')], [0.9, b('Slow', 'ช้า')], [1.2, b('Fair', 'พอใช้')], [1.6, b('Keen', 'เฉียบแหลม')], [2.2, b('Gifted', 'พรสวรรค์')], [99, b('Genius', 'อัจฉริยะ')]];
+export const grade = c => GRADES.find(([m]) => c < m)[1];
+// Power and life from each level follow how well you understand the art
+export const mastery = (S, id) => 0.6 + 0.4 * Math.min(2, comprehension(S, id));
+export const skillBonus = (S, stat) => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.floor((SKILLS[id]?.per?.[stat] || 0) * lv * mastery(S, id)), 0);
+export const skillYears = S => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.round((SKILLS[id]?.years || 0) * lv * mastery(S, id)), 0);

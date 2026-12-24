@@ -15,6 +15,7 @@ export const SPECIES = {
   vampire: { name: b('Vampire', 'แวมไพร์'), desc: b('Ageless and pale. +480 years, thirsts for blood.', 'ไม่แก่และซีดเซียว อายุ +480 ปี กระหายเลือด'), years: 480, stats: { charm: 6, body: 4, qi: 2 }, mark: 'fangs', corrupt: 2, start: false },
   werewolf: { name: b('Werewolf', 'มนุษย์หมาป่า'), desc: b('A beast under the full moon. +90 years, huge strength.', 'กลายเป็นสัตว์ร้ายในคืนจันทร์เต็มดวง อายุ +90 ปี พละกำลังมหาศาล'), years: 90, stats: { body: 10, mind: -3, charm: -2 }, mark: 'wolfears', corrupt: 1, start: false },
   yaoguai: { name: b('Beast demon', 'อสูรปีศาจ'), desc: b('A thousand-year beast in human skin. +250 years.', 'สัตว์อสูรพันปีในร่างมนุษย์ อายุ +250 ปี'), years: 250, stats: { body: 7, qi: 6, charm: -5 }, mark: 'tusks', corrupt: 1.5, start: false },
+  elf: { name: b('Elf', 'เอลฟ์'), desc: b('Born under ancient trees. Gifted at magic and immortal arts, +260 years, light body.', 'เกิดใต้ต้นไม้โบราณ มีพรสวรรค์ด้านเวทและวิชาเซียน อายุ +260 ปี ร่างกายเบาบาง'), years: 260, stats: { mind: 5, qi: 5, charm: 4, body: -5 }, mark: 'elfears' },
   synth: { name: b('Synth-born', 'กำเนิดสังเคราะห์'), desc: b('Grown in a lab. Sharp mind, +40 years, weak qi.', 'ถูกเพาะในห้องแล็บ สมองเฉียบคม อายุ +40 ปี ลมปราณอ่อน'), years: 40, stats: { mind: 8, qi: -4 }, mark: 'visor' },
 };
 
@@ -35,6 +36,7 @@ export function blocked(S, id) {
   if ((id === 'vampire' && hasKind(S, 'werewolf')) || (id === 'werewolf' && hasKind(S, 'vampire'))) return b('Vampire and wolf blood reject each other.', 'เลือดแวมไพร์และหมาป่าไม่อาจอยู่ร่วมกัน');
   if (id === 'spirit' && (S.cyber || 0) >= 3) return b('Too much metal in you for the mist to take hold.', 'โลหะในร่างมากเกินกว่าที่หมอกจะซึมเข้า');
   if (id === 'spirit' && hasKind(S, 'synth')) return b('A lab-grown body cannot hold a mountain spirit.', 'ร่างเพาะเลี้ยงไม่อาจรับวิญญาณภูเขา');
+  if (id === 'elf' && (S.cyber || 0) >= 3) return b('The old trees will not sing to so much metal.', 'ต้นไม้โบราณจะไม่ร้องเพลงให้โลหะมากขนาดนี้');
   if (id === 'synth' && hasKind(S, 'spirit')) return b('Spirit flesh will not take a grown body.', 'ร่างวิญญาณไม่รับร่างเพาะเลี้ยง');
   return null;
 }

@@ -200,6 +200,7 @@ Object.assign(SPRITES, {
   healer: look('mage', { X: '#e8eef5', x: '#a9b6c6', v: '#3fe0a8', e: '#f4f4f4' }),
   monk: look('master', { o: '#c86a1a', O: '#8a4210', e: '#e9c9a8' }),
   spirit: look('mage', { X: '#9fe8ff', x: '#5ab8d8', v: '#ffffff', e: '#dcfff2', s: '#dcf4ff', S: '#a8d0e0' }),
+  elf: look('mage', { X: '#2f6b3a', x: '#1e4a28', v: '#9fe8a0', e: '#3a8a4a', s: '#f2d8b8', S: '#c8a888' }),
   vampire: look('mage', { X: '#1a0a14', x: '#4a0820', v: '#ff4d6d', e: '#e8e8f0', s: '#ece2e0', S: '#b8a8a8' }),
   werewolf: look('bandit', { b: '#6a6a7a', o: '#4a4a5a', O: '#2a2a38', s: '#9a9aaa', S: '#6a6a7a', e: '#3a3a4a', D: '#f2c14e' }),
   yaoguai: look('bandit', { b: '#7a2a1a', o: '#5a3a1a', O: '#3a240e', s: '#c0703a', S: '#8a4a22', e: '#2a1a0a', D: '#ff4d6d' }),

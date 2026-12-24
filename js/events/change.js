@@ -13,6 +13,16 @@ const resist = (txt = b('You hold on to who you are.', 'คุณยึดมั
 
 export default [
   {
+    id: 'elf_tree', age: [10, 99999], repeat: true, gap: 60, weight: 1.3, sprite: 'elf', scene: 'ancient_pines',
+    when: and(not('elf'), S => at('ancient_pines', 'fern_valley', 'whisper_bamboo', 'floating_isles')(S) || rare(0.05)()),
+    title: b('The singing tree', 'ต้นไม้ร้องเพลง'),
+    text: b('An elf with green eyes sits in the roots of a tree older than any empire. “The tree remembers you,” she says. “It would make you one of us, if you let it.”', 'เอลฟ์ตาสีเขียวนั่งอยู่บนรากของต้นไม้ที่เก่าแก่กว่าทุกจักรวรรดิ "ต้นไม้นี้จำเจ้าได้" นางว่า "มันจะทำให้เจ้าเป็นหนึ่งในพวกเรา หากเจ้ายอม"'),
+    choices: [
+      { label: b('Sleep in the roots', 'หลับในรากไม้'), info: cat(b('Qi roll · become ', 'ทอยปราณ · กลายเป็น'), SPECIES.elf.name, b(' (+260 years)', ' (+260 ปี)')), check: { stat: 'qi', dc: 'medium' }, ai: 1.3, risk: 0.5, win: () => mutate('elf'), lose: () => { add('qi', 2); say(b('You wake with leaves in your hair and a song you cannot quite remember.', 'คุณตื่นขึ้นพร้อมใบไม้ในผมและบทเพลงที่จำได้ไม่ชัด')); } },
+      resist(b('The elf shrugs and goes back to listening to the tree.', 'เอลฟ์ยักไหล่แล้วหันกลับไปฟังต้นไม้ต่อ')),
+    ],
+  },
+  {
     id: 'fox_kiss', age: [12, 99999], repeat: true, gap: 60, weight: 1.5, sprite: 'spirit', scene: 'fox_grove',
     when: and(not('foxkin'), S => at('fox_grove', 'cherry_hills', 'firefly_marsh')(S) || rare(0.08)()),
     title: b('A fox spirit’s kiss', 'จุมพิตจิ้งจอก'),

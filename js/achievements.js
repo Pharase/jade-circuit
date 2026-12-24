@@ -36,6 +36,7 @@ export const ACHIEVEMENTS = {
   fullChrome: { name: b('Full chrome', 'โครมทั้งร่าง'), desc: b('Finish all five cyborg surgeries.', 'ผ่าตัดไซบอร์กครบทั้งห้าขั้น'), test: S => (S.cyber || 0) >= 5 },
   xianMaster: { name: b('Breath of immortals', 'ลมหายใจเซียน'), desc: b('Master the immortal arts.', 'ฝึกวิชาเซียนจนสำเร็จ'), test: S => (S.skills?.xianArt || 0) >= 5 },
   monster: { name: b('The monster within', 'ปีศาจภายใน'), desc: b('Become a vampire, werewolf or beast demon.', 'กลายเป็นแวมไพร์ มนุษย์หมาป่า หรืออสูรปีศาจ'), test: S => ['vampire', 'werewolf', 'yaoguai'].some(k => S.species === k || (S.traits || []).includes(k)) },
+  bloodline: { name: b('Way of my blood', 'วิถีแห่งสายเลือด'), desc: b('Master a bloodline art.', 'ฝึกวิชาสายเลือดจนถึงขั้นสูงสุด'), test: S => Object.entries(S.skills).some(([id, lv]) => ['bloodMoon', 'moonHowl', 'beastRefine', 'circuitMeridian', 'nineTailCharm', 'dragonBreath', 'mistSutra', 'hellfire', 'synthLogic', 'moonleafSong'].includes(id) && lv >= 5) },
   chimera: { name: b('Chimera', 'ไคเมรา'), desc: b('Carry three bloods besides human at once.', 'มีสายเลือดสามแบบนอกจากมนุษย์ในคราวเดียว'), test: S => [S.species, ...(S.traits || [])].filter(k => k !== 'human').length >= 3 },
   questDone: { name: b('Path complete', 'สำเร็จเส้นทาง'), desc: b('Finish every goal of a main quest.', 'ทำภารกิจหลักครบทุกขั้น'), test: S => S.flags.questDone },
 };

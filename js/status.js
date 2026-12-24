@@ -5,7 +5,7 @@ import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C, CORRUPTION } 
 import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
-import { SKILLS, skillBonus, skillYears } from './skills.js';
+import { SKILLS, skillBonus, skillYears, comprehension, grade } from './skills.js';
 import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, BLOOD } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
@@ -116,21 +116,27 @@ export function loot() {
 export function end(text) { G.S.ending = text; die(text); }
 
 // ---- martial arts ----
-export function learn(id) {
-  const S = G.S;
-  if (S.skills[id]) return train(id);
-  S.skills[id] = 1;
-  if (SKILLS[id].corrupt) corrupt(SKILLS[id].corrupt);
-  remember(cat(b('You learn ', 'คุณได้เรียนรู้'), SKILLS[id].name, ' (', SKILLS[id].desc, ').'));
-}
+// Each lesson adds insight equal to your comprehension of the art; a full point of insight is a level.
+// A gifted learner can jump two levels at once, a dull one needs several lessons for one.
+export function learn(id) { return train(id); }
 export function train(id) {
   const S = G.S, A = SKILLS[id];
-  if (!S.skills[id]) return learn(id);
-  if (S.skills[id] >= A.max) { say(cat(A.name, b(' is already at its peak.', ' ถึงขั้นสูงสุดแล้ว'))); return; }
-  S.skills[id]++;
-  if (A.corrupt) corrupt(A.corrupt);
+  if (!A) return;
+  const lv = S.skills[id] || 0;
+  if (lv >= A.max) { say(cat(A.name, b(' is already at its peak.', ' ถึงขั้นสูงสุดแล้ว'))); return; }
+  S.insight ||= {};
+  const c = comprehension(S, id);
+  let ins = (S.insight[id] || 0) + c;
+  if (!lv && ins < 1 && c >= 0.5) ins = 1; // a teacher always gets a willing student through the first gate
+  let gained = 0;
+  while (ins >= 1 && lv + gained < A.max) { ins -= 1; gained++; }
+  S.insight[id] = lv + gained >= A.max ? 0 : ins;
+  if (!gained) { say(cat(b('You grasp only part of ', 'คุณเข้าใจ'), A.name, b(' (', ' เพียงบางส่วน ('), String(Math.round(ins * 100)), b('% of a level). Comprehension: ', '% ของหนึ่งขั้น) ความเข้าใจ: '), grade(c), '.')); return; }
+  S.skills[id] = lv + gained;
+  if (A.corrupt) corrupt(A.corrupt * gained);
   G.anim.glow = 1;
-  say(cat(A.name, b(' rises to level ', ' ขึ้นสู่ระดับ '), String(S.skills[id]), '.'));
+  if (!lv) remember(cat(b('You learn ', 'คุณได้เรียนรู้'), A.name, ' (', A.desc, b('). Comprehension: ', ') ความเข้าใจ: '), grade(c), '.'));
+  else say(cat(A.name, b(' rises to level ', ' ขึ้นสู่ระดับ '), String(S.skills[id]), gained > 1 ? b(' in a flash of insight!', ' ด้วยการตรัสรู้ฉับพลัน!') : '.'));
 }
 
 // ---- weapons ----

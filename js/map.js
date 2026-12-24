@@ -53,6 +53,7 @@ export const currentScene = () => G.event?.def.scene || homeScene();
 // Open an event: it walks in from the right as a figure on the road
 export function openEvent(def) {
   const S = G.S;
+  if (typeof def.sprite === 'function' || typeof def.scene === 'function') def = { ...def, sprite: typeof def.sprite === 'function' ? def.sprite(S) : def.sprite, scene: typeof def.scene === 'function' ? def.scene(S) : def.scene };
   S.seen[def.id] = S.age;
   const shop = def.shop === 'weapons'
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)

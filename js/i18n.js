@@ -39,7 +39,7 @@ export const UI = {
   endOfLife: b('The end of a life', 'จุดจบของชีวิต'), storyWritten: b('Your story is written.', 'เรื่องราวของคุณถูกจารึกแล้ว'),
   itemsNote: b('Tap an item first to use it on your next roll. Lotus Elixir works at once.', 'แตะไอเทมก่อนเพื่อใช้กับการทอยครั้งถัดไป ยาบัวทิพย์ใช้ได้ทันที'),
   recent: b('Recent life', 'เหตุการณ์ล่าสุด'), you: b('You', 'ตัวคุณ'), sickness: b('Sickness', 'โรคภัย'), none: b('None', 'ไม่มี'),
-  arts: b('Martial arts', 'วิชายุทธ์'), noArts: b('None yet', 'ยังไม่มี'), weapon: b('Weapon', 'อาวุธ'), equip: b('Equip', 'ถือ'),
+  arts: b('Martial arts', 'วิชายุทธ์'), noArts: b('None yet', 'ยังไม่มี'), comprehension: b('Comprehension', 'ความเข้าใจในวิชา'), weapon: b('Weapon', 'อาวุธ'), equip: b('Equip', 'ถือ'),
   quest: b('Main quest', 'ภารกิจหลัก'), focus: b('Training focus', 'ฝึกฝนเน้น'), fateDie: b('Fate die', 'ลูกเต๋าชะตา'),
   upgradeTo: b('Upgrade to', 'อัปเกรดเป็น'), dieMax: b('Die is at d100', 'ลูกเต๋าถึง d100 แล้ว'),
   pace: b('Pace', 'ความเร็ว'), auto: b('Auto decide', 'ตัดสินใจอัตโนมัติ'), on: b('on', 'เปิด'), off: b('off', 'ปิด'), speed: b('Speed', 'ความเร็ว'),
@@ -74,6 +74,8 @@ export const GUIDE = b(
 <p>Besides your path, you can choose to extend your life yourself from the Me tab: cyborg surgery in the neon city (five upgrades), secluded cultivation in the sects, peaks and forests (years pass while you meditate), and the immortal arts on the high peaks and in heaven (+20 years a level). Each is a roll, and failing hurts.</p>
 <h4>Changing species</h4>
 <p>Your blood can change during a life: a fox spirit’s kiss in the forests, a dying dragon on the peaks, the mist of the mountains, a synthetic rebuild in the neon city, black demon blood in the Dark Lands, or a falling star anywhere. New blood adds to the old, so you can be a fox-kin vampire with cyber parts. Some mixes cannot happen: vampire and wolf blood reject each other, and a fully steel body has no blood to bite, so a vampire who finishes the cyborg surgeries loses the vampire blood. Monsters can claim you too: a vampire in the haunted lands, a werewolf in the deep forests, or a beast core on the peaks and in the desert, each with its own hungers and dangers. A pure spring in heaven can make you human again. Your stats and lifespan follow the new blood.</p>
+<h4>Comprehension</h4>
+<p>Every being can cultivate, vampires and cyborgs included, but each understands the arts differently. Comprehension comes from your blood and from the stats an art uses: elves and spirits take to immortal arts, werewolves to martial ones, synths and cyborgs to tech, and every cyber part makes qi harder to feel. Each lesson gives insight equal to your comprehension, and a full point is a level, so a genius can jump two levels while a dull student needs several lessons. It also sets how much power and life each level gives. Teachers of your own blood can show you a bloodline art that only your kind can learn. The Me tab shows your comprehension.</p>
 <h4>Corruption</h4>
 <p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
 <h4>Money</h4>
@@ -99,6 +101,8 @@ export const GUIDE = b(
 <p>นอกจากเส้นทางของคุณ คุณเลือกยืดอายุเองได้จากแท็บตัวฉัน ทั้งผ่าตัดไซบอร์กในมหานครนีออน (อัปเกรดห้าขั้น) บำเพ็ญเพียรในสำนัก ยอดเขา และป่า (เวลาผ่านไประหว่างบำเพ็ญ) และวิชาเซียนบนยอดเขาสูงและสวรรค์ (+20 ปีต่อระดับ) ทุกอย่างต้องทอย และล้มเหลวจะเจ็บตัว</p>
 <h4>การเปลี่ยนเผ่าพันธุ์</h4>
 <p>สายเลือดของคุณเปลี่ยนได้ระหว่างชีวิต ทั้งจุมพิตจิ้งจอกในป่า มังกรใกล้ตายบนยอดเขา หมอกแห่งขุนเขา การสร้างร่างสังเคราะห์ในมหานคร เลือดมารในดินแดนมืด หรือดาวตกที่ใดก็ได้ สายเลือดใหม่จะเพิ่มเข้ากับของเดิม คุณจึงเป็นแวมไพร์จิ้งจอกที่มีชิ้นส่วนไซเบอร์ได้ แต่บางแบบผสมกันไม่ได้ เลือดแวมไพร์กับหมาป่าไม่อาจอยู่ร่วมกัน และร่างเหล็กทั้งตัวไม่มีเลือดให้กัด แวมไพร์ที่ผ่าตัดไซบอร์กจนครบจึงสูญเสียสายเลือดแวมไพร์ ปีศาจก็อาจครอบงำคุณได้ ทั้งแวมไพร์ในดินแดนผีสิง มนุษย์หมาป่าในป่าลึก หรือแก่นอสูรบนยอดเขาและทะเลทราย แต่ละแบบมีความหิวกระหายและอันตรายของตัวเอง น้ำพุบริสุทธิ์บนสวรรค์ทำให้กลับเป็นมนุษย์ได้ ค่าสถานะและอายุขัยจะเปลี่ยนตามสายเลือดใหม่</p>
+<h4>ความเข้าใจในวิชา</h4>
+<p>ทุกเผ่าพันธุ์บำเพ็ญได้ รวมถึงแวมไพร์และไซบอร์ก แต่ความเข้าใจในวิชาต่างกัน ความเข้าใจมาจากสายเลือดและค่าสถานะที่วิชานั้นใช้ เอลฟ์และผู้เกิดจากวิญญาณถนัดวิชาเซียน มนุษย์หมาป่าถนัดวิชายุทธ์ ผู้สังเคราะห์และไซบอร์กถนัดเทค และชิ้นส่วนไซเบอร์ทุกชิ้นทำให้รับรู้ปราณยากขึ้น ทุกบทเรียนให้ความรู้แจ้งเท่ากับค่าความเข้าใจ ครบหนึ่งแต้มคือหนึ่งขั้น อัจฉริยะจึงก้าวได้ทีละสองขั้น ส่วนผู้หัวทึบต้องเรียนหลายครั้ง ความเข้าใจยังกำหนดพลังและอายุที่ได้จากแต่ละขั้นด้วย อาจารย์ร่วมสายเลือดสอนวิชาสายเลือดที่มีแต่เผ่าของคุณเรียนได้ ดูความเข้าใจได้ที่แท็บตัวฉัน</p>
 <h4>ความมืด</h4>
 <p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
 <h4>การเงิน</h4>

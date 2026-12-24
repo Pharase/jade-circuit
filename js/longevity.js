@@ -4,7 +4,7 @@
 // To add one: add an entry to WAYS with where(S), info(S) and choices(S).
 import { G, say, remember } from './state.js';
 import { add, health, jade, corrupt, moreYears, learn, yearTick, lifespan, steelBody } from './status.js';
-import { SKILLS } from './skills.js';
+import { SKILLS, comprehension } from './skills.js';
 import { PLACE, REGIONS } from './world.js';
 import { cutscene } from './cutscene.js';
 import { b, cat } from './i18n.js';
@@ -52,7 +52,8 @@ export const WAYS = {
         win: () => { passYears(years); if (G.mode === 'dead') return; S.retreats = n + 1; moreYears(gain); add('qi', harder ? 8 : 4); corrupt(-15); cutscene('rank', b('Seclusion ends', 'ออกจากการบำเพ็ญ'), cat('+', String(gain), b(' years of life', ' ปีแห่งชีวิต'))); },
         lose: () => { passYears(Math.ceil(years / 2)); if (G.mode === 'dead') return; health(-20, b('Your qi turns against you. You come out early, shaking.', 'ลมปราณย้อนกลับ คุณต้องออกมาก่อนกำหนดตัวสั่นเทา')); corrupt(10); },
       });
-      return [go(3, 6 + n * 2), go(10, 20 + n * 5, true), leave];
+      const k = 0.6 + 0.4 * Math.min(2, comprehension(S, 'immortal'));
+      return [go(3, Math.round((6 + n * 2) * k)), go(10, Math.round((20 + n * 5) * k), true), leave];
     },
   },
   xian: {

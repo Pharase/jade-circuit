@@ -9,6 +9,7 @@ import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInst
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
 import { SPECIES, speciesName } from './species.js';
+import { SCHOOLS, comprehension, grade } from './skills.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -116,7 +117,9 @@ export function refresh() {
 
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
-  setList('artsBox', arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + '</small></div>'), '<p class="sub">' + T(UI.noArts) + '</p>');
+  const cmp = id => { const c = comprehension(S, id); return T(grade(c)) + ' ×' + c.toFixed(1); };
+  const schools = '<div class="art"><b>' + T(UI.comprehension) + '</b><small>' + Object.keys(SCHOOLS).filter(k => k !== 'kin').map(k => T(SCHOOLS[k]) + ' ' + comprehension(S, k).toFixed(1)).join(' · ') + '</small></div>';
+  setList('artsBox', [schools, ...arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + ' · ' + T(UI.comprehension) + ' ' + cmp(id) + ((S.insight?.[id] || 0) > 0.05 ? ' · ' + Math.round(S.insight[id] * 100) + '%' : '') + '</small></div>')]);
   const free = G.mode === 'live' && !G.event;
   setList('waysBox', Object.entries(WAYS).filter(([, w]) => w.open(S) || w.where(S)).map(([k, w]) => {
     const here = w.where(S), ok = here && w.open(S) && free;
