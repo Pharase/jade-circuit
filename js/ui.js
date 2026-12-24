@@ -10,6 +10,7 @@ import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
 import { SPECIES, speciesName } from './species.js';
 import { SCHOOLS, comprehension, grade } from './skills.js';
+import { CURSES } from './curses.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -61,8 +62,8 @@ export function refreshTop() {
   const S = G.S, Ls = lifespan();
   $('name').textContent = S.name;
   $('age').textContent = Math.floor(S.age);
-  $('span').textContent = Ls;
-  $('agebar').style.width = Math.min(100, 100 * S.age / Ls) + '%';
+  $('span').textContent = Ls === Infinity ? '∞' : Ls;
+  $('agebar').style.width = (Ls === Infinity ? 0 : Math.min(100, 100 * S.age / Ls)) + '%';
   $('hpbar').style.width = S.health + '%'; $('hptxt').textContent = Math.round(S.health);
   $('cobar').style.width = S.corruption + '%'; $('cotxt').textContent = Math.round(S.corruption);
   $('darkDot').classList.toggle('on', S.corruption >= 50);
@@ -119,7 +120,8 @@ export function refresh() {
   const arts = Object.entries(S.skills);
   const cmp = id => { const c = comprehension(S, id); return T(grade(c)) + ' ×' + c.toFixed(1); };
   const schools = '<div class="art"><b>' + T(UI.comprehension) + '</b><small>' + Object.keys(SCHOOLS).filter(k => k !== 'kin').map(k => T(SCHOOLS[k]) + ' ' + comprehension(S, k).toFixed(1)).join(' · ') + '</small></div>';
-  setList('artsBox', [schools, ...arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + ' · ' + T(UI.comprehension) + ' ' + cmp(id) + ((S.insight?.[id] || 0) > 0.05 ? ' · ' + Math.round(S.insight[id] * 100) + '%' : '') + '</small></div>')]);
+  const curseRows = (S.curses || []).filter(id => CURSES[id]).map(id => '<div class="art curse"><b>' + T(UI.cursed) + ': ' + T(CURSES[id].name) + '</b><small>' + T(CURSES[id].desc) + '</small></div>');
+  setList('artsBox', [...curseRows, schools, ...arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + ' · ' + T(UI.comprehension) + ' ' + cmp(id) + ((S.insight?.[id] || 0) > 0.05 ? ' · ' + Math.round(S.insight[id] * 100) + '%' : '') + '</small></div>')]);
   const free = G.mode === 'live' && !G.event;
   setList('waysBox', Object.entries(WAYS).filter(([, w]) => w.open(S) || w.where(S)).map(([k, w]) => {
     const here = w.where(S), ok = here && w.open(S) && free;

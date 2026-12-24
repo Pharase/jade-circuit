@@ -8,9 +8,10 @@ import { PATHS, FORMS } from './paths.js';
 import { SKILLS, skillBonus, skillYears, comprehension, grade } from './skills.js';
 import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, BLOOD } from './species.js';
 import { WEAPONS } from './weapons.js';
+import { CURSES, curseRoll, curseYears, mortalBound } from './curses.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
-import { gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
+import { INV, gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
 import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
 import { ACHIEVEMENTS } from './achievements.js';
@@ -24,11 +25,15 @@ export const STAT_NAMES = { body: b('Body', 'กาย'), mind: b('Mind', 'ป�
 export const STAGE_NAMES = { baby: b('Baby', 'ทารก'), child: b('Child', 'เด็ก'), teen: b('Youth', 'วัยรุ่น'), adult: b('Adult', 'ผู้ใหญ่'), elder: b('Elder', 'ผู้เฒ่า') };
 
 // ---- reading the life ----
+// Some beings never grow old: vampires, jiangshi, liches, digital ghosts and true immortals
+export const ageless = (S = G.S) => !mortalBound(S) && kinds(S).some(k => SPECIES[k]?.ageless) || !!FORMS[S.form]?.ageless;
+export const lifeText = (S = G.S) => { const l = lifespan(S); return l === Infinity ? '∞' : String(l); };
 export function lifespan(S = G.S) {
+  if (ageless(S)) return Infinity;
   const sickYears = S.sick.reduce((s, x) => s + x.years, 0);
-  return Math.max(1, BASE_LIFESPAN + speciesYears(S) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears - sickYears);
+  return Math.max(1, BASE_LIFESPAN + speciesYears(S) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears + curseYears(S) - sickYears);
 }
-export function decay(S = G.S) { return Math.min(PATHS[S.path].decay(S.rank), FORMS[S.form].decay); }
+export function decay(S = G.S) { if (ageless(S)) return 0; return Math.min(PATHS[S.path].decay(S.rank), FORMS[S.form].decay); }
 export function lifeStage(age = G.S.age) {
   if (age < 3) return 'baby';
   if (age < 13) return 'child';
@@ -43,7 +48,7 @@ export function title(S = G.S) {
   return P.ranks[Math.min(S.rank, P.ranks.length - 1)];
 }
 const weaponBonus = (S, stat) => WEAPONS[S.weapon]?.bonus?.[stat] || 0;
-export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) + weaponBonus(S, stat) + gearBonus(S, stat) : 0);
+export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) + weaponBonus(S, stat) + gearBonus(S, stat) + curseRoll(S, stat) : 0);
 export const has = k => !!G.S.flags[k];
 
 // ---- changing the life ----
@@ -98,20 +103,42 @@ export function advance() {
   S.rank++; G.anim.glow = 1;
   sparks(HX, GY - 14, C.gold, 20);
   cutscene('rank', P.ranks[S.rank], P.name);
-  remember(cat(b('You reach ', 'คุณบรรลุ'), P.ranks[S.rank], b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
+  remember(cat(b('You reach ', 'คุณบรรลุ'), P.ranks[S.rank], b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), lifeText(), b(' years.', ' ปี')));
 }
 export function setForm(id) {
   G.S.form = id; G.anim.glow = 1;
   cutscene('form', FORMS[id].name, b('A new form', 'ร่างใหม่'));
   moveHome(HOME[id]);
   sparks(HX, GY - 14, C.violet, 26);
-  remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
+  remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), lifeText(), b(' years.', ' ปี')));
 }
 export function loot() {
   if (Math.random() < 0.55 && findLoot(G.S)) return;
   const k = pick(LOOT);
   G.S.bag[k]++;
   say(cat(b('You find: ', 'คุณพบ: '), ITEMS[k].name));
+}
+// ---- curses ----
+export function curse(id, why) {
+  const S = G.S, C2 = CURSES[id];
+  S.curses ||= [];
+  if (!C2 || S.curses.includes(id)) return false;
+  if (S.gear?.charm && INV[S.gear.charm]?.ward) { say(b('Your ward charm cracks in two, and the curse slides off you.', 'เครื่องรางกันคุณแตกเป็นสองซีก คำสาปจึงไหลผ่านตัวคุณไป')); S.gear.charm = null; return false; }
+  S.curses.push(id); S.flags.everCursed = (S.flags.everCursed || 0) + 1;
+  sparks(HX, GY - 14, C.red, 18);
+  cutscene('dark', C2.name, C2.desc);
+  remember(cat(why || '', why ? ' ' : '', b('You are cursed: ', 'คุณต้องคำสาป: '), C2.name, ' (', C2.desc, ').'));
+  return true;
+}
+export function liftCurse(id) {
+  const S = G.S;
+  const gone = id === 'all' ? (S.curses || []) : (S.curses || []).filter(c => c === id);
+  if (!gone.length) return false;
+  S.curses = id === 'all' ? [] : S.curses.filter(c => c !== id);
+  S.flags.cursesLifted = (S.flags.cursesLifted || 0) + gone.length;
+  G.anim.glow = 1;
+  remember(cat(b('The curse lifts: ', 'คำสาปถูกถอน: '), ...gone.flatMap((c, i) => i ? [', ', CURSES[c].name] : [CURSES[c].name]), '.'));
+  return true;
 }
 export function end(text) { G.S.ending = text; die(text); }
 
@@ -190,7 +217,7 @@ export function mutate(id) {
   S.flags.mutations = (S.flags.mutations || 0) + 1;
   cutscene('mutate', to.name, b('Your blood changes', 'สายเลือดของคุณเปลี่ยนไป'));
   G.anim.glow = 1; sparks(HX, GY - 14, C.violet, 30);
-  remember(cat(b('Your body changes. You are now ', 'ร่างกายของคุณเปลี่ยนไป ตอนนี้คุณคือ'), to.name, b('. Lifespan: ', ' อายุขัย: '), String(lifespan()), b(' years.', ' ปี')));
+  remember(cat(b('Your body changes. You are now ', 'ร่างกายของคุณเปลี่ยนไป ตอนนี้คุณคือ'), to.name, b('. Lifespan: ', ' อายุขัย: '), lifeText(), b(' years.', ' ปี')));
   return true;
 }
 // A fully steel body has no blood left for a vampire or a werewolf
@@ -256,6 +283,8 @@ export function yearTick() {
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
   // the heart heals slowly, a cursed weapon darkens it
   if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + speciesCorrupt(S) * 0.3 + gearCorrupt(S), 0, 100);
+  // curses bite every year
+  for (const id of S.curses || []) { const y = CURSES[id]?.yearly; if (!y) continue; if (y.health) S.health = clamp(S.health + y.health, 0, 100); if (y.jade) S.jade = Math.floor(S.jade * (1 - y.jade)); if (y.corrupt) S.corruption = clamp(S.corruption + y.corrupt, 0, 100); }
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);

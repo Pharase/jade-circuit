@@ -37,6 +37,10 @@ export const ACHIEVEMENTS = {
   xianMaster: { name: b('Breath of immortals', 'ลมหายใจเซียน'), desc: b('Master the immortal arts.', 'ฝึกวิชาเซียนจนสำเร็จ'), test: S => (S.skills?.xianArt || 0) >= 5 },
   monster: { name: b('The monster within', 'ปีศาจภายใน'), desc: b('Become a vampire, werewolf or beast demon.', 'กลายเป็นแวมไพร์ มนุษย์หมาป่า หรืออสูรปีศาจ'), test: S => ['vampire', 'werewolf', 'yaoguai'].some(k => S.species === k || (S.traits || []).includes(k)) },
   bloodline: { name: b('Way of my blood', 'วิถีแห่งสายเลือด'), desc: b('Master a bloodline art.', 'ฝึกวิชาสายเลือดจนถึงขั้นสูงสุด'), test: S => Object.entries(S.skills).some(([id, lv]) => ['bloodMoon', 'moonHowl', 'beastRefine', 'circuitMeridian', 'nineTailCharm', 'dragonBreath', 'mistSutra', 'hellfire', 'synthLogic', 'moonleafSong'].includes(id) && lv >= 5) },
+  undying: { name: b('Endless years', 'กาลเวลาไร้สิ้นสุด'), desc: b('Live past 500 years.', 'มีชีวิตเกิน 500 ปี'), test: S => S.age >= 500 },
+  reborn: { name: b('Warm again', 'อบอุ่นอีกครั้ง'), desc: b('Return from undeath to a living human body.', 'กลับจากความเป็นผีดิบหรือลิชสู่ร่างมนุษย์ที่มีชีวิต'), test: S => !!S.flags.reborn },
+  hexed: { name: b('Hexed', 'ต้องสาป'), desc: b('Carry three curses at once.', 'ต้องคำสาปสามอย่างในคราวเดียว'), test: S => (S.curses || []).length >= 3 },
+  exorcist: { name: b('Curse breaker', 'ผู้ถอนคำสาป'), desc: b('Break three curses in one life.', 'ถอนคำสาปสามครั้งในชีวิตเดียว'), test: S => (S.flags.cursesLifted || 0) >= 3 },
   chimera: { name: b('Chimera', 'ไคเมรา'), desc: b('Carry three bloods besides human at once.', 'มีสายเลือดสามแบบนอกจากมนุษย์ในคราวเดียว'), test: S => [S.species, ...(S.traits || [])].filter(k => k !== 'human').length >= 3 },
   questDone: { name: b('Path complete', 'สำเร็จเส้นทาง'), desc: b('Finish every goal of a main quest.', 'ทำภารกิจหลักครบทุกขั้น'), test: S => S.flags.questDone },
 };

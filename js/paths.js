@@ -40,7 +40,7 @@ export const PATHS = {
 // Forms you can become. They replace the body's limits.
 export const FORMS = {
   human: { name: b('Living', 'มีชีวิต'), years: 0, decay: 1, sprite: null },
-  lich: { name: b('Lich', 'ลิช'), years: 2000, decay: 0, sprite: 'lich', scene: 'cemetery' },
-  digital: { name: b('Digital ghost', 'วิญญาณดิจิทัล'), years: 600, decay: 0, sprite: 'digital', scene: 'city' },
-  immortal: { name: b('Immortal', 'เซียนอมตะ'), years: 0, decay: 0, sprite: 'immortal', scene: 'heaven' },
+  lich: { ageless: true, name: b('Lich', 'ลิช'), years: 2000, decay: 0, sprite: 'lich', scene: 'cemetery' },
+  digital: { ageless: true, name: b('Digital ghost', 'วิญญาณดิจิทัล'), years: 600, decay: 0, sprite: 'digital', scene: 'city' },
+  immortal: { ageless: true, name: b('Immortal', 'เซียนอมตะ'), years: 0, decay: 0, sprite: 'immortal', scene: 'heaven' },
 };

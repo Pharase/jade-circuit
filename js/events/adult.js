@@ -1,6 +1,7 @@
 // Life events for the grown-up years, roughly 22 to 70, plus shops.
 import { G, remember, say } from '../state.js';
-import { add, health, jade, sicken, flag, loot, learn, corrupt } from '../status.js';
+import { add, health, jade, sicken, flag, loot, learn, corrupt, mutate } from '../status.js';
+import { blocked } from '../species.js';
 import { b } from '../i18n.js';
 import { cutscene } from '../cutscene.js';
 
@@ -53,7 +54,7 @@ export default [
     title: b('Jiangshi in the cemetery', 'ผีกระโดดในสุสาน'),
     text: b('Hopping corpses with glowing talismans pour out of the old cemetery.', 'ศพกระโดดติดยันต์เรืองแสงหลั่งไหลออกมาจากสุสานเก่า'),
     choices: [
-      { label: b('Seal them', 'ผนึกพวกมัน'), info: b('Jade and fame, or wounds', 'หยกและชื่อเสียง หรือบาดเจ็บ'), check: { stat: 'qi', dc: 'hard' }, win: () => { add('qi', 4); jade(25); add('charm', 2); }, lose: () => health(-25, b('A jiangshi bites deep.', 'ผีกระโดดกัดคุณอย่างแรง')), ai: 2, risk: 2.5 },
+      { label: b('Seal them', 'ผนึกพวกมัน'), info: b('Jade and fame, or wounds', 'หยกและชื่อเสียง หรือบาดเจ็บ'), check: { stat: 'qi', dc: 'hard' }, win: () => { add('qi', 4); jade(25); add('charm', 2); }, lose: () => { health(-25, b('A jiangshi bites deep.', 'ผีกระโดดกัดคุณอย่างแรง')); if (G.mode !== 'dead' && Math.random() < 0.3 && (G.S.flags.mutations || 0) < 3 && !blocked(G.S, 'jiangshi')) { mutate('jiangshi'); remember(b('The bite goes cold, then colder. By morning your heart has stopped, and you are still walking.', 'แผลกัดเย็นลงเรื่อย ๆ พอรุ่งเช้าหัวใจคุณหยุดเต้น แต่คุณยังเดินอยู่')); } }, ai: 2, risk: 2.5 },
       { label: b('Bar your door', 'ลงกลอนประตู'), info: b('Safe', 'ปลอดภัย'), win: () => say(b('You wait out the night.', 'คุณรอจนผ่านพ้นค่ำคืน')) },
     ],
   },

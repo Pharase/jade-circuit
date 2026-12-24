@@ -6,6 +6,7 @@
 // To add an art: add an entry, then teach it in an event.
 import { b } from './i18n.js';
 import { SPECIES } from './species.js';
+import { curseComp } from './curses.js';
 
 export const SKILLS = {
   ironBody: { school: 'martial', name: b('Iron Body', 'กายเหล็ก'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1 } },
@@ -31,6 +32,8 @@ export const SKILLS = {
   hellfire: { school: 'kin', kin: 'demonkin', name: b('Hellfire Meridians', 'เส้นลมปราณไฟนรก'), desc: b('Your dark blood burns as qi. Body and Qi', 'เลือดมารลุกไหม้เป็นปราณ กายและปราณ'), max: 5, per: { body: 1, qi: 1.5 }, corrupt: 4 },
   synthLogic: { school: 'kin', kin: 'synth', name: b('Lab-Born Logic Dao', 'เต๋าตรรกะห้องแล็บ'), desc: b('Treat the Dao as code. Mind', 'มองเต๋าเป็นรหัสโปรแกรม ปัญญา'), max: 5, per: { mind: 2 } },
   moonleafSong: { school: 'kin', kin: 'elf', name: b('Moonleaf Song', 'บทเพลงใบจันทรา'), desc: b('Elven song that talks to trees and stars. Mind, Qi and Charm', 'บทเพลงเอลฟ์ที่พูดกับต้นไม้และดวงดาว ปัญญา ปราณและเสน่ห์'), max: 5, per: { mind: 1, qi: 1, charm: 0.5 }, years: 20 },
+  corpseQi: { school: 'kin', kin: 'jiangshi', name: b('Corpse Qi Refinement', 'วิชากลั่นปราณศพ'), desc: b('Turn the cold of the grave into strength. Body and Qi', 'เปลี่ยนความเย็นของหลุมศพเป็นพลัง กายและปราณ'), max: 5, per: { body: 1.5, qi: 1 }, years: 10, corrupt: 2 },
+  boneSutra: { school: 'kin', kin: 'lich', name: b('Sutra of the Undying Bone', 'สูตรกระดูกอมตะ'), desc: b('A lich’s cultivation, through the phylactery. Mind and Qi', 'การบำเพ็ญของลิชผ่านโถวิญญาณ ปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 1.5 }, years: 30, corrupt: 3 },
   heartDevour: { school: 'dark', name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
 };
 
@@ -53,11 +56,12 @@ const AFF = {
   werewolf: { martial: 1.5, arcane: 0.5, immortal: 0.7, tech: 0.6 },
   yaoguai: { immortal: 1.3, martial: 1.2, charm: 0.6, tech: 0.5 },
   synth: { tech: 1.6, arcane: 0.8, immortal: 0.5 },
+  jiangshi: { martial: 1.3, dark: 1.3, immortal: 0.6, arcane: 0.7, charm: 0.4 },
   elf: { arcane: 1.6, immortal: 1.3, charm: 1.2, martial: 0.8, tech: 0.7, dark: 0.4 },
 };
-const FORM_AFF = { lich: { dark: 1.3, immortal: 0.3 }, digital: { tech: 1.5, martial: 0.2, immortal: 0.4 }, immortal: { immortal: 1.6, dark: 0.3 } };
+const FORM_AFF = { lich: { dark: 1.3, arcane: 1.4, immortal: 0.6, martial: 0.6 }, digital: { tech: 1.5, martial: 0.2, immortal: 0.4 }, immortal: { immortal: 1.6, dark: 0.3 } };
 const STAT_OF = { martial: 'body', immortal: 'qi', arcane: 'mind', dark: 'qi', charm: 'charm', tech: 'mind', kin: 'qi' };
-export const kinOf = S => [S.species, ...(S.traits || []), ...((S.cyber || 0) >= 1 ? ['cyborg'] : [])];
+export const kinOf = S => [S.species, ...(S.traits || []), ...((S.cyber || 0) >= 1 ? ['cyborg'] : []), ...(S.form === 'lich' ? ['lich'] : [])];
 // How well your blood, cyber parts and form suit a school
 export function affinity(S, school, kin) {
   if (school === 'kin') return kinOf(S).includes(kin) ? 1.6 : 0;
@@ -76,7 +80,7 @@ export function comprehension(S, id) {
   const w = Object.values(per).reduce((a, v) => a + v, 0);
   const avg = Object.entries(per).reduce((a, [k, v]) => a + (S.stats[k] || 0) * v, 0) / w;
   const statF = Math.min(2, 0.6 + avg / 50 + (S.stats.mind || 0) * 0.004);
-  return Math.max(0.2, Math.min(3, affinity(S, school, A?.kin) * statF));
+  return Math.max(0.2, Math.min(3, affinity(S, school, A?.kin) * statF * curseComp(S)));
 }
 const GRADES = [[0.6, b('Dull', 'ทึบ')], [0.9, b('Slow', 'ช้า')], [1.2, b('Fair', 'พอใช้')], [1.6, b('Keen', 'เฉียบแหลม')], [2.2, b('Gifted', 'พรสวรรค์')], [99, b('Genius', 'อัจฉริยะ')]];
 export const grade = c => GRADES.find(([m]) => c < m)[1];

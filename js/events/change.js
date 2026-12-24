@@ -1,7 +1,7 @@
 // Rare events that change your species during a life. Most happen in a fitting place;
 // a few strange ones can happen anywhere. Your stats shift and your lifespan follows the new blood.
 import { G, say, remember } from '../state.js';
-import { add, health, jade, corrupt, mutate, moreYears } from '../status.js';
+import { add, health, jade, corrupt, mutate, moreYears, liftCurse } from '../status.js';
 import { SPECIES, blocked } from '../species.js';
 import { b, cat } from '../i18n.js';
 
@@ -83,7 +83,7 @@ export default [
     title: b('The spring of first forms', 'น้ำพุแห่งรูปเดิม'),
     text: b('A clear spring shows your face as it might have been: plainly human.', 'น้ำพุใสสะท้อนใบหน้าของคุณอย่างที่มันอาจเคยเป็น มนุษย์ธรรมดา'),
     choices: [
-      { label: b('Bathe and become human', 'อาบน้ำแล้วกลับเป็นมนุษย์'), info: b('Lose your blood’s gifts, heal your heart', 'สูญเสียพรของสายเลือด หัวใจได้รับการเยียวยา'), ai: 0.3, win: () => { mutate('human'); corrupt(-20); health(20); } },
+      { label: b('Bathe and become human', 'อาบน้ำแล้วกลับเป็นมนุษย์'), info: b('Lose your blood’s gifts, break every curse, heal your heart', 'สูญเสียพรของสายเลือด ถอนทุกคำสาป หัวใจได้รับการเยียวยา'), ai: 0.3, win: () => { mutate('human'); liftCurse('all'); corrupt(-20); health(20); } },
       { label: b('Drink a single sip', 'จิบเพียงอึกเดียว'), info: b('+Health, +3 years', '+สุขภาพ +3 ปี'), ai: 1.2, win: () => { health(15); moreYears(3); } },
     ],
   },

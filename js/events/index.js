@@ -9,5 +9,7 @@ import work from './work.js';
 import change from './change.js';
 import monster from './monster.js';
 import kin from './kin.js';
+import undead from './undead.js';
+import curses from './curses.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses];

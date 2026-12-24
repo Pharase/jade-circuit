@@ -9,7 +9,7 @@ import { L } from './i18n.js';
 
 export const BIG = new Set(['birth', 'coming_of_age', 'late_master', 'wedding', 'heir', 'inheritance', 'breakthrough', 'tribulation', 'phylactery', 'upload', 'implant', 'ascension',
   'heart_shatters', 'devour', 'redemption', 'dragon_wake', 'fox_tail', 'fox_kiss', 'dragon_blood', 'spirit_merge', 'synth_rebuild', 'demon_blood', 'pure_spring', 'strange_star',
-  'promotion', 'last_stand', 'immortal_peach', 'npc_dark_castle', 'npc_abyss_throne', 'npc_palace_clouds', 'way_cyber', 'way_retreat', 'way_xian', 'vampire_bite', 'wolf_bite', 'beast_core']);
+  'promotion', 'last_stand', 'immortal_peach', 'npc_dark_castle', 'npc_abyss_throne', 'npc_palace_clouds', 'way_cyber', 'way_retreat', 'way_xian', 'vampire_bite', 'wolf_bite', 'beast_core', 'corpse_qi', 'lotus_rebirth', 'endless_years', 'elf_tree', 'heaven_punish']);
 export const isBig = ev => !!ev && BIG.has(ev.id);
 
 // Colour themes for each kind of moment
