@@ -11,6 +11,7 @@ import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
 import { hireChoices } from './events/work.js';
+import { cutscene } from './cutscene.js';
 import { INV, gain, findLoot, invCount, INV_MAX, itemInfo } from './inventory.js';
 import { talkChoices, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
@@ -141,7 +142,7 @@ function services(p, S, ev) {
     out.push(['duel', {
       label: b('Challenge the Dark Lord', 'ท้าดวลจอมมาร'), info: b('The hardest fight in the land', 'ศึกที่ยากที่สุดในแผ่นดิน'),
       check: { stat: 'body', dc: 'mythic' }, ai: 1, risk: 5,
-      win: () => { flag('darklordSlain'); jade(500); add('body', 8); add('qi', 8); corrupt(-50); G.anim.glow = 1; remember(b('You defeat the Dark Lord. The castle falls silent.', 'คุณปราบจอมมารได้ ปราสาทเงียบสงัดลง')); },
+      win: () => { flag('darklordSlain'); cutscene('victory', b('The Dark Lord falls', 'จอมมารล่มสลาย'), b('The land is free', 'แผ่นดินเป็นอิสระ')); jade(500); add('body', 8); add('qi', 8); corrupt(-50); G.anim.glow = 1; remember(b('You defeat the Dark Lord. The castle falls silent.', 'คุณปราบจอมมารได้ ปราสาทเงียบสงัดลง')); },
       lose: () => { corrupt(15); health(-55, b('The Dark Lord throws you from the castle walls.', 'จอมมารเหวี่ยงคุณตกจากกำแพงปราสาท')); },
     }]);
     if (S.path !== 'demonic') out.push(['kneel', {

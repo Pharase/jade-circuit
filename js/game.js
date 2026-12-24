@@ -10,6 +10,7 @@ import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
 import { save, clearSave } from './save.js';
+import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
 
 const ROLL_TIME = 0.9, RESULT_TIME = 1.1, AUTO_DELAY = 1.0, ARRIVE_SPEED = RUN_SPEED * 3;
 
@@ -108,16 +109,18 @@ let T = 0;
 function render(dt, realDt) {
   const title = G.mode === 'title', scene = title ? 'city' : currentScene();
   drawBackdrop(lx, G.S.walked, T, scene, realDt);
-  if (!title) {
+  if (!title && !G.cut) {
     if (G.ent) drawEntity(lx, G.ent, T);
     drawHero(lx, T, G.mode === 'live');
     drawSparks(lx, dt);
   }
   drawWeather(lx, realDt, T, scene);
+  if (!title) { if (G.cut) drawCut(lx, T); else if (G.mode === 'decide' || G.mode === 'rolling') drawStage(lx, T); }
   drawRollPixels(lx);
   sx.imageSmoothingEnabled = false;
   sx.drawImage(low, 0, 0, W * ZOOM, H * ZOOM);
   drawFloats(sx, dt);
+  drawCutText(sx);
   drawRollText(sx);
   G.hooks.roll?.(rollWords());
 }
@@ -130,7 +133,7 @@ export function start(canvas) {
     const dt = realDt * (G.mode === 'title' ? 1 : G.S.speed); T += dt;
     // at high speed, step the world in small slices so nothing is skipped
     const n = Math.max(1, Math.ceil(dt / 0.06));
-    for (let i = 0; i < n; i++) update(dt / n);
+    if (!tickCut(realDt)) for (let i = 0; i < n; i++) update(dt / n);
     render(dt, realDt);
     requestAnimationFrame(frame);
   };

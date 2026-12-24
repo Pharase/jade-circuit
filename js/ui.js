@@ -13,7 +13,7 @@ import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
 import { ACHIEVEMENTS } from './achievements.js';
-import { currentQuest } from './quests.js';
+import { currentQuest, QUESTS } from './quests.js';
 import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { canGo, questText, questReady } from './npcs.js';
 import { openNpc, goTo } from './map.js';
@@ -23,6 +23,8 @@ import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
+import { setList, fit, turn, first } from './pager.js';
+import { skipCut } from './cutscene.js';
 
 const $ = id => document.getElementById(id);
 const T = x => esc(L(x));
@@ -35,7 +37,7 @@ function applyLang() {
   document.documentElement.classList.toggle('th', getLang() === 'th');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(UI[el.dataset.i18n]); });
   for (const id of ['langs', 'langs2']) $(id).innerHTML = Object.entries(LANGS).map(([k, v]) => '<button data-lang="' + k + '" class="' + (k === getLang() ? 'on' : '') + '">' + v + '</button>').join('');
-  $('guideText').innerHTML = L(GUIDE);
+  setList('guideText', L(GUIDE).split(/(?=<h4>)/).filter(x => x.trim()));
   renderTitle();
   refresh(); refreshLog();
 }
@@ -43,8 +45,9 @@ function applyLang() {
 // ---- title page ----
 function renderTitle() {
   $('contBox').style.display = hasSave() ? '' : 'none';
-  $('speciesBox').innerHTML = Object.entries(SPECIES).map(([k, s]) =>
-    '<button data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>').join('');
+  setList('speciesBox', Object.entries(SPECIES).map(([k, s]) =>
+    '<button data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'));
+  requestAnimationFrame?.(() => fit($('title'), ['speciesBox']));
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
@@ -65,13 +68,18 @@ export function refreshTop() {
 export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
-  if (ev?.id !== lastEv) { lastEv = ev?.id; const p = document.querySelector('.tab.on'); if (p) p.scrollTop = 0; }
+  if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
   $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(SPECIES[S.species].name);
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';
+  const steps = (QUESTS[S.path] || []).length;
+  $('questStep').textContent = $('questStep2').textContent = steps ? Math.min(S.quest + 1, steps) + '/' + steps : '';
+  for (const id of ['questBox', 'questBox2']) $(id).classList.toggle('open', questOpen);
+  $('qhudTxt').textContent = q ? L(q.goal) + (steps ? ' · ' + $('questStep').textContent : '') + (S.npcQ.length ? ' · +' + S.npcQ.length : '') : '';
+  $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
@@ -81,20 +89,20 @@ export function refresh() {
     $('encTitle').textContent = L(ev.title);
     $('encText').textContent = L(ev.text);
     const n = DICE[S.die];
-    $('acts').innerHTML = choicesFor(ev).map((c, i) => {
+    setList('acts', choicesFor(ev).map((c, i) => {
       const ok = !c.need || c.need(S), bo = statBonus(c.stat), p = chance(n, S.sel, c.T - bo);
       const odds = c.T > 0 ? (c.stat ? T(STAT_NAMES[c.stat]) + ' +' + bo : T(UI.luck)) + ' · ' + T(UI.need) + ' ' + c.T + ' · <em class="' + (p < 0.4 ? 'low' : '') + '">' + pct(p) + '</em> · ' : '';
       return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + '<span>' + odds + T(c.info || '') + '</span></button>';
-    }).join('');
+    }));
     const ask = G.mode === 'decide' && asking(ev);
     if (!!$('askBox').hidden === ask) { $('askBox').hidden = !ask; if (ask) $('askIn').value = ''; }
     $('askIn').placeholder = L(UI.typeHere); $('askBtn').textContent = L(UI.sayIt);
   } else if (G.mode === 'dead') {
     $('askBox').hidden = true;
-    $('encTitle').textContent = L(UI.endOfLife); $('encText').textContent = L(UI.storyWritten); $('acts').innerHTML = '';
+    $('encTitle').textContent = L(UI.endOfLife); $('encText').textContent = L(UI.storyWritten); setList('acts', []);
   } else {
     $('askBox').hidden = true;
-    $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); $('acts').innerHTML = '';
+    $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); setList('acts', []);
   }
 
   $('bag').innerHTML = Object.keys(ITEMS).map(k => {
@@ -104,21 +112,21 @@ export function refresh() {
 
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
-  $('artsBox').innerHTML = arts.length ? arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + '</small></div>').join('') : '<p class="sub">' + T(UI.noArts) + '</p>';
-  $('weaponBox').innerHTML = S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
-    (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>').join('');
+  setList('artsBox', arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + '</small></div>'), '<p class="sub">' + T(UI.noArts) + '</p>');
+  setList('weaponBox', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
+    (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
 
   const busy = G.mode === 'rolling' || G.mode === 'dead';
   $('gearTxt').textContent = Object.keys(SLOTS).map(k => L(SLOTS[k]) + ' ' + (S.gear[k] ? L(INV[S.gear[k]].name) : '—')).join(' · ');
   $('invCount').textContent = L(UI.carrying) + ': ' + invCount(S) + '/' + INV_MAX;
   const have = Object.keys(INV).filter(k => S.inv[k] > 0);
-  $('invBox').innerHTML = have.length ? have.map(k => {
+  setList('invBox', have.map(k => {
     const I = INV[k], on = I.kind === 'gear' && S.gear[I.slot] === k;
     const act = I.kind === 'potion' ? '<button data-iact="use" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button>'
       : I.kind === 'gear' ? (on ? '<button data-iact="off" data-id="' + k + '" class="on">' + T(UI.takeOff) + '</button>' : '<button data-iact="wear" data-id="' + k + '">' + T(UI.wear) + '</button>') : '';
     return '<div class="it' + (on ? ' on' : '') + '"><p><b>' + T(I.name) + ' ×' + S.inv[k] + '</b><small>' + T(itemInfo(k)) + '</small></p><span>' + act +
       '<button data-iact="sell" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.sell) + ' ' + sellPrice(k) + '</button></span></div>';
-  }).join('') : '<p class="sub">' + T(UI.emptyPack) + '</p>';
+  }), '<p class="sub">' + T(UI.emptyPack) + '</p>');
   $('jobTxt').textContent = S.job ? L(jobRank(S)) : L(UI.noJob);
   $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
   $('jobXpRow').style.display = S.job ? '' : 'none';
@@ -134,6 +142,7 @@ export function refresh() {
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
   $('auto').textContent = L(UI.auto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
   $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
+  fitTab();
 }
 
 // ---- where you are, who is here, where you can go ----
@@ -160,17 +169,23 @@ function refreshWorld() {
   const to = $('goSel').value, c = to ? travelCost(S.place, to) : null;
   $('goBtn').textContent = L(UI.travel) + (c ? ' · ' + c.jade + ' ' + L(UI.jade) : '');
   $('goBtn').disabled = !free || !c || S.jade < c.jade;
-  $('tasks').innerHTML = '<li><b>' + T(UI.tasks) + '</b></li>' + (S.npcQ.length ? S.npcQ.map(q => {
+  setList('tasks', S.npcQ.map(q => {
     const r = questReady(q, S);
     return '<li class="' + (r ? 'ready' : '') + '">' + T(questText(q)) + (r ? ' · ' + T(UI.ready) : '') + '</li>';
-  }).join('') : '<li class="sub">' + T(UI.noTasks) + '</li>');
+  }), '<li class="sub">' + T(UI.noTasks) + '</li>');
   $('visitedTxt').textContent = L(UI.visited) + ': ' + Object.keys(S.visited).length + '/' + PLACES.length;
 }
 
-export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); $('lastLog').textContent = G.S.log[0] ? L(G.S.log[0]) : ''; }
+export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '</li>')); fitTab(); $('lastLog').textContent = G.S.log[0] ? L(G.S.log[0]) : ''; }
 
 // ---- the bottom nav: one panel at a time ----
-let tab = 'play', lastEv = null;
+let tab = 'play', lastEv = null, questOpen = false;
+const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
+// Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
+export function fitTab() {
+  fit(document.querySelector('.tab.on'), TAB_LISTS[tab] || []);
+  const g = $('guideModal'); if (g?.classList?.contains?.('on')) fit(g.querySelector('.mbox'), ['guideText']);
+}
 export function showTab(name) {
   tab = name;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === name));
@@ -182,15 +197,17 @@ function showDeath(text) {
   const S = G.S;
   $('overtitle').textContent = S.ending ? L(UI.ascended) : L(UI.hereLies) + ' ' + S.name;
   $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.';
-  $('story').innerHTML = S.story.slice(-12).map(t => '<li>' + T(t) + '</li>').join('');
+  setList('story', S.story.slice(-12).reverse().map(t => '<li>' + T(t) + '</li>'));
   $('over').classList.add('on');
+  fit($('over'), ['story']);
 }
 
 function showAchievements() {
   const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
   $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
-  $('achList').innerHTML = ids.map(id => '<div class="ach ' + (G.ach[id] ? 'got' : '') + '"><b>' + T(ACHIEVEMENTS[id].name) + '</b><small>' + T(ACHIEVEMENTS[id].desc) + '</small></div>').join('');
+  setList('achList', ids.map(id => '<div class="ach ' + (G.ach[id] ? 'got' : '') + '"><b>' + T(ACHIEVEMENTS[id].name) + '</b><small>' + T(ACHIEVEMENTS[id].desc) + '</small></div>'));
   $('achModal').classList.add('on');
+  fit($('achModal').querySelector('.mbox'), ['achList']);
 }
 
 // Keep the phone screen on while Auto plays (where the browser allows it)
@@ -232,10 +249,17 @@ export function initUI() {
   $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
   // modals
   const closeMenu = () => $('menuModal').classList.remove('on');
+  document.addEventListener('click', ev => {
+    const bt = ev.target.closest?.('[data-pg]'); if (!bt) return;
+    ev.stopPropagation(); turn(bt.dataset.pg, +bt.dataset.d);
+  }, true);
+  if (typeof window !== 'undefined') window.addEventListener?.('resize', () => { refresh(); renderTitle(); });
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
-  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); $('guideModal').classList.add('on'); });
+  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); fit($('guideModal').querySelector('.mbox'), ['guideText']); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
+  for (const id of ['questBox', 'questBox2']) $(id).addEventListener('click', () => { questOpen = !questOpen; refresh(); });
+  $('scene').addEventListener('click', skipCut);
   $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
   $('goSel').addEventListener('change', () => refresh());

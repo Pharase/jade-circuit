@@ -11,6 +11,7 @@ import { WEAPONS } from './weapons.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
+import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { saveAchievements } from './save.js';
@@ -87,6 +88,7 @@ function moveHome(id) {
 }
 export function setPath(id) {
   G.S.path = id; G.S.rank = 0; G.S.quest = 0;
+  cutscene(id === 'demonic' ? 'dark' : 'path', PATHS[id].name, PATHS[id].ranks[0]);
   moveHome(HOME[id]);
   remember(cat(b('You set out as ', 'คุณเริ่มต้นในฐานะ'), PATHS[id].ranks[0], ' · ', PATHS[id].name, '.'));
 }
@@ -95,10 +97,12 @@ export function advance() {
   if (S.rank >= P.ranks.length - 1) return;
   S.rank++; G.anim.glow = 1;
   sparks(HX, GY - 14, C.gold, 20);
+  cutscene('rank', P.ranks[S.rank], P.name);
   remember(cat(b('You reach ', 'คุณบรรลุ'), P.ranks[S.rank], b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
 }
 export function setForm(id) {
   G.S.form = id; G.anim.glow = 1;
+  cutscene('form', FORMS[id].name, b('A new form', 'ร่างใหม่'));
   moveHome(HOME[id]);
   sparks(HX, GY - 14, C.violet, 26);
   remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
@@ -156,6 +160,7 @@ export function promote() {
   const S = G.S;
   if (!S.job || S.jobRank >= 3) return;
   S.jobRank++; S.jobXp = 0; G.anim.glow = 1;
+  cutscene('promote', jobRank(S), JOBS[S.job].name);
   remember(cat(b('You are promoted to ', 'คุณได้เลื่อนตำแหน่งเป็น'), jobRank(S), '.'));
 }
 // A change of species in the middle of life: the old blood's gifts fade and the new one's arrive
@@ -165,6 +170,7 @@ export function mutate(id) {
   for (const [k, v] of Object.entries(from.stats || {})) add(k, -v);
   for (const [k, v] of Object.entries(to.stats || {})) add(k, v);
   S.species = id; S.flags.mutations = (S.flags.mutations || 0) + 1;
+  cutscene('mutate', to.name, b('Your blood changes', 'สายเลือดของคุณเปลี่ยนไป'));
   G.anim.glow = 1; sparks(HX, GY - 14, C.violet, 30);
   remember(cat(b('Your body changes. You are now ', 'ร่างกายของคุณเปลี่ยนไป ตอนนี้คุณคือ'), to.name, b('. Lifespan: ', ' อายุขัย: '), String(lifespan()), b(' years.', ' ปี')));
 }

@@ -11,6 +11,7 @@ export const G = {
   mode: 'title',    // title | live | decide | rolling | dead
   wait: 0,          // time spent deciding (for Auto)
   roll: null,       // the dice roll in progress
+  cut: null,        // a cutscene playing (see cutscene.js)
   anim: { lunge: 0, hurt: 0, foeHit: 0, glow: 0 },
   best: 0,
   ach: {},          // achievements earned in any life: id -> true

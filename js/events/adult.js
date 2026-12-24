@@ -2,6 +2,7 @@
 import { G, remember, say } from '../state.js';
 import { add, health, jade, sicken, flag, loot, learn, corrupt } from '../status.js';
 import { b } from '../i18n.js';
+import { cutscene } from '../cutscene.js';
 
 export default [
   {
@@ -9,7 +10,7 @@ export default [
     title: b('Red lanterns', 'โคมแดง'),
     text: b('Your love asks you to light the wedding lanterns together.', 'คนรักชวนคุณจุดโคมวิวาห์ด้วยกัน'),
     choices: [
-      { label: b('Marry', 'แต่งงาน'), info: b('+Charm, a family', '+เสน่ห์ มีครอบครัว'), win: () => { flag('married'); add('charm', 5); health(10); remember(b('You marry under red lanterns and neon rain.', 'คุณแต่งงานใต้โคมแดงท่ามกลางฝนนีออน')); }, ai: 3 },
+      { label: b('Marry', 'แต่งงาน'), info: b('+Charm, a family', '+เสน่ห์ มีครอบครัว'), win: () => { flag('married'); cutscene('love', b('Married', 'แต่งงาน'), b('Under red lanterns', 'ใต้โคมแดง')); add('charm', 5); health(10); remember(b('You marry under red lanterns and neon rain.', 'คุณแต่งงานใต้โคมแดงท่ามกลางฝนนีออน')); }, ai: 3 },
       { label: b('Not yet', 'ยังก่อน'), info: b('Keep your freedom', 'รักษาอิสรภาพ'), win: () => add('qi', 1) },
     ],
   },
@@ -26,7 +27,7 @@ export default [
     id: 'heir', age: [22, 55], sprite: 'orb', scene: 'village', when: S => S.flags.married && !S.flags.heir,
     title: b('A child is born', 'ลูกน้อยถือกำเนิด'),
     text: b('A small voice cries out in the night. Your family grows.', 'เสียงร้องเล็ก ๆ ดังขึ้นกลางดึก ครอบครัวของคุณใหญ่ขึ้น'),
-    choices: [{ label: b('Hold your child', 'อุ้มลูก'), info: b('Joy', 'ความสุข'), win: () => { flag('heir'); health(10); corrupt(-15); remember(b('Your first child is born.', 'ลูกคนแรกของคุณถือกำเนิด')); } }],
+    choices: [{ label: b('Hold your child', 'อุ้มลูก'), info: b('Joy', 'ความสุข'), win: () => { flag('heir'); cutscene('love', b('A child is born', 'ลูกน้อยถือกำเนิด')); health(10); corrupt(-15); remember(b('Your first child is born.', 'ลูกคนแรกของคุณถือกำเนิด')); } }],
   },
   {
     id: 'plague', age: [18, 200], repeat: true, gap: 15, sprite: 'orb', scene: 'city',

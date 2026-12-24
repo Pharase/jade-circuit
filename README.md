@@ -28,6 +28,14 @@ or an immortal.
 
 Everything fits on one screen with no page scrolling: a slim top bar (name, age, health, jade), the scene, one fixed panel, and a bottom nav bar with Play, World, Me, Bag, Work and Fate, and a menu button at the top right for the guide, achievements, language, full screen and the title page. Only the panel you pick is shown. On wide screens and phones held sideways the panel sits beside the scene.
 
+## No scrolling
+
+No screen scrolls. Long lists (choices, inventory, arts, achievements, the guide, the life story) split into pages with ‹ › buttons sized to your screen (`js/pager.js`). Answer choices show as one column. The quest starts collapsed; tap it for the goal. The active quest also shows in the corner of the scene.
+
+## Event scenes
+
+Big life moments get a staged scene instead of the running road, and life-changing results play a short cutscene with a title card: choosing a path, breakthroughs, new forms, species changes, promotions, a wedding, a child, falling to the demonic path, defeating the Dark Lord (`js/cutscene.js`). Tap the scene to skip.
+
 ## On a phone
 
 Open the game in your phone's browser and choose Add to Home Screen. It then opens full screen like an app, with its own icon (`manifest.webmanifest`, `icons/`). While Auto is on, the screen stays awake where the browser allows it, and rolls give a short buzz on phones that support it.
@@ -69,6 +77,8 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/jobs.js` | 17 occupations with four ranks, pay, main stat and where they are offered |
 | `js/events/work.js` | Job board, a hard day at work, and promotion reviews |
 | `js/events/change.js` | Rare events that change your species during a life |
+| `js/cutscene.js` | Event stages and cutscenes for big life moments |
+| `js/pager.js` | Splits long lists into pages so nothing scrolls |
 | `js/npcs.js` | What NPCs do: talk, tasks (deliver, raise a stat, win rolls, bring jade), rewards and services |
 | `js/events/*.js` | Life events: `childhood`, `youth`, `adult`, `elder`, `paths`, `dark` |
 | `js/ai.js` | Auto decide |
