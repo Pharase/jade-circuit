@@ -35,6 +35,19 @@
 </div>
 <div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="menuModal"><div class="mbox menu-box">
+  <h3 data-i18n="menu"></h3>
+  <div class="mrow">
+    <button id="guideBtn2" data-i18n="guide"></button>
+    <button id="achBtn2" data-i18n="achievements"></button>
+    <button id="fullBtn" data-i18n="fullscreen"></button>
+    <button id="titleBtn" data-i18n="toTitle"></button>
+  </div>
+  <h3 data-i18n="language"></h3>
+  <div class="langs" id="langs2"></div>
+  <p class="note" data-i18n="installNote"></p>
+  <button class="mclose" data-i18n="close"></button>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="app" id="app">
   <header class="top">
@@ -44,6 +57,7 @@
     <div class="stat"><span data-i18n="jade"></span> <b id="jade">0</b></div>
     <span class="dark-dot" id="darkDot" title="Corruption"></span>
     <span class="saved" id="savedTag" data-i18n="saved"></span>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button>
   </header>
   <div class="frame">
     <canvas id="scene" width="960" height="540" aria-label="The game scene"></canvas>
@@ -108,11 +122,6 @@
       <p class="note" data-i18n="autoNote"></p>
       <h3 data-i18n="recent"></h3>
       <ol id="log"></ol>
-      <h3 data-i18n="menu"></h3>
-      <div class="row"><button id="guideBtn2" data-i18n="guide"></button><button id="achBtn2" data-i18n="achievements"></button><button id="titleBtn" data-i18n="toTitle"></button></div>
-      <div class="row"><button id="fullBtn" data-i18n="fullscreen"></button></div>
-      <p class="note" data-i18n="installNote"></p>
-      <div class="langs" id="langs2"></div>
     </div>
   </section>
   <nav class="nav" id="nav">
@@ -121,7 +130,7 @@
     <button data-go="me"><i class="ic ic-me"></i><span data-i18n="navMe"></span></button>
     <button data-go="bag"><i class="ic ic-bag"></i><span data-i18n="navBag"></span></button>
     <button data-go="work"><i class="ic ic-work"></i><span data-i18n="navWork"></span></button>
-    <button data-go="more"><i class="ic ic-more"></i><span data-i18n="navMore"></span></button>
+    <button data-go="more"><i class="ic ic-more"></i><span data-i18n="navFate"></span></button>
   </nav>
 </div>
 <script type="module" src="js/main.js"></script>

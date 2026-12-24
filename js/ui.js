@@ -231,8 +231,10 @@ export function initUI() {
   $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });
   $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
   // modals
-  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => $('guideModal').classList.add('on'));
-  for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => showAchievements());
+  const closeMenu = () => $('menuModal').classList.remove('on');
+  $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
+  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); $('guideModal').classList.add('on'); });
+  for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
@@ -249,7 +251,7 @@ export function initUI() {
     if (G.mode === 'decide' && G.event && typedAnswer(G.event, $('askIn').value)) { $('askIn').value = ''; G.wait = 0; refresh(); }
   });
   $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; showTab('play'); } });
-  $('titleBtn').addEventListener('click', () => { showTab('play'); toTitle(); });
+  $('titleBtn').addEventListener('click', () => { closeMenu(); showTab('play'); toTitle(); });
   $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
   // game
   $('acts').addEventListener('click', ev => {
@@ -272,6 +274,7 @@ export function initUI() {
   });
   $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; keepAwake(); refresh(); });
   $('fullBtn').addEventListener('click', () => {
+    closeMenu();
     const d = document, el = d.documentElement;
     if (d.fullscreenElement) d.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => toast(UI.noFullscreen));
   });

@@ -26,7 +26,7 @@ or an immortal.
 
 ## Screen layout
 
-Everything fits on one screen with no page scrolling: a slim top bar (name, age, health, jade), the scene, one fixed panel, and a bottom nav bar with Play, World, Me, Bag, Work and More. Only the panel you pick is shown. On wide screens and phones held sideways the panel sits beside the scene.
+Everything fits on one screen with no page scrolling: a slim top bar (name, age, health, jade), the scene, one fixed panel, and a bottom nav bar with Play, World, Me, Bag, Work and Fate, and a menu button at the top right for the guide, achievements, language, full screen and the title page. Only the panel you pick is shown. On wide screens and phones held sideways the panel sits beside the scene.
 
 ## On a phone
 
