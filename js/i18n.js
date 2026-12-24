@@ -39,7 +39,7 @@ export const UI = {
   endOfLife: b('The end of a life', 'จุดจบของชีวิต'), storyWritten: b('Your story is written.', 'เรื่องราวของคุณถูกจารึกแล้ว'),
   itemsNote: b('Tap an item first to use it on your next roll. Lotus Elixir works at once.', 'แตะไอเทมก่อนเพื่อใช้กับการทอยครั้งถัดไป ยาบัวทิพย์ใช้ได้ทันที'),
   recent: b('Recent life', 'เหตุการณ์ล่าสุด'), you: b('You', 'ตัวคุณ'), sickness: b('Sickness', 'โรคภัย'), none: b('None', 'ไม่มี'),
-  arts: b('Martial arts', 'วิชายุทธ์'), noArts: b('None yet', 'ยังไม่มี'), comprehension: b('Comprehension', 'ความเข้าใจในวิชา'), cursed: b('Curse', 'คำสาป'), weapon: b('Weapon', 'อาวุธ'), equip: b('Equip', 'ถือ'),
+  arts: b('Martial arts', 'วิชายุทธ์'), noArts: b('None yet', 'ยังไม่มี'), subHere: b('Here', 'ที่นี่'), comprehension: b('Comprehension', 'ความเข้าใจในวิชา'), cursed: b('Curse', 'คำสาป'), weapon: b('Weapon', 'อาวุธ'), equip: b('Equip', 'ถือ'),
   quest: b('Main quest', 'ภารกิจหลัก'), focus: b('Training focus', 'ฝึกฝนเน้น'), fateDie: b('Fate die', 'ลูกเต๋าชะตา'),
   upgradeTo: b('Upgrade to', 'อัปเกรดเป็น'), dieMax: b('Die is at d100', 'ลูกเต๋าถึง d100 แล้ว'),
   pace: b('Pace', 'ความเร็ว'), auto: b('Auto decide', 'ตัดสินใจอัตโนมัติ'), on: b('on', 'เปิด'), off: b('off', 'ปิด'), speed: b('Speed', 'ความเร็ว'),

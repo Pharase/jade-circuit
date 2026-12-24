@@ -77,7 +77,7 @@ export function refresh() {
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
-  $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(speciesName(S));
+  $('titleTxt').textContent = [...new Set([L(title()), L(STAGE_NAMES[lifeStage()]), L(speciesName(S))])].join(' · ');
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';
@@ -111,7 +111,8 @@ export function refresh() {
     $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); setList('acts', []);
   }
 
-  $('bag').innerHTML = Object.keys(ITEMS).map(k => {
+  // only the dice items you have, so the row stays short on a phone
+  $('bag').innerHTML = Object.keys(ITEMS).filter(k => S.bag[k] > 0).map(k => {
     const I = ITEMS[k], off = S.bag[k] <= 0 || G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + T(I.name) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
   }).join('');
@@ -197,7 +198,8 @@ let tab = 'play', lastEv = null, questOpen = false;
 const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
-  fit(document.querySelector('.tab.on'), TAB_LISTS[tab] || []);
+  // only the lists on the part of the tab that is showing
+  fit(document.querySelector('.tab.on'), (TAB_LISTS[tab] || []).filter(id => document.getElementById(id)?.closest?.('.sub')?.classList?.contains?.('on') ?? true));
   const g = $('guideModal'); if (g?.classList?.contains?.('on')) fit(g.querySelector('.mbox'), ['guideText']);
 }
 export function showTab(name) {
@@ -280,6 +282,14 @@ export function initUI() {
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   for (const id of ['questBox', 'questBox2']) $(id).addEventListener('click', () => { questOpen = !questOpen; refresh(); });
   $('scene').addEventListener('click', skipCut);
+  // sub-pages inside a tab (Me: you / arts / long life, World: here / tasks, Fate: dice / recent)
+  $('panel').addEventListener('click', ev => {
+    const bt = ev.target.closest?.('.subnav [data-sub]'); if (!bt) return;
+    const tabEl = bt.closest('.tab');
+    tabEl.querySelectorAll('.subnav [data-sub]').forEach(x => x.classList.toggle('on', x === bt));
+    tabEl.querySelectorAll('.sub[data-sub]').forEach(x => x.classList.toggle('on', x.dataset.sub === bt.dataset.sub));
+    refresh();
+  });
   $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
   $('goSel').addEventListener('change', () => refresh());

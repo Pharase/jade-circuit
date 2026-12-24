@@ -388,3 +388,80 @@ html.th .way small{font-size:12px}
 /* version number in the bottom left corner */
 .version{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(2px,env(safe-area-inset-bottom));z-index:25;pointer-events:none;font:10px/1 var(--px);color:var(--mute);opacity:.7;letter-spacing:1px}
 .art.curse b{color:#ff6b81}
+
+/* ---- v10: every word readable and selectable on a phone ----
+   Top bar in two rows (who you are, then labelled meters); nav labels never cut;
+   nothing ends in "…"; text can be selected everywhere except the game scene. */
+body{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.frame,canvas,.nav{-webkit-user-select:none;user-select:none}
+.app .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who menu" "stats stats";align-items:center;gap:4px 8px;white-space:normal;overflow:visible;min-height:0;padding:2px 2px 0;font-size:14px;line-height:1.35}
+.app .top .who{grid-area:who;overflow:visible;text-overflow:clip;white-space:normal;font-size:16px;line-height:1.3;min-width:0}
+.app .top .who b{margin-right:6px}
+.app .top .who span{display:inline;margin-left:0;font-size:13px;color:var(--mute)}
+.app .top .menu-btn{grid-area:menu}
+.app .top .saved{position:absolute;right:56px;top:4px;margin:0;font-size:12px}
+.app .top{position:relative}
+.top .stats{grid-area:stats;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;align-items:end}
+.app .top .meter,.app .top .stat{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:4px;row-gap:2px;white-space:nowrap;min-width:0}
+.app .top .meter>span:first-child,.app .top .stat>span:first-child{display:block;grid-column:1/-1;font-size:12px;line-height:1.2;color:var(--mute);white-space:normal}
+.app .top .meter b,.app .top .stat b{font-size:15px}
+.app .top .meter .bar{grid-column:3;grid-row:2;height:9px;min-width:24px}
+.app .top .meter.age{grid-template-columns:auto auto auto minmax(0,1fr)}
+.app .top .meter.age .bar{grid-column:4}
+.app .top .dark-dot{position:absolute;left:-2px;top:-2px}
+.app .nav{padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}
+.app .nav button{line-height:1.3;gap:2px;padding:4px 1px;min-height:52px}
+.app .nav span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;font-size:13px;line-height:1.3}
+html.th .app .nav span{font-size:12.5px}
+.version{bottom:max(1px,env(safe-area-inset-bottom));font-size:9px;line-height:1;opacity:.55}
+.quest,.lastlog{white-space:normal;overflow:visible;text-overflow:clip}
+.qhud span{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.3}
+.qhud{max-width:62%}
+.acts button,.acts button span,.tab p,.tab small,.art small{overflow-wrap:anywhere}
+html.th body{line-height:1.45}
+.app .top em{font-style:normal;font-size:15px}
+/* sub-pages inside a tab */
+.subnav{display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap}
+.subnav button{flex:1 1 0;min-height:34px;padding:3px 6px;font-size:14px;line-height:1.3;white-space:normal}
+.subnav button.on{background:var(--jade);color:#04120c}
+.sub[data-sub]{display:none}.sub[data-sub].on{display:block}
+div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
+/* phone on its side: scene on the left, panel on the right, one-row top bar */
+@media (orientation:landscape) and (max-height:520px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "frame panel" "nav nav";gap:4px 8px}
+  .app .top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;grid-template-areas:"who stats menu"}
+  .frame{width:100%;align-self:start}
+  .app .nav button{min-height:40px;flex-direction:row;gap:6px}
+  .app .nav{padding-bottom:max(12px,calc(env(safe-area-inset-bottom) + 10px))}
+}
+/* compact panel parts so each sub-page fits a phone */
+.app .sheet{gap:5px;margin:4px 0 6px}
+.app .sheet .st{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px;padding:4px 8px;min-height:0}
+.app .sheet .st span{font-size:14px}.app .sheet .st b{font-size:15px}
+.app .sheet .st i{grid-column:1/-1;height:3px;margin:2px 0}
+.app .sheet .st small{grid-column:1/-1;font-size:12.5px;margin:0}
+.app .tab .row{margin:4px 0;gap:5px}
+.app .tab .row button,.app .tab .toggles button{min-height:38px;padding:5px 8px;font-size:15px;line-height:1.3}
+.app .travel select{min-height:38px;font-size:15px}
+.app .ladder{gap:4px;margin:2px 0 6px}
+.app .ladder span{padding:2px 6px}
+.app .tab .note{font-size:13px;line-height:1.4;margin:4px 0}
+.app .tab .kv{margin:4px 0;font-size:14.5px}
+.app .tab .quest{margin:0 0 4px}
+.app .tab h3{margin:6px 0 4px;font-size:15px}
+.app .tab .chips button{min-height:34px;padding:3px 8px;font-size:14px}
+.app .meter.wide{margin:0 0 4px}
+@media (orientation:landscape) and (max-height:520px){
+  .app{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  .app .tab{padding:6px 8px;font-size:14px}
+  .app .tab .quest{font-size:14px;padding:2px 8px}
+  .app #encTitle{font-size:15px}.app #encText{font-size:14px;margin:0 0 4px}
+  .app .acts button{min-height:36px;font-size:15px;padding:4px 8px}.app .acts button span{font-size:12.5px}
+  .app .bag{margin-top:4px}.app .bag button{min-height:28px;font-size:13px;padding:2px 6px}
+  .app .nav button{min-height:36px}
+  .app .top .who{font-size:15px}
+}
+.app .tab h3{margin:4px 0 2px}.app .ladder{margin:0 0 4px}.app .tab .toggles{gap:5px;margin:2px 0}
+.app .subnav{margin:0 0 6px}.app .tab p.sub{margin:0 0 4px}
+@media (orientation:landscape) and (max-height:520px){.app .sheet .st small{display:inline}.app .sheet .st{padding:2px 6px}.app .subnav button{min-height:30px}}
+@media (orientation:landscape) and (max-height:520px){.app .tab .note{font-size:12px;margin:2px 0}.app .tab .row button,.app .tab .toggles button{min-height:34px}}
