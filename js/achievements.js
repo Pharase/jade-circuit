@@ -23,5 +23,11 @@ export const ACHIEVEMENTS = {
   armsMaster: { name: b('Grandmaster', 'ปรมาจารย์'), desc: b('Train a martial art to its peak.', 'ฝึกวิชายุทธ์จนถึงขั้นสูงสุด'), test: S => Object.values(S.skills).some(l => l >= 5) },
   dragonBlood: { name: b('Dragon awakened', 'มังกรตื่น'), desc: b('Awaken your dragon blood.', 'ปลุกสายเลือดมังกร'), test: S => S.flags.dragonAwake },
   nineTails: { name: b('Nine tails', 'เก้าหาง'), desc: b('Grow your ninth fox tail.', 'งอกหางจิ้งจอกที่เก้า'), test: S => S.flags.nineTails },
+  traveller: { name: b('Wanderer', 'ผู้พเนจร'), desc: b('Visit 15 places.', 'ไปเยือน 15 สถานที่'), test: S => Object.keys(S.visited || {}).length >= 15 },
+  worldWalker: { name: b('Walker of the world', 'ผู้ท่องทั่วหล้า'), desc: b('Visit 40 places.', 'ไปเยือน 40 สถานที่'), test: S => Object.keys(S.visited || {}).length >= 40 },
+  sectTour: { name: b('Guest of every sect', 'แขกของทุกสำนัก'), desc: b('Visit all ten sects of the Sect Mountains.', 'ไปเยือนสำนักทั้งสิบแห่งเทือกเขาสำนัก'), test: S => ['azure_sword', 'stone_bell', 'crimson_lotus', 'flowing_cloud', 'thunder_palm', 'moonshadow', 'beggars_hall', 'iron_mountain', 'heavenly_peak', 'starfall'].every(k => S.visited?.[k]) },
+  helper: { name: b('Helping hand', 'มือที่ยื่นให้'), desc: b('Finish 5 tasks for people.', 'ทำภารกิจให้ผู้คน 5 ครั้ง'), test: S => (S.npcTasks || 0) >= 5 },
+  hero: { name: b('Hero of the land', 'วีรชนแห่งแผ่นดิน'), desc: b('Finish 20 tasks for people.', 'ทำภารกิจให้ผู้คน 20 ครั้ง'), test: S => (S.npcTasks || 0) >= 20 },
+  darkLordSlain: { name: b('The Dark Lord falls', 'จอมมารล่มสลาย'), desc: b('Defeat the Dark Lord in his castle.', 'ปราบจอมมารในปราสาทของเขา'), test: S => S.flags.darklordSlain },
   questDone: { name: b('Path complete', 'สำเร็จเส้นทาง'), desc: b('Finish every goal of a main quest.', 'ทำภารกิจหลักครบทุกขั้น'), test: S => S.flags.questDone },
 };

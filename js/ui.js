@@ -13,6 +13,9 @@ import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { currentQuest } from './quests.js';
+import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
+import { canGo, questText, questReady } from './npcs.js';
+import { openNpc, goTo } from './map.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
@@ -63,6 +66,7 @@ export function refresh() {
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt').textContent = q ? L(q.goal) : '—';
+  refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
@@ -104,6 +108,37 @@ export function refresh() {
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
   $('auto').textContent = L(UI.auto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
   $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
+}
+
+// ---- where you are, who is here, where you can go ----
+let goSig = '';
+function refreshWorld() {
+  const S = G.S, p = PLACE[S.place] || PLACE.rice_village, free = G.mode === 'live' && !G.event;
+  $('placeTxt').textContent = L(p.name);
+  $('regionTxt').textContent = L(REGIONS[p.region]);
+  $('talkBtn').textContent = L(UI.talkTo) + L(p.npc.name);
+  $('talkBtn').disabled = !free || S.age < 3;
+  const sig = [S.place, getLang(), S.age >= 12, ...PLACES.map(x => canGo(x, S) ? 1 : 0)].join();
+  if (sig !== goSig) {
+    goSig = sig;
+    const keep = $('goSel').value;
+    const groups = {};
+    for (const x of PLACES) (groups[x.region] ||= []).push(x);
+    $('goSel').innerHTML = '<option value="">' + T(S.age < 12 ? UI.tooYoung : UI.pickPlace) + '</option>' + Object.entries(groups).map(([r, list]) =>
+      '<optgroup label="' + T(REGIONS[r]) + '">' + list.map(x => {
+        const ok = x.id !== S.place && canGo(x, S);
+        return '<option value="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + T(x.name) + (S.visited[x.id] ? ' ✓' : '') + (canGo(x, S) || S.age < 12 ? '' : ' · ' + T(UI.locked)) + '</option>';
+      }).join('') + '</optgroup>').join('');
+    if (keep && PLACE[keep] && keep !== S.place && canGo(PLACE[keep], S)) $('goSel').value = keep;
+  }
+  const to = $('goSel').value, c = to ? travelCost(S.place, to) : null;
+  $('goBtn').textContent = L(UI.travel) + (c ? ' · ' + c.jade + ' ' + L(UI.jade) : '');
+  $('goBtn').disabled = !free || !c || S.jade < c.jade;
+  $('tasks').innerHTML = '<li><b>' + T(UI.tasks) + '</b></li>' + (S.npcQ.length ? S.npcQ.map(q => {
+    const r = questReady(q, S);
+    return '<li class="' + (r ? 'ready' : '') + '">' + T(questText(q)) + (r ? ' · ' + T(UI.ready) : '') + '</li>';
+  }).join('') : '<li class="sub">' + T(UI.noTasks) + '</li>');
+  $('visitedTxt').textContent = L(UI.visited) + ': ' + Object.keys(S.visited).length + '/' + PLACES.length;
 }
 
 export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); }
@@ -156,6 +191,9 @@ export function initUI() {
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { $('menuModal').classList.remove('on'); showAchievements(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
+  $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); refresh(); } });
+  $('goSel').addEventListener('change', () => refresh());
+  $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; refresh(); } });
   $('titleBtn').addEventListener('click', () => { $('menuModal').classList.remove('on'); toTitle(); });
   $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
   // game

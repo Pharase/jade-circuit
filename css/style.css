@@ -148,3 +148,12 @@ section h3{margin-top:12px}section h3:first-child{margin-top:0}
   .stats{grid-template-columns:1fr 1fr}
   .menu{min-height:40px;padding:6px 10px}
 }
+
+/* v4: world, travel and people's tasks */
+.where{border:1px solid #2a3550;padding:8px 10px;margin:0 0 12px;background:#0c1322}
+.where .row{margin-bottom:8px}
+.travel select{flex:2 1 180px;min-height:44px;background:#141c30;color:var(--ink,#e6f0ff);border:1px solid #3a4870;font:inherit;font-size:20px;padding:4px}
+.tasks{list-style:none;margin:4px 0;padding:0;font-size:19px}
+.tasks li{padding:3px 0;border-top:1px dashed #2a3550}
+.tasks li.ready{color:var(--jade)}
+html.th .travel select{font-family:Mitr,sans-serif;font-size:16px}

@@ -9,6 +9,8 @@ import { SKILLS } from './skills.js';
 import { PATHS, FORMS } from './paths.js';
 import { train, gainWeapon } from './status.js';
 import { b, cat } from './i18n.js';
+import { PLACE, travelCost } from './world.js';
+import { npcEvent, travel, reachable, here } from './npcs.js';
 
 export const dcValue = dc => (typeof dc === 'number' ? dc : DC[dc] ?? 0);
 
@@ -32,11 +34,13 @@ export function pickEvent(S = G.S) {
   if (!list.length) return null;
   const forced = list.find(e => (e.weight || 1) >= 9999);
   if (forced) return forced;
-  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1)]))];
+  const p = here(S), local = e => e.scene && (e.scene === p.look.b || p.tags?.includes(e.scene)) ? 2 : 1;
+  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1) * local(e)]))];
 }
 
 // Where you live now, when no event sets the scene
 export function homeScene(S = G.S) {
+  if (PLACE[S.place]) return S.place;
   if (S.path === 'demonic' || S.corruption >= 70) return 'demon';
   if (S.form !== 'human' && FORMS[S.form].scene) return FORMS[S.form].scene;
   if (S.age < 15) return S.flags.noble ? 'city' : 'village';
@@ -52,9 +56,38 @@ export function openEvent(def) {
   const shop = def.shop === 'weapons'
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)
     : def.shop ? Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 3) : null;
-  G.event = { def, id: def.id, title: def.title, text: typeof def.text === 'function' ? def.text(S) : def.text, stock: shop };
+  G.event = { def, id: def.id, title: def.title, text: typeof def.text === 'function' ? def.text(S) : def.text, stock: shop, used: {} };
   G.ent = { sprite: def.sprite || 'orb', x: W + 20 };
   return G.event;
+}
+
+// Meet the NPC of a place (the one you are in, or the one you just reached)
+export function openNpc(id = G.S.place, arriving = false) {
+  const { def, goods, arms } = npcEvent(id, arriving);
+  openEvent(def);
+  Object.assign(G.event, { goods, arms });
+  return G.event;
+}
+export function goTo(id) {
+  if (G.mode !== 'live' || G.event || !travel(id)) return false;
+  openNpc(id, true);
+  return true;
+}
+
+// When the time comes: a life event, a visit from the local NPC, or (on Auto) a journey
+export function nextHappening(S = G.S) {
+  if (S.auto && S.age >= 14 && Math.random() < 0.14) {
+    const opts = reachable(S).filter(p => S.jade - travelCost(S.place, p.id).jade >= 15);
+    const letters = opts.filter(p => S.npcQ.some(q => q.kind === 'deliver' && q.target === p.id));
+    const near = opts.filter(p => p.region === PLACE[S.place]?.region || travelCost(S.place, p.id).jade <= 9);
+    const list = letters.length ? letters : Math.random() < 0.6 && near.length ? near : opts;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    if (pick && travel(pick.id)) { openNpc(pick.id, true); return true; }
+  }
+  if (S.age >= 6 && Math.random() < 0.24) { openNpc(); return true; }
+  const def = pickEvent(S);
+  if (def) { openEvent(def); return true; }
+  return false;
 }
 
 const leave = { label: b('Leave', 'จากไป'), info: b('Keep walking', 'เดินต่อไป'), T: 0, win: () => {} };

@@ -13,7 +13,7 @@ export default [
     text: S => b(`Rain hums on neon tiles as ${S.name} takes a first breath. Fate rolls the dice for your family.`, `สายฝนกระทบกระเบื้องนีออน ขณะที่ ${S.name} สูดลมหายใจแรก ชะตาทอยลูกเต๋าเลือกครอบครัวให้คุณ`),
     choices: [{
       label: b('Take your first breath', 'สูดลมหายใจแรก'), info: b('High rolls mean a richer house', 'แต้มสูงได้เกิดในบ้านที่ร่ำรวย'), check: { dc: 'medium' },
-      win: () => { flag('noble'); jade(30); add('mind', 3); add('charm', 2); remember(b('You are born into a noble house of the upper city.', 'คุณเกิดในตระกูลขุนนางแห่งนครชั้นบน')); },
+      win: () => { flag('noble'); G.S.place = 'upper_spire'; jade(30); add('mind', 3); add('charm', 2); remember(b('You are born into a noble house of the upper city.', 'คุณเกิดในตระกูลขุนนางแห่งนครชั้นบน')); },
       lose: () => { flag('poor'); add('body', 3); add('qi', 1); remember(b('You are born to rice farmers under the city wall.', 'คุณเกิดในครอบครัวชาวนาใต้กำแพงเมือง')); },
     }],
   },

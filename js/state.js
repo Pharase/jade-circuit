@@ -30,6 +30,7 @@ export function fresh({ name, species = 'human' } = {}) {
     age: 0, nextEvent: 0, walked: 0,
     health: START_HEALTH, stats,
     jade: START.jade, bank: 0, job: null,
+    place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0,
     path: 'mortal', rank: 0, quest: 0, focus: 'body',
     form: 'human', corruption: 0, failStreak: 0,
     sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],

@@ -55,6 +55,13 @@
   <div class="deck">
     <section>
       <p class="quest"><span data-i18n="quest"></span>: <b id="questTxt"></b></p>
+      <div class="where">
+        <p class="kv"><span data-i18n="place"></span>: <b id="placeTxt"></b> <small id="regionTxt"></small></p>
+        <div class="row"><button id="talkBtn"></button></div>
+        <div class="row travel"><select id="goSel" aria-label="Destination"></select><button id="goBtn"></button></div>
+        <ul class="tasks" id="tasks"></ul>
+        <p class="note" id="visitedTxt"></p>
+      </div>
       <h3 id="encTitle"></h3>
       <p class="sub" id="encText"></p>
       <div class="acts" id="acts"></div>

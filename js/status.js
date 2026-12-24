@@ -12,6 +12,7 @@ import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { QUESTS, currentQuest } from './quests.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { saveAchievements } from './save.js';
+import { PLACE, HOME } from './world.js';
 import { pick } from './util.js';
 import { b, cat, L, UI } from './i18n.js';
 
@@ -75,8 +76,16 @@ export function cure() {
 }
 export function flag(k, v = true) { G.S.flags[k] = v; }
 export function moreYears(n, why) { G.S.bonusYears += n; if (why) remember(why); }
+// Joining a path or changing form takes you to its home place
+function moveHome(id) {
+  const S = G.S;
+  if (!id || !PLACE[id] || S.place === id) return;
+  S.place = id; S.visited[id] = true;
+  say(cat(b('You make your home at ', 'คุณย้ายไปอยู่ที่ '), PLACE[id].name, '.'));
+}
 export function setPath(id) {
   G.S.path = id; G.S.rank = 0; G.S.quest = 0;
+  moveHome(HOME[id]);
   remember(cat(b('You set out as ', 'คุณเริ่มต้นในฐานะ'), PATHS[id].ranks[0], ' · ', PATHS[id].name, '.'));
 }
 export function advance() {
@@ -88,6 +97,7 @@ export function advance() {
 }
 export function setForm(id) {
   G.S.form = id; G.anim.glow = 1;
+  moveHome(HOME[id]);
   sparks(HX, GY - 14, C.violet, 26);
   remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
 }
@@ -141,7 +151,7 @@ export const heartShattering = S => S.path !== 'demonic' && S.corruption >= CORR
 // Called by the game after every roll
 export function afterRoll(won) {
   const S = G.S;
-  if (won) { S.failStreak = 0; return; }
+  if (won) { S.failStreak = 0; S.wins = (S.wins || 0) + 1; return; }
   S.failStreak++;
   const extra = S.failStreak >= CORRUPTION.streakFrom ? (S.failStreak - CORRUPTION.streakFrom + 1) * CORRUPTION.perStreak : 0;
   corrupt(CORRUPTION.perFail + extra);

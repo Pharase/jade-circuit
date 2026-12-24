@@ -3,6 +3,7 @@
 // To add a scene: add an entry to SCENES using the parts below.
 import { W, H, GY } from './config.js';
 import { rnd } from './util.js';
+import { PLACES } from './world.js';
 
 export const SCENES = {
   village: { sky: ['#1a1030', '#2a1640', '#43204a', '#6a2c4a', '#8a3c3c', '#b05a34', '#d08a3c'], moon: ['#ffe9c0', '#f2c14e'], stars: 0.4, far: '#2a1a2e', near: '#20202a', mid: 'huts', neon: ['#f2c14e', '#ff9a4d'], trees: 'bamboo', tree: '#14261c', ground: ['#3a2a1e', '#4a3826', '#7a5a34', '#2e2218'], weather: 'fireflies' },
@@ -17,6 +18,22 @@ export const SCENES = {
   demon: { sky: ['#0e0204', '#1a0408', '#2a060c', '#3e0810', '#560a14', '#700e18', '#8a141c'], moon: ['#ffb0a0', '#ff4d6d'], stars: 0, far: '#200408', near: '#2a060a', mid: 'ruins', neon: ['#ff4d6d', '#ff8a3d'], trees: 'dead', tree: '#140204', ground: ['#1e0a0c', '#2e0e12', '#ff4d6d', '#140608'], weather: 'embers' },
   heaven: { sky: ['#fff6dc', '#ffeec4', '#fde4ac', '#f8d896', '#f2ca82', '#eabc70', '#e0ae60'], moon: ['#ffffff', '#fff2b0'], stars: 0, far: '#f4e4c0', near: '#efd8a8', mid: 'palace', neon: ['#f2c14e', '#ffffff'], trees: 'none', tree: '#000', ground: ['#f6eedc', '#fff8e8', '#f2c14e', '#e0d0b0'], weather: 'petals' },
 };
+
+// Build one scene for every place from its look (see world.js)
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, c, f) => '#' + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * f).toString(16).padStart(2, '0')).join('');
+export function addPlaceScenes(places) {
+  for (const p of places) {
+    const L = p.look, base = SCENES[L.b] || SCENES.city, sc = { ...base };
+    if (L.s) sc.sky = Array.from({ length: 7 }, (_, i) => mix(L.s[0], L.s[1], i / 6));
+    if (L.s) { sc.far = mix(L.s[0], '#000000', 0.35); sc.near = mix(L.s[0], '#000000', 0.15); }
+    if (L.m) sc.mid = L.m;
+    if (L.t) sc.trees = L.t;
+    if (L.w) sc.weather = L.w;
+    if (L.g) sc.ground = [L.g, mix(L.g, '#ffffff', 0.15), mix(L.g, '#ffffff', 0.4), mix(L.g, '#000000', 0.3)];
+    SCENES[p.id] = sc;
+  }
+}
 
 let seed = 7;
 const sr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -132,6 +149,108 @@ const MID = {
       b.win.forEach((on, i) => { if (on && i < 6) { cx.fillStyle = Math.sin(t * 4 + i + b.x) > 0 ? '#ff4d6d' : '#5a0a14'; cx.fillRect(x + 3 + (i % 2) * 5, top + 6 + Math.floor(i / 2) * 7, 2, 2); } });
     }
   },
+  walls(cx, sc, off, t) {
+    const o = wrap(off, SPAN_C);
+    cx.fillStyle = '#0e0c14'; cx.fillRect(0, GY - 22, W, 22);
+    for (let x = -(o % 8); x < W; x += 8) cx.fillRect(x, GY - 26, 4, 4);
+    for (const b of lots) if (b.roof) for (const k of [0, SPAN_C]) {
+      const x = b.x - o + k; if (x > W || x < -16) continue;
+      const h = 30 + (b.h % 20);
+      cx.fillStyle = '#16121e'; cx.fillRect(x, GY - h, 12, h);
+      for (let j = 0; j < 3; j++) cx.fillRect(x - 1 + j * 5, GY - h - 3, 3, 3);
+      cx.fillStyle = Math.sin(t * 2 + b.x) > -0.4 ? sc.neon[0] : '#2a1a1a'; cx.fillRect(x + 5, GY - h + 6, 2, 3);
+    }
+  },
+  gate(cx, sc, off) {
+    MID.pagodas(cx, sc, off);
+    const o = wrap(off * 0.5, SPAN_C), x = 120 - (o % SPAN_C) + (o > 300 ? SPAN_C : 0);
+    if (x > -60 && x < W + 10) {
+      cx.fillStyle = '#2a1a1a'; cx.fillRect(x, GY - 40, 4, 40); cx.fillRect(x + 40, GY - 40, 4, 40);
+      cx.fillStyle = sc.neon[0]; cx.fillRect(x - 6, GY - 44, 56, 3); cx.fillStyle = '#3a2420'; cx.fillRect(x - 3, GY - 38, 50, 2);
+      cx.fillStyle = sc.neon[1 % sc.neon.length]; cx.fillRect(x + 18, GY - 37, 8, 5);
+    }
+  },
+  temple(cx, sc, off, t) {
+    const o = wrap(off * 0.6, SPAN_C);
+    for (const k of [0, SPAN_C]) {
+      const x = 150 - o + k; if (x < -70 || x > W + 10) continue;
+      for (let i = 0; i < 5; i++) {
+        const w = 56 - i * 9, y = GY - 10 - i * 11;
+        cx.fillStyle = '#1e1a22'; cx.fillRect(x - w / 2, y - 9, w, 9);
+        cx.fillStyle = '#3a3240'; cx.fillRect(x - w / 2 - 4, y - 10, w + 8, 2);
+        cx.fillStyle = sc.neon[0]; cx.fillRect(x - w / 2 - 4, y - 10, 1, 1); cx.fillRect(x + w / 2 + 3, y - 10, 1, 1);
+      }
+      cx.fillStyle = Math.sin(t * 2) > 0 ? sc.neon[0] : '#5a4a2a'; cx.fillRect(x - 1, GY - 70, 2, 6);
+    }
+    MID.huts(cx, sc, off, t);
+  },
+  stalls(cx, sc, off, t) {
+    MID.neon(cx, sc, off, t);
+    const o = wrap(off * 1.5, 60);
+    for (let x = -o; x < W + 60; x += 60) {
+      cx.fillStyle = sc.neon[(x / 60 | 0) & 1 ? 0 : 1 % sc.neon.length]; cx.fillRect(x, GY - 16, 26, 3);
+      cx.fillStyle = '#2a1a1a'; cx.fillRect(x + 1, GY - 13, 2, 13); cx.fillRect(x + 23, GY - 13, 2, 13); cx.fillRect(x + 1, GY - 6, 24, 2);
+    }
+  },
+  tents(cx, sc, off) {
+    const o = wrap(off, SPAN_C);
+    for (const b of lots) for (const k of [0, SPAN_C]) {
+      const x = b.x - o + k, w = Math.min(22, b.w); if (x > W || x + w < 0) continue;
+      const h = 10 + (b.h % 6);
+      cx.fillStyle = b.c % 2 ? '#c87a3a' : '#e0d0b0';
+      for (let j = 0; j < h; j++) cx.fillRect(x + Math.floor(j * w / (2 * h)), GY - h + j, Math.max(1, w - Math.floor(j * w / h)), 1);
+      cx.fillStyle = '#3a2418'; cx.fillRect(x + w / 2 - 1, GY - 5, 3, 5);
+    }
+  },
+  docks(cx, sc, off, t) {
+    MID.huts(cx, sc, off, t);
+    cx.fillStyle = 'rgba(80,160,220,.25)'; cx.fillRect(0, GY - 8, W, 8);
+    cx.fillStyle = 'rgba(200,230,255,.3)'; for (let x = -(wrap(off, 12)); x < W; x += 12) cx.fillRect(x + Math.round(Math.sin(t * 2 + x) * 2), GY - 5, 4, 1);
+    const o = wrap(off * 0.5, 300);
+    for (let x = -o; x < W + 300; x += 150) {
+      cx.fillStyle = '#3a2418'; cx.fillRect(x, GY - 10, 24, 3); cx.fillRect(x + 3, GY - 7, 18, 2);
+      cx.fillStyle = '#d8d0c0'; for (let j = 0; j < 10; j++) cx.fillRect(x + 12, GY - 20 + j, Math.floor(j / 1.5), 1);
+      cx.fillStyle = '#3a2418'; cx.fillRect(x + 11, GY - 21, 1, 11);
+    }
+  },
+  rocks(cx, sc, off) {
+    const o = wrap(off, SPAN_C);
+    for (const b of lots) for (const k of [0, SPAN_C]) {
+      const x = b.x - o + k, w = Math.max(6, b.w - 6), h = b.h + 8; if (x > W || x + w < 0) continue;
+      cx.fillStyle = '#1a1e28'; for (let j = 0; j < h; j++) { const ww = Math.max(2, Math.round(w * (0.5 + 0.5 * Math.sin((j / h) * 3 + b.x)))); cx.fillRect(x + (w - ww) / 2, GY - h + j, ww, 1); }
+      cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(x + 1, GY - h, 1, h);
+    }
+  },
+  dunes(cx, sc, off) {
+    const o = wrap(off * 0.5, SPAN_M);
+    for (let x = 0; x < W; x++) { const h = 6 + Math.round(5 * Math.sin((x + o) / 30) + 3 * Math.sin((x + o) / 11)); cx.fillStyle = '#c8904a'; cx.fillRect(x, GY - h, 1, h); cx.fillStyle = '#e0b06a'; cx.fillRect(x, GY - h, 1, 1); }
+  },
+  isles(cx, sc, off, t) {
+    const o = wrap(off * 0.4, SPAN_C);
+    for (const b of lots) if (b.sign) for (const k of [0, SPAN_C]) {
+      const x = b.x - o + k, w = b.w + 10, y = 30 + (b.h % 40) + Math.round(Math.sin(t + b.x) * 2); if (x > W || x + w < 0) continue;
+      cx.fillStyle = '#ffffff'; cx.fillRect(x, y, w, 3);
+      cx.fillStyle = '#c8a878'; for (let j = 0; j < 6; j++) cx.fillRect(x + j * 2, y + 3 + j, w - j * 4, 1);
+      cx.fillStyle = '#7ac06a'; cx.fillRect(x + 2, y - 2, w - 4, 2);
+      if (b.roof) { cx.fillStyle = '#e0a83a'; cx.fillRect(x + w / 2 - 4, y - 8, 8, 6); cx.fillRect(x + w / 2 - 6, y - 9, 12, 2); }
+    }
+    MID.palace(cx, sc, off, t);
+  },
+  castle(cx, sc, off, t) {
+    MID.walls(cx, sc, off, t);
+    const o = wrap(off * 0.3, SPAN_C);
+    for (const k of [0, SPAN_C]) {
+      const x = 130 - o + k; if (x < -90 || x > W + 10) continue;
+      cx.fillStyle = '#08030a';
+      cx.fillRect(x - 30, GY - 62, 60, 62); cx.fillRect(x - 46, GY - 48, 14, 48); cx.fillRect(x + 32, GY - 48, 14, 48); cx.fillRect(x - 8, GY - 88, 16, 26);
+      for (const [tx, ty, tw] of [[x - 46, GY - 48, 14], [x + 32, GY - 48, 14], [x - 30, GY - 62, 60], [x - 8, GY - 88, 16]]) for (let j = 0; j < tw; j += 4) cx.fillRect(tx + j, ty - 3, 2, 3);
+      for (let j = 0; j < 10; j++) cx.fillRect(x - j / 2, GY - 98 + j, j + 1, 1);
+      const on = Math.sin(t * 3) > -0.5;
+      cx.fillStyle = on ? '#ff4d6d' : '#7a1020';
+      for (const [wx, wy] of [[x - 18, GY - 50], [x + 14, GY - 50], [x - 2, GY - 78], [x - 41, GY - 38], [x + 37, GY - 38], [x - 18, GY - 30], [x + 14, GY - 30]]) cx.fillRect(wx, wy, 3, 4);
+      cx.fillStyle = '#2a0408'; cx.fillRect(x - 6, GY - 16, 12, 16);
+    }
+  },
   palace(cx, sc, off) {
     const o = wrap(off, SPAN_C);
     for (const b of lots) if (b.roof || b.sign) for (const k of [0, SPAN_C]) {
@@ -174,6 +293,50 @@ const TREES = {
       const h = Math.floor(s.h * 0.6);
       cx.fillStyle = sc.tree; cx.fillRect(x, GY - h, 2, h);
       cx.fillRect(x - 5, GY - h + 6, 5, 1); cx.fillRect(x - 6, GY - h + 4, 1, 2); cx.fillRect(x + 2, GY - h + 12, 6, 1); cx.fillRect(x + 7, GY - h + 10, 1, 2);
+    }
+  },
+  forest(cx, sc, off, t) {
+    const o = wrap(off, SPAN_B);
+    for (const st of stalks) for (const k of [0, SPAN_B]) for (const d of [0, 21]) {
+      const x = st.x - o + k + d; if (x < -14 || x > W + 14) continue;
+      const h = Math.floor(st.h * 0.55), r = 6 + (st.w % 3) * 2;
+      cx.fillStyle = '#2a1e14'; cx.fillRect(x, GY - h, 2, h);
+      cx.fillStyle = sc.leaf || '#1a3a22';
+      for (let j = -r; j <= r; j++) { const ww = Math.round(Math.sqrt(r * r - j * j)); cx.fillRect(x + 1 - ww, GY - h - r + j, ww * 2, 1); }
+    }
+  },
+  cherry(cx, sc, off, t) { const keep = sc.leaf; sc.leaf = '#e890b0'; TREES.forest(cx, sc, off, t); sc.leaf = keep; },
+  willow(cx, sc, off, t) {
+    const o = wrap(off, SPAN_B);
+    for (const st of stalks) for (const k of [0, SPAN_B]) {
+      const x = st.x - o + k; if (x < -14 || x > W + 14) continue;
+      const h = Math.floor(st.h * 0.6);
+      cx.fillStyle = '#2a1e14'; cx.fillRect(x, GY - h, 2, h);
+      cx.fillStyle = '#3a6a3a';
+      for (let i = -8; i <= 8; i += 2) { const len = 10 + ((i + 8) % 5) * 3, sw = Math.round(Math.sin(t + i) * 1); cx.fillRect(x + i + sw, GY - h, 1, len); }
+      cx.fillRect(x - 8, GY - h - 2, 18, 2);
+    }
+  },
+  reeds(cx, sc, off, t) {
+    const o = wrap(off, 30);
+    for (let x = -o; x < W + 30; x += 3) { const h = 6 + ((x * 7) % 9 + 9) % 9; cx.fillStyle = '#3a5a2a'; cx.fillRect(x + Math.round(Math.sin(t + x) * 1), GY - h, 1, h); }
+  },
+  palm(cx, sc, off) {
+    const o = wrap(off, SPAN_B);
+    for (const st of stalks) for (const k of [0, SPAN_B]) {
+      const x = st.x - o + k; if (x < -14 || x > W + 14) continue;
+      const h = Math.floor(st.h * 0.5);
+      cx.fillStyle = '#6a4a2a'; for (let j = 0; j < h; j++) cx.fillRect(x + Math.round(j / 8), GY - j, 2, 1);
+      cx.fillStyle = '#2a7a3a'; const tx = x + Math.round(h / 8), ty = GY - h;
+      for (let i = 0; i < 9; i++) { cx.fillRect(tx - i, ty + Math.floor(i / 2), 1, 1); cx.fillRect(tx + i, ty + Math.floor(i / 2), 1, 1); cx.fillRect(tx - i, ty - 1, 1, 1); cx.fillRect(tx + i, ty - 1, 1, 1); }
+    }
+  },
+  cactus(cx, sc, off) {
+    const o = wrap(off, SPAN_B);
+    for (const st of stalks) for (const k of [0, SPAN_B]) {
+      const x = st.x - o + k; if (x < -8 || x > W + 8) continue;
+      const h = 8 + st.w * 3;
+      cx.fillStyle = '#3a6a3a'; cx.fillRect(x, GY - h, 3, h); cx.fillRect(x - 3, GY - h + 4, 3, 2); cx.fillRect(x - 3, GY - h + 1, 2, 4); cx.fillRect(x + 3, GY - h + 6, 3, 2); cx.fillRect(x + 4, GY - h + 3, 2, 4);
     }
   },
   lanterns(cx, sc, off, t) {
@@ -240,9 +403,14 @@ export function drawWeather(cx, dt, t, name) {
     else if (kind === 'fireflies' || kind === 'wisps') { p.x += Math.sin(t * 0.7 + p.p) * 8 * dt; p.y += Math.cos(t * 0.5 + p.p) * 5 * dt; if (Math.sin(t * 3 + p.p * 5) > 0.3 && p.y > 40) { cx.fillStyle = kind === 'wisps' ? '#8affb8' : '#e8ff8a'; cx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } }
     else if (kind === 'petals') { p.y += 14 * p.s * dt; p.x += Math.sin(t + p.p) * 10 * dt; cx.fillStyle = '#ffb0c8'; cx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
     else if (kind === 'stars') { if (Math.sin(t * 2 + p.p * 7) > 0.6 && p.y < GY) { cx.fillStyle = '#e8d8ff'; cx.fillRect(Math.round(p.x), Math.round(p.y * 0.7), 1, 1); } }
+    else if (kind === 'snow') { p.y += 18 * p.s * dt; p.x += Math.sin(t + p.p) * 6 * dt; cx.fillStyle = '#f4f8ff'; cx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+    else if (kind === 'leaves') { p.y += 16 * p.s * dt; p.x -= 12 * p.s * dt; cx.fillStyle = p.s > 0.8 ? '#e08a3a' : '#c05a2a'; cx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+    else if (kind === 'sand') { p.x -= 70 * p.s * dt; p.y += Math.sin(t + p.p) * 3 * dt; cx.fillStyle = 'rgba(240,200,140,.5)'; cx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
     else if (kind === 'mist') { p.x += 6 * p.s * dt; cx.fillStyle = 'rgba(220,230,240,.07)'; cx.fillRect(Math.round(p.x) - 20, GY - 30 + Math.round(p.y % 30), 40, 2); }
     if (p.y > H + 4) { p.y = -4; p.x = rnd(0, W + 40); }
     if (p.y < -6) { p.y = H; p.x = rnd(0, W); }
     if (p.x < -30) p.x = W + 20; if (p.x > W + 40) p.x = -20;
   }
 }
+
+addPlaceScenes(PLACES);

@@ -21,6 +21,9 @@ export const UI = {
   tagline: b('Live a whole life in a neon jianghu, from your first breath to the grave, or past it. Every turn of fate is a roll of the die.', 'ใช้ชีวิตทั้งชีวิตในยุทธภพแสงนีออน ตั้งแต่ลมหายใจแรกจนถึงหลุมศพ หรือไกลกว่านั้น ทุกโชคชะตาตัดสินด้วยการทอยลูกเต๋า'),
   newLife: b('New life', 'เริ่มชีวิตใหม่'), cont: b('Continue', 'เล่นต่อ'), guide: b('Guide', 'วิธีเล่น'), achievements: b('Achievements', 'ความสำเร็จ'),
   yourName: b('Your name', 'ชื่อของคุณ'), species: b('Species', 'เผ่าพันธุ์'), begin: b('Be born', 'ถือกำเนิด'), random: b('Random', 'สุ่ม'),
+  place: b('You are at', 'คุณอยู่ที่'), talkTo: b('Talk to ', 'คุยกับ'), travel: b('Travel', 'เดินทาง'), tasks: b('Tasks from people', 'ภารกิจจากผู้คน'),
+  noTasks: b('No tasks yet. Ask the people you meet.', 'ยังไม่มีภารกิจ ลองถามผู้คนที่พบ'), visited: b('Places visited', 'สถานที่ที่ไปมาแล้ว'), tooYoung: b('Too young to travel alone', 'ยังเด็กเกินกว่าจะเดินทางคนเดียว'),
+  locked: b('locked', 'ยังไปไม่ได้'), ready: b('ready', 'พร้อมส่ง'), pickPlace: b('Pick a place', 'เลือกสถานที่'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
@@ -52,6 +55,9 @@ export const GUIDE = b(
 <p>A strong, healthy human can reach 120. Sickness takes years away, and old age wears down your health. Some species live longer.</p>
 <h4>Paths</h4>
 <p>At 15 you choose: the sword sect (cultivator), the wizard academy, a mad scientist's lab, or an ordinary trade. Each path has a main quest and can stretch your life: realms of cultivation, the lich ritual, cyber implants and a mind upload.</p>
+<h4>The world and its people</h4>
+<p>The land has 54 places in ten regions: villages and the capital of the Central Plains, ten sects (สำนัก) in the Sect Mountains, deep forests, high peaks, a neon megacity, the coast, the desert, haunted lands, the Castle of the Dark Lord and the Heavenly Realm. From age 12 you can travel for a little jade. Some places open only when you are older or stronger.</p>
+<p>Every place has someone to meet. Tap Talk to meet them, or wait and they will come to you. They can teach you an art, sell you goods, heal you, offer a bounty, or give you a task. Tasks ask you to carry a letter to another place, raise a stat, win rolls, or bring jade. Finish one for jade and a reward that fits the giver. You can carry three tasks at once.</p>
 <h4>Corruption</h4>
 <p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
 <h4>Money</h4>
@@ -66,6 +72,9 @@ export const GUIDE = b(
 <p>มนุษย์ที่แข็งแรงอยู่ได้ถึง 120 ปี โรคภัยจะลดอายุขัย และความชราจะกัดกร่อนสุขภาพ บางเผ่าพันธุ์มีอายุยืนกว่า</p>
 <h4>เส้นทาง</h4>
 <p>เมื่ออายุ 15 คุณเลือกได้ว่าจะเข้าสำนักกระบี่ (ผู้บำเพ็ญ) สถาบันเวทมนตร์ ห้องแล็บของนักวิทยาศาสตร์บ้า หรืออาชีพธรรมดา ทุกเส้นทางมีภารกิจหลักและยืดอายุได้ ทั้งขั้นบำเพ็ญ พิธีลิช อวัยวะไซเบอร์ และการอัปโหลดจิต</p>
+<h4>โลกและผู้คน</h4>
+<p>แผ่นดินนี้มี 54 สถานที่ใน 10 ภูมิภาค ทั้งหมู่บ้านและเมืองหลวงแห่งที่ราบภาคกลาง สำนักสิบแห่งบนเทือกเขาสำนัก ป่าลึก ยอดเขาสูง มหานครนีออน ชายฝั่ง ทะเลทราย ดินแดนผีสิง ปราสาทจอมมาร และแดนสวรรค์ เมื่ออายุ 12 ปีคุณเดินทางได้โดยเสียหยกเล็กน้อย บางแห่งจะเปิดเมื่อคุณโตขึ้นหรือแข็งแกร่งขึ้น</p>
+<p>ทุกสถานที่มีผู้คนให้พบ แตะ "คุยกับ" เพื่อพบพวกเขา หรือรอให้พวกเขามาหาคุณเอง พวกเขาสอนวิชา ขายของ รักษาโรค ให้งานล่าค่าหัว หรือมอบภารกิจ ภารกิจมีทั้งนำจดหมายไปส่งอีกที่ เพิ่มค่าสถานะ ทอยชนะ หรือนำหยกมาให้ ทำสำเร็จจะได้หยกและรางวัลตามแบบของผู้ให้ภารกิจ รับภารกิจได้พร้อมกันสามอย่าง</p>
 <h4>ความมืด</h4>
 <p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
 <h4>การเงิน</h4>

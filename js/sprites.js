@@ -192,6 +192,17 @@ export const SPRITES = {
   },
 };
 
+// NPCs made from the shapes above with new colours
+const look = (base, pal, edit) => ({ pal: { ...(SPRITES[base].pal || {}), ...pal }, rows: edit ? edit(SPRITES[base].rows) : SPRITES[base].rows });
+Object.assign(SPRITES, {
+  guard: look('bandit', { b: '#7d879c', o: '#2b3b5c', O: '#141c30', e: '#c9d2e3', D: '#3fe0a8' }),
+  merchant: look('villager', { o: '#1a1010', u: '#b8243e', U: '#7a1428' }),
+  healer: look('mage', { X: '#e8eef5', x: '#a9b6c6', v: '#3fe0a8', e: '#f4f4f4' }),
+  monk: look('master', { o: '#c86a1a', O: '#8a4210', e: '#e9c9a8' }),
+  spirit: look('mage', { X: '#9fe8ff', x: '#5ab8d8', v: '#ffffff', e: '#dcfff2', s: '#dcf4ff', S: '#a8d0e0' }),
+  darklord: look('boss', { z: '#050002', x: '#4a0810', X: '#8a141c', o: '#1a0204', O: '#0a0002', a: '#ff4d6d', y: '#ff4d6d' }),
+});
+
 // Compile each sprite once into a small canvas, plus a white version for hit flashes.
 const cache = new Map();
 function build(name, white) {

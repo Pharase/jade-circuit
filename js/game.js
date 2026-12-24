@@ -2,7 +2,7 @@
 import { G, fresh } from './state.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
 import { roll as rollDice } from './dice.js';
-import { pickEvent, openEvent, scheduleNext, yearScale, currentScene } from './map.js';
+import { nextHappening, scheduleNext, yearScale, currentScene } from './map.js';
 import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest, checkAchievements } from './status.js';
 import { aiPick } from './ai.js';
 import { drawBackdrop, drawWeather } from './scenery.js';
@@ -72,8 +72,7 @@ function update(dt) {
     if (ticked && G.mode === 'live') save();
     G.hooks.tick();
     if (G.mode === 'live' && !G.event && S.age >= S.nextEvent) {
-      const def = pickEvent();
-      if (def) openEvent(def); else scheduleNext();
+      if (!nextHappening()) scheduleNext();
     }
   } else if (G.mode === 'title') S.walked += RUN_SPEED * dt * 0.6;
   const e = G.ent;
