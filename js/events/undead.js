@@ -1,7 +1,7 @@
 // The undead: rising as a jiangshi, the road back to a living human body,
 // and what endless years do to those who never grow old.
 import { G, say, remember } from '../state.js';
-import { add, health, jade, corrupt, mutate, moreYears, loseKind, liftCurse, curse, setForm, end, lifespan, ageless, lifeText } from '../status.js';
+import { add, health, jade, corrupt, mutate, moreYears, loseKind, liftCurse, curse, spirit, setForm, end, lifespan, ageless, lifeText } from '../status.js';
 import { hasKind, blocked, UNDEAD } from '../species.js';
 import { b, cat } from '../i18n.js';
 
@@ -54,13 +54,25 @@ export default [
     ],
   },
   {
+    // Heaven tests those who refuse to die, harder every century: the price of an endless life
+    id: 'age_tribulation', age: [300, 99999], repeat: true, gap: 90, weight: 4, sprite: 'orb', scene: 'heaven', when: S => ageless(S),
+    title: b('Heavenly tribulation', 'ทัณฑ์สวรรค์'),
+    text: S => cat(b('Black clouds coil over you. Heaven sends lightning to those who live too long, and at ', 'เมฆดำม้วนตัวเหนือคุณ สวรรค์ส่งสายฟ้าลงมายังผู้มีชีวิตยาวเกินไป และเมื่ออายุ '), String(Math.floor(S.age)), b(' years, it sends a great deal.', ' ปี สายฟ้าก็มามากเหลือเกิน')),
+    choices: S => { const dc = S.age < 600 ? 'hard' : S.age < 1200 ? 'heroic' : S.age < 2500 ? 'legendary' : 'mythic', hit = 30 + Math.floor(S.age / 60); return [
+      { label: b('Endure the lightning', 'รับสายฟ้า'), info: cat(b('Qi roll · fail: −', 'ทอยปราณ · พลาด: −'), String(hit), b(' health', ' สุขภาพ')), check: { stat: 'qi', dc }, fight: true, ai: 1.5, risk: 1,
+        win: () => { add('qi', 3); health(10); say(b('The last bolt fades. Heaven will try again in a century.', 'สายฟ้าสุดท้ายจางหาย สวรรค์จะลองอีกครั้งในศตวรรษหน้า')); }, lose: () => health(-hit, b('The lightning tears through you.', 'สายฟ้าฉีกผ่านร่างคุณ')) },
+      { label: b('Hide deep underground', 'หลบลึกใต้ดิน'), info: cat(b('Body roll · fail: −', 'ทอยกาย · พลาด: −'), String(Math.round(hit * 0.7)), b(' health, the heart darkens', ' สุขภาพ ใจมืดลง')), check: { stat: 'body', dc }, ai: 1.2, risk: 0.8,
+        win: () => corrupt(5), lose: () => { health(-Math.round(hit * 0.7), b('The earth cracks and the lightning finds you anyway.', 'แผ่นดินแยกและสายฟ้าก็ยังตามหาคุณจนเจอ')); corrupt(8); } },
+    ]; },
+  },
+  {
     id: 'endless_years', age: [400, 99999], repeat: true, gap: 60, weight: 2, sprite: 'orb', scene: 'heaven', when: S => ageless(S),
     title: b('The weight of endless years', 'น้ำหนักของกาลเวลาไร้สิ้นสุด'),
     text: S => cat(b('You have lived ', 'คุณมีชีวิตมาแล้ว '), String(Math.floor(S.age)), b(' years. Everyone you knew as a child is dust. Your body will never fail you, but your heart is tired.', ' ปี ทุกคนที่คุณรู้จักตอนเด็กกลายเป็นธุลีไปแล้ว ร่างกายจะไม่มีวันทรยศคุณ แต่หัวใจของคุณเหนื่อยล้า')),
     choices: S => [
-      { label: b('Go on living', 'มีชีวิตต่อไป'), info: b('Charm roll · find something new to love', 'ทอยเสน่ห์ · หาสิ่งใหม่ให้รัก'), check: { stat: 'charm', dc: 'hard' }, ai: Math.max(0.1, 2.5 - S.age / 400), risk: 0.5,
-        win: () => { add('charm', 3); health(10); say(b('A student, a garden, a new city. There is always one more thing to see.', 'ลูกศิษย์ สวน เมืองใหม่ ยังมีบางสิ่งให้ดูอีกเสมอ')); }, lose: () => { health(-20, b('The years press down on you.', 'กาลเวลากดทับคุณ')); corrupt(8); } },
-      { label: b('Lay down and rest at last', 'นอนลงพักผ่อนในที่สุด'), info: b('End this life in peace', 'จบชีวิตนี้อย่างสงบ'), ai: Math.min(3, S.age / 500), win: () => end(cat(b('After ', 'หลังจาก '), String(Math.floor(S.age)), b(' years, you lay down your endless life and rest.', ' ปี คุณวางชีวิตไร้สิ้นสุดลงและพักผ่อนในที่สุด'))) },
+      { label: b('Go on living', 'มีชีวิตต่อไป'), info: b('Charm roll · find something new to love', 'ทอยเสน่ห์ · หาสิ่งใหม่ให้รัก'), check: { stat: 'charm', dc: 'hard' }, ai: 2, risk: 0.5,
+        win: () => { add('charm', 3); health(10); spirit(10); say(b('A student, a garden, a new city. There is always one more thing to see.', 'ลูกศิษย์ สวน เมืองใหม่ ยังมีบางสิ่งให้ดูอีกเสมอ')); }, lose: () => { health(-20, b('The years press down on you.', 'กาลเวลากดทับคุณ')); spirit(-10); corrupt(8); } },
+      { label: b('Lay down and rest at last', 'นอนลงพักผ่อนในที่สุด'), info: b('End this life in peace (the goal is a long life)', 'จบชีวิตนี้อย่างสงบ (เป้าหมายคือการมีชีวิตยืนยาว)'), ai: 0.02, win: () => end(cat(b('After ', 'หลังจาก '), String(Math.floor(S.age)), b(' years, you lay down your endless life and rest.', ' ปี คุณวางชีวิตไร้สิ้นสุดลงและพักผ่อนในที่สุด'))) },
     ],
   },
 ];

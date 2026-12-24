@@ -26,7 +26,7 @@ or an immortal.
 
 ## Version
 
-The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.4.1.
+The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.5.0.
 
 ## Screen layout
 
@@ -83,6 +83,9 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/curses.js` | The curses: what each one does and how long it stays |
 | `js/events/curses.js` | Witches, cursed relics, heaven's punishment and exorcist monks |
 | `js/events/undead.js` | Jiangshi, the lotus rebirth back to a human body, and the weight of endless years |
+| `js/dreams.js` | Dreams and the spirit stat: ambitions that add years, and the will to live |
+| `js/events/dreams.js` | New dreams, old friends and grey days |
+| `js/outfit.js` | The hero's clothes, skin and marks, following job, path, blood, cyber parts and curses |
 | `js/events/kin.js` | Bloodline teachers for every kind of being, and sect elders who take in late cultivators |
 | `js/events/monster.js` | Vampire, werewolf and beast demon transformations, and their life events |
 | `js/events/change.js` | Rare events that change your species during a life |

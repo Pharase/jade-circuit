@@ -21,6 +21,10 @@ export function hireChoices(S, ids) {
 
 const noJob = { label: b('Walk on', 'เดินต่อไป'), info: '', win: () => {} };
 
+// Who you meet and where, for a working day in each job
+const JOB_SCENE = { farmer: ['villager', 'village'], fisher: ['villager', 'village'], merchant: ['merchant', 'market'], smith: ['master', 'city'], guard: ['guard', 'city'], hunter: ['bandit', 'bamboo'], doctor: ['healer', 'city'], herbalist: ['healer', 'bamboo'], teacher: ['villager', 'academy'], official: ['guard', 'city'], courier: ['merchant', 'market'], innkeeper: ['villager', 'market'], performer: ['villager', 'market'], hacker: ['drone', 'lab'], engineer: ['scientist', 'lab'], thief: ['guard', 'market'], assassin: ['crane', 'city'] };
+const jobLook = (S, i) => JOB_SCENE[S.job]?.[i];
+
 export default [
   {
     id: 'job_board', age: [16, 140], repeat: true, gap: 12, sprite: 'villager', when: S => S.path === 'mortal' || !S.job,
@@ -33,7 +37,7 @@ export default [
     },
   },
   {
-    id: 'work_day', age: [14, 99999], repeat: true, gap: 4, weight: 1.5, sprite: 'villager', when: S => !!S.job,
+    id: 'work_day', age: [14, 99999], repeat: true, gap: 4, weight: 1.5, sprite: S => jobLook(S, 0) || 'villager', scene: S => jobLook(S, 1) || 'city', when: S => !!S.job,
     title: S => cat(b('A hard day as ', 'วันที่ยากลำบากในฐานะ'), jobRank(S) || ''),
     text: S => cat(b('Something goes wrong at work, and everyone looks at you. It is a job for your ', 'มีเรื่องผิดพลาดในที่ทำงาน และทุกคนหันมามองคุณ งานนี้ต้องใช้'), STAT_NAMES[JOBS[S.job]?.stat || 'body'], '.'),
     choices: S => {
@@ -48,7 +52,7 @@ export default [
     },
   },
   {
-    id: 'promotion', age: [14, 99999], repeat: true, gap: 1, weight: 4, sprite: 'master', quest: true,
+    id: 'promotion', age: [14, 99999], repeat: true, gap: 1, weight: 4, sprite: S => jobLook(S, 0) || 'master', scene: S => jobLook(S, 1) || 'city', quest: true,
     when: S => !!S.job && S.jobRank < 3 && S.jobXp >= PROMOTE_AT[S.jobRank],
     title: b('A promotion review', 'การพิจารณาเลื่อนตำแหน่ง'),
     text: S => cat(b('Your superiors call you in. The post of ', 'ผู้บังคับบัญชาเรียกคุณเข้าพบ ตำแหน่ง'), JOBS[S.job]?.ranks[S.jobRank + 1] || '', b(' is open.', ' ว่างอยู่')),

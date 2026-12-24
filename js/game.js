@@ -50,6 +50,7 @@ export function newLife(opts) {
   const keep = G.S ? { auto: G.S.auto, speed: G.S.speed } : {};
   clearSave();
   G.S = Object.assign(fresh(opts), keep);
+  G.S.flags.recordAtBirth = G.best || 0;
   G.ent = null; G.event = null; G.roll = null; G.mode = 'live';
   clearEffects();
   save();
@@ -139,7 +140,9 @@ export function start(canvas) {
     const dt = realDt * (G.mode === 'title' ? 1 : G.S.speed); T += dt;
     // at high speed, step the world in small slices so nothing is skipped
     const n = Math.max(1, Math.ceil(dt / 0.06));
-    if (!tickCut(realDt)) for (let i = 0; i < n; i++) update(dt / n);
+    // a popup (items, bag, menu, guide) pauses the life
+    G.paused = !!document.querySelector?.('.modal.on');
+    if (!G.paused && !tickCut(realDt)) for (let i = 0; i < n; i++) update(dt / n);
     render(dt, realDt);
     requestAnimationFrame(frame);
   };

@@ -209,10 +209,30 @@ Object.assign(SPRITES, {
 
 // Compile each sprite once into a small canvas, plus a white version for hit flashes.
 const cache = new Map();
-function build(name, white) {
+// ---- headwear: the grown-up hero's first five rows (the straw hat) swapped for another hat or hair ----
+// Colours come from the outfit (h/H hat, n band, o hair, g pin, y gold, b lens). See outfit.js for who wears what.
+export const HEADS = {
+  topknot: ['................', '.......kk.......', '......kook......', '.....kogook.....', '....koooooook...'],
+  wizard: ['.......kk.......', '......khhk......', '.....khhhHk.....', '....khhhhhHk....', 'kkkknnnnnnnnnkkk'],
+  official: ['................', '.....kkkkkk.....', '....khhhhhhk....', 'kkkkhhhhhhhhkkkk', 'khhhnnnnnnnnhhhk'],
+  helmet: ['.......kdk......', '......kddk......', '....kkhhhhkk....', '...khhhhhhhHk...', '...knnnnnnnnk...'],
+  hood: ['......kkkk......', '....kkhhhhkk....', '...khhhhhhhhk...', '..khhhhhhhhhHk..', '..khhHkkkkkkhk..'],
+  goggles: ['................', '......kkkk......', '....kkoooook....', '....kbbkbbok....', '....koooooook...'],
+  cap: ['................', '......kkkk......', '.....khhhhk.....', '....khhhhhhk....', '...knnnnnnnnk...'],
+  crown: ['................', '.....y.y.y......', '....kyyyyyk.....', '....kyhyhyk.....', '....knnnnnk.....'],
+};
+const isGrownHero = rows => rows[4] === 'knnnnnnnnnnnnnnk';
+// The sprite name for a hero sprite wearing another head; made the first time it is asked for
+export function withHead(name, head) {
+  if (!head || !HEADS[head] || !SPRITES[name] || !isGrownHero(SPRITES[name].rows)) return name;
+  const key = name + '@' + head;
+  if (!SPRITES[key]) SPRITES[key] = { ...SPRITES[name], rows: [...HEADS[head], ...SPRITES[name].rows.slice(5)] };
+  return key;
+}
+function build(name, white, over) {
   const sp = SPRITES[name], rows = sp.rows, w = Math.max(...rows.map(r => r.length)), h = rows.length;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'), pal = { ...PALETTE, ...(sp.pal || {}) };
+  const x = c.getContext('2d'), pal = { ...PALETTE, ...(sp.pal || {}), ...(over || {}) };
   rows.forEach((row, j) => [...row].forEach((ch, i) => {
     if (ch === '.' || ch === ' ') return;
     x.fillStyle = white ? (ch === 'k' ? '#ffffff' : '#ffe9f0') : (pal[ch] || '#ff00ff');
@@ -220,15 +240,16 @@ function build(name, white) {
   }));
   return c;
 }
-export function spriteCanvas(name, white = false) {
-  const key = name + (white ? '!' : '');
-  if (!cache.has(key)) cache.set(key, build(name, white));
+export function spriteCanvas(name, white = false, over = null, overKey = '') {
+  const key = name + (white ? '!' : '') + overKey;
+  if (!cache.has(key)) cache.set(key, build(name, white, over));
   return cache.get(key);
 }
 
 // Draw a sprite standing at (x, y). flip mirrors it left-right.
-export function drawSprite(cx, name, x, y, { flip = false, white = false, alpha = 1 } = {}) {
-  const c = spriteCanvas(name, white);
+// pal: colours that replace letters for this drawing (the hero's clothes and skin); palKey names it for the cache
+export function drawSprite(cx, name, x, y, { flip = false, white = false, alpha = 1, pal = null, palKey = '' } = {}) {
+  const c = spriteCanvas(name, white, pal, palKey);
   const left = Math.round(x - c.width / 2), top = Math.round(y - c.height);
   cx.save(); cx.globalAlpha = alpha;
   if (flip) { cx.translate(left + c.width, top); cx.scale(-1, 1); cx.drawImage(c, 0, 0); }

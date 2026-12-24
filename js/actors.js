@@ -1,9 +1,10 @@
 // Drawing the hero (who changes with age, species, path and form) and whoever stands on the road.
 import { G } from './state.js';
 import { GY, HX, C } from './config.js';
-import { drawSprite, spriteSize, hasSprite } from './sprites.js';
+import { drawSprite, spriteSize, hasSprite, withHead } from './sprites.js';
 import { lifeStage } from './status.js';
 import { SPECIES, kinds } from './species.js';
+import { heroWear, wearOverlay, heroHead } from './outfit.js';
 import { WEAPONS } from './weapons.js';
 
 function shadow(cx, x, w) {
@@ -27,7 +28,17 @@ function aura(cx, x, y, color, t) {
 }
 
 // Species details drawn on top of the sprite
+// A tail behind the hero (who faces right), at the waist
+function tail(cx, x, top, h, t, main, tip, len = 6) {
+  const y = top + Math.round(h * 0.68), sw = Math.round(Math.sin(t * 5));
+  for (let i = 0; i < len; i++) { cx.fillStyle = i >= len - 2 ? tip : main; cx.fillRect(x - 6 - i, y - Math.round(i * 0.6) + (i > 2 ? sw : 0), 2, 2); }
+}
 const MARKS = {
+  foxtail(cx, x, top, t, h) { tail(cx, x, top, h, t, '#ff9a4d', '#fff2e0', 7); },
+  wolftail(cx, x, top, t, h) { tail(cx, x, top, h, t, '#8a8a9a', '#5a5a6a', 6); },
+  dragontail(cx, x, top, t, h) { tail(cx, x, top, h, t, '#3a8a5a', '#f2c14e', 5); cx.fillStyle = '#3a8a5a'; cx.fillRect(x - 8, top + Math.round(h * 0.4), 3, 1); cx.fillRect(x - 9, top + Math.round(h * 0.36), 2, 1); },
+  cape(cx, x, top, t, h) { const y = top + Math.round(h * 0.38); cx.fillStyle = '#4a0820'; cx.fillRect(x - 7, y, 2, Math.round(h * 0.45)); cx.fillStyle = '#ff2040'; cx.fillRect(x - 7, y, 1, Math.round(h * 0.45)); cx.fillStyle = '#1a0a14'; cx.fillRect(x - 6, y - 2, 3, 2); cx.fillRect(x + 3, y - 2, 3, 2); },
+  arms(cx, x, top, t, h) { const y = top + Math.round(h * 0.45); cx.fillStyle = '#b8d0a8'; cx.fillRect(x + 6, y, 5, 2); cx.fillStyle = '#7a9a78'; cx.fillRect(x + 6, y + 1, 5, 1); },
   ears(cx, x, top) { cx.fillStyle = '#ff9a4d'; cx.fillRect(x - 5, top - 1, 2, 2); cx.fillRect(x - 5, top - 2, 1, 1); cx.fillRect(x + 3, top - 1, 2, 2); cx.fillRect(x + 4, top - 2, 1, 1); },
   horns(cx, x, top) { cx.fillStyle = '#f2c14e'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x - 5, top - 2, 1, 1); cx.fillRect(x + 3, top - 1, 1, 2); cx.fillRect(x + 4, top - 2, 1, 1); },
   glow(cx, x, top, t) { cx.fillStyle = '#9fd8ff'; if (Math.sin(t * 4) > 0) { cx.fillRect(x - 7, top + 4, 1, 1); cx.fillRect(x + 7, top + 8, 1, 1); } else { cx.fillRect(x - 6, top + 10, 1, 1); cx.fillRect(x + 6, top + 3, 1, 1); } },
@@ -63,6 +74,7 @@ export function drawHero(cx, t, walking) {
   const f = Math.floor(t * 8) % 3;
   let name = A.lunge > 0 && hasSprite(look + '_strike') ? look + '_strike' : look + '_run' + (walking ? f : 1);
   if (!hasSprite(name)) name = look + '_run0';
+  if (look === 'adult' || look === 'elder') name = withHead(name, heroHead(S));
   const floaty = look === 'lich' || look === 'digital';
   const bob = floaty ? 3 + Math.round(Math.sin(t * 3) * 1.5) : look === 'baby' ? (walking && f === 1 ? 1 : 0) : walking && f === 1 ? -1 : 0;
   const x = HX + lx, y = GY - (floaty ? bob : -bob);
@@ -70,8 +82,10 @@ export function drawHero(cx, t, walking) {
   shadow(cx, x, Math.max(8, w - 2));
   const auraColor = look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : look === 'immortal' || A.glow > 0 ? C.gold : S.corruption >= 70 || look === 'demon' ? '#ff4d6d' : null;
   if (auraColor) aura(cx, x, y - h / 2, auraColor, t);
-  drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1 });
-  if (look !== 'lich' && look !== 'digital') for (const k of kinds(S)) { const mark = SPECIES[k]?.mark; if (mark) MARKS[mark](cx, x, y - h, t, h); }
+  const wear = ['lich', 'digital', 'immortal', 'demon', 'chrome'].includes(look) ? null : heroWear(S);
+  drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1, pal: wear?.pal, palKey: wear?.key || '' });
+  if (look !== 'digital') wearOverlay(cx, S, x, y - h, h, t);
+  if (look !== 'lich' && look !== 'digital') for (const k of kinds(S)) for (const mark of [SPECIES[k]?.mark, ...(SPECIES[k]?.marks || [])]) if (mark && MARKS[mark]) MARKS[mark](cx, x, y - h, t, h);
   if (S.age >= 10 && look !== 'digital') weaponArt(cx, S.weapon, x, y, t);
   if (A.lunge > 0) slash(cx, x + 8, GY - 12, A.lunge, WEAPONS[S.weapon]?.color || C.jade);
 }

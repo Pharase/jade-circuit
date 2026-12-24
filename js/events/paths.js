@@ -49,7 +49,7 @@ export default [
     ],
   },
   {
-    id: 'manual', age: [12, 99999], repeat: true, gap: 15, sprite: 'orb', scene: 'cemetery',
+    id: 'manual', age: [12, 99999], repeat: true, gap: 15, sprite: 'chest', scene: 'cemetery',
     title: b('A manual in an old tomb', 'คัมภีร์ในสุสานเก่า'),
     text: b('Behind a cracked tomb door lies a bamboo manual, glowing faintly.', 'หลังประตูสุสานที่แตกร้าว มีคัมภีร์ไม้ไผ่เรืองแสงจาง ๆ'),
     choices: [

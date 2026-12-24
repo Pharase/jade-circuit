@@ -6,15 +6,16 @@ import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS, skillBonus, skillYears, comprehension, grade } from './skills.js';
-import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, BLOOD } from './species.js';
+import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, speciesName, BLOOD } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { CURSES, curseRoll, curseYears, mortalBound } from './curses.js';
+import { DREAMS, snapshot, spiritWear } from './dreams.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
 import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
-import { ACHIEVEMENTS } from './achievements.js';
+import { ACHIEVEMENTS, useLifespan } from './achievements.js';
 import { saveAchievements } from './save.js';
 import { PLACE, HOME } from './world.js';
 import { pick } from './util.js';
@@ -31,8 +32,9 @@ export const lifeText = (S = G.S) => { const l = lifespan(S); return l === Infin
 export function lifespan(S = G.S) {
   if (ageless(S)) return Infinity;
   const sickYears = S.sick.reduce((s, x) => s + x.years, 0);
-  return Math.max(1, BASE_LIFESPAN + speciesYears(S) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears + curseYears(S) - sickYears);
+  return Math.max(1, BASE_LIFESPAN + speciesYears(S) + PATHS[S.path].years(S.rank) + FORMS[S.form].years + skillYears(S) + S.bonusYears + curseYears(S) + Math.floor(((S.spirit ?? 70) - 50) / 10) - sickYears);
 }
+useLifespan(S => lifespan(S));
 export function decay(S = G.S) { if (ageless(S)) return 0; return Math.min(PATHS[S.path].decay(S.rank), FORMS[S.form].decay); }
 export function lifeStage(age = G.S.age) {
   if (age < 3) return 'baby';
@@ -73,7 +75,7 @@ export function jade(n) {
 }
 export function sicken(name, years) {
   if (G.mode === 'dead') return;
-  G.S.sick.push({ name, years });
+  G.S.sick.push({ name, years }); G.S.flags.wasSick = true;
   remember(cat(b('You fall ill with ', 'คุณล้มป่วยด้วย'), name, b('. It takes ', ' ซึ่งพรากอายุไป '), String(years), b(' years from your life.', ' ปี')));
   checkDeath();
 }
@@ -83,6 +85,24 @@ export function cure() {
   return !!x;
 }
 export function flag(k, v = true) { G.S.flags[k] = v; }
+// ---- spirit and dreams ----
+export function spirit(n, why) {
+  const S = G.S; S.spirit = clamp((S.spirit ?? 70) + n, 0, 100);
+  if (why) say(why);
+  if (S.spirit <= 0 && S.age >= 500 && G.mode !== 'dead') die(b('With nothing left to hope for, you let your long life go.', 'เมื่อไม่เหลือสิ่งใดให้หวัง คุณจึงปล่อยชีวิตอันยาวนานนั้นไป'));
+}
+export function setDream(id) {
+  const S = G.S; S.dream = { id, from: snapshot(S) }; spirit(12);
+  remember(cat(b('A new dream: ', 'ความฝันใหม่: '), DREAMS[id].name, ' (', DREAMS[id].desc, ').'));
+}
+function checkDream() {
+  const S = G.S, d = S.dream && DREAMS[S.dream.id];
+  if (!d || !d.test(S, S.dream.from)) return;
+  (S.dreamsDone ||= []).push(S.dream.id); S.dream = null;
+  moreYears(d.years); spirit(35); G.anim.glow = 1;
+  cutscene('rank', d.name, cat('+', String(d.years), b(' years of life', ' ปีแห่งชีวิต')));
+  remember(cat(b('Your dream comes true: ', 'ความฝันเป็นจริง: '), d.name, b('. Lifespan: ', ' อายุขัย: '), lifeText()));
+}
 export function moreYears(n, why) { G.S.bonusYears += n; if (why) remember(why); }
 // Joining a path or changing form takes you to its home place
 function moveHome(id) {
@@ -181,18 +201,22 @@ export function getJob(id) {
   if (S.job === id) return;
   S.job = id; S.jobRank = 0; S.jobXp = 0;
   (S.jobsHad ||= {})[id] = true;
+  const prev = (S.jobLog ||= []).at(-1); if (prev && prev.to == null) prev.to = Math.floor(S.age);
+  S.jobLog.push({ job: id, rank: 0, from: Math.floor(S.age), to: null });
   remember(cat(b('You start work as a ', 'คุณเริ่มทำงานเป็น'), JOBS[id].ranks[0], ' (', JOBS[id].name, ').'));
 }
 export function quitJob() {
   const S = G.S;
   if (!S.job) return;
   say(cat(b('You leave your work as a ', 'คุณลาออกจากงาน'), jobRank(S), '.'));
+  const last = (S.jobLog || []).at(-1); if (last && last.to == null) last.to = Math.floor(S.age);
   S.job = null; S.jobRank = 0; S.jobXp = 0;
 }
 export function promote() {
   const S = G.S;
   if (!S.job || S.jobRank >= 3) return;
   S.jobRank++; S.jobXp = 0; G.anim.glow = 1;
+  const last = (S.jobLog || []).at(-1); if (last) last.rank = Math.max(last.rank, S.jobRank);
   cutscene('promote', jobRank(S), JOBS[S.job].name);
   remember(cat(b('You are promoted to ', 'คุณได้เลื่อนตำแหน่งเป็น'), jobRank(S), '.'));
 }
@@ -283,6 +307,12 @@ export function yearTick() {
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
   // the heart heals slowly, a cursed weapon darkens it
   if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + speciesCorrupt(S) * 0.3 + gearCorrupt(S), 0, 100);
+  // spirit: settles toward 60 when young, wears away after 500; a dream halves the wear
+  if (S.spirit == null) S.spirit = 70;
+  if (S.age < 500) S.spirit = clamp(S.spirit + (S.spirit < 60 ? 1 : S.spirit > 80 ? -0.5 : 0) + (S.dream ? 0.3 : 0), 0, 100);
+  else spirit(-spiritWear(S));
+  if (G.mode === 'dead') return;
+  checkDream();
   // curses bite every year
   for (const id of S.curses || []) { const y = CURSES[id]?.yearly; if (!y) continue; if (y.health) S.health = clamp(S.health + y.health, 0, 100); if (y.jade) S.jade = Math.floor(S.jade * (1 - y.jade)); if (y.corrupt) S.corruption = clamp(S.corruption + y.corrupt, 0, 100); }
   // old age wears the body down
@@ -304,6 +334,14 @@ export function useInstant(k) {
   G.hooks.ui();
 }
 
+// Keep the ten longest lives; returns this life's place (1 = longest) or 0
+function recordLife(S, cause) {
+  const who = cat(title(), ' · ', speciesName(S));
+  const rec = { name: S.name, age: Math.floor(S.age), who, cause, at: Date.now() };
+  G.records = [...(G.records || []), rec].sort((a, c) => c.age - a.age).slice(0, 10);
+  try { localStorage.setItem('jadecircuit.records', JSON.stringify(G.records)); } catch (e) {}
+  return G.records.indexOf(rec) + 1;
+}
 export function die(text) {
   if (G.mode === 'dead') return;
   const S = G.S;
@@ -311,6 +349,7 @@ export function die(text) {
   S.dead = true;
   S.story.push(cat({ en: 'Age ', th: 'อายุ ' }, String(Math.floor(S.age)), ': ', text));
   checkAchievements();
+  S.flags.rank = recordLife(S, text);
   if (S.age > G.best) { G.best = Math.floor(S.age); try { localStorage.setItem('jadecircuit.bestAge', G.best); } catch (e) {} }
   G.hooks.dead(text);
   G.hooks.ui();

@@ -5,7 +5,7 @@ import { b } from '../i18n.js';
 
 export default [
   {
-    id: 'aching_bones', age: [60, 9999], repeat: true, gap: 4, sprite: 'orb', scene: 'village', when: () => decay() > 0,
+    id: 'aching_bones', age: [60, 9999], repeat: true, gap: 4, sprite: 'healer', scene: 'village', when: () => decay() > 0,
     title: b('Aching bones', 'กระดูกปวดร้าว'),
     text: b('The cold rain gets into your bones these days.', 'ช่วงนี้ฝนเย็นซึมเข้าไปถึงกระดูก'),
     choices: [
@@ -29,7 +29,7 @@ export default [
     ],
   },
   {
-    id: 'immortal_peach', age: [50, 9999], repeat: true, gap: 30, sprite: 'orb', scene: 'heaven',
+    id: 'immortal_peach', age: [50, 9999], repeat: true, gap: 30, sprite: 'spirit', scene: 'heaven',
     title: b('The Peach of Ten Thousand Years', 'ท้อหมื่นปี'),
     text: b('Rumor says a peach of long life ripens in a garden guarded by spirits.', 'ข่าวลือว่าลูกท้ออายุยืนกำลังสุกในสวนที่วิญญาณเฝ้า'),
     choices: [

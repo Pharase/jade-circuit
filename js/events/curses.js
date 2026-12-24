@@ -36,7 +36,7 @@ export default [
     ],
   },
   {
-    id: 'heaven_punish', age: [100, 99999], repeat: true, gap: 80, weight: 1.5, sprite: 'orb', scene: 'heaven',
+    id: 'heaven_punish', age: [100, 99999], repeat: true, gap: 80, weight: 1.5, sprite: 'guard', scene: 'heaven',
     when: S => ageless(S) && !cursed(S, 'setting_sun'),
     title: b('Heaven notices you', 'สวรรค์มองเห็นคุณ'),
     text: b('Clouds gather into a great eye. Heaven does not like those who refuse to die. A judge in gold armor reads out your sentence: the setting sun.', 'เมฆรวมตัวเป็นดวงตามหึมา สวรรค์ไม่ชอบผู้ที่ปฏิเสธความตาย ตุลาการในเกราะทองอ่านคำพิพากษา: ตะวันลับ'),

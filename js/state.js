@@ -20,6 +20,9 @@ export const G = {
   hooks: { ui() {}, log() {}, dead() {}, tick() {}, toast() {}, saved() {} },  // set by ui.js
 };
 try { G.best = +localStorage.getItem('jadecircuit.bestAge') || 0; } catch (e) {}
+// The longest lives, best first: { name, age, who, cause } (who and cause in both languages)
+G.records = [];
+try { G.records = JSON.parse(localStorage.getItem('jadecircuit.records') || '[]'); } catch (e) {}
 try { G.ach = JSON.parse(localStorage.getItem('jadecircuit.ach') || '{}'); } catch (e) {}
 
 export const randomName = () => pick(NAMES.family) + ' ' + pick(NAMES.given);
@@ -29,11 +32,11 @@ export function fresh({ name, species = 'human' } = {}) {
   const stats = { body: 10, mind: 10, qi: 5, charm: 10 };
   for (const [k, v] of Object.entries(sp.stats)) stats[k] = Math.max(0, stats[k] + v);
   return {
-    v: 2, name: (name || '').trim().slice(0, 24) || randomName(), species,
+    v: 2, name: (name || '').trim().slice(0, 24) || randomName(), species, bornAs: species,
     age: 0, nextEvent: 0, walked: 0,
     health: START_HEALTH, stats,
     jade: START.jade, bank: 0, job: null,
-    place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0, npcMem: {}, jobRank: 0, jobXp: 0, jobsHad: {}, inv: {}, gear: { armor: null, charm: null }, diceV: 2, traits: [], cyber: 0, curses: [], insight: {},
+    place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0, npcMem: {}, jobRank: 0, jobXp: 0, jobsHad: {}, inv: {}, gear: { armor: null, charm: null }, diceV: 2, traits: [], cyber: 0, curses: [], insight: {}, spirit: 70, dream: null, dreamsDone: [], jobLog: [],
     path: 'mortal', rank: 0, quest: 0, focus: 'body',
     form: 'human', corruption: 0, failStreak: 0,
     sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],

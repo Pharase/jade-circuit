@@ -11,6 +11,7 @@ import { SKILLS } from './skills.js';
 import { SPECIES, speciesName } from './species.js';
 import { SCHOOLS, comprehension, grade } from './skills.js';
 import { CURSES } from './curses.js';
+import { DREAMS } from './dreams.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -27,7 +28,7 @@ import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
-import { setList, fit, turn, first } from './pager.js';
+import { setList, fit, fitLine, turn, first } from './pager.js';
 import { skipCut } from './cutscene.js';
 
 const $ = id => document.getElementById(id);
@@ -63,6 +64,7 @@ export function refreshTop() {
   $('name').textContent = S.name;
   $('age').textContent = Math.floor(S.age);
   $('span').textContent = Ls === Infinity ? '∞' : Ls;
+  if ($('ageLbl')) $('ageLbl').textContent = L(UI.age) + (G.best ? ' · ' + L(UI.record) + ' ' + G.best : '');
   $('agebar').style.width = (Ls === Infinity ? 0 : Math.min(100, 100 * S.age / Ls)) + '%';
   $('hpbar').style.width = S.health + '%'; $('hptxt').textContent = Math.round(S.health);
   $('cobar').style.width = S.corruption + '%'; $('cotxt').textContent = Math.round(S.corruption);
@@ -111,11 +113,15 @@ export function refresh() {
     $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); setList('acts', []);
   }
 
-  // only the dice items you have, so the row stays short on a phone
-  $('bag').innerHTML = Object.keys(ITEMS).filter(k => S.bag[k] > 0).map(k => {
-    const I = ITEMS[k], off = S.bag[k] <= 0 || G.mode === 'rolling' || G.mode === 'dead';
+  // dice items: one button in the Play tab, the full list in a popup that pauses the game
+  const owned = Object.keys(ITEMS).filter(k => S.bag[k] > 0), nItems = owned.reduce((n, k) => n + S.bag[k], 0);
+  $('bag').innerHTML = '<button id="itemsBtn" class="items-btn' + (S.sel ? ' sel' : '') + '"' + (nItems ? '' : ' disabled') + '>' + T(UI.itemsBtn) + ' · ' + nItems + (S.sel && ITEMS[S.sel] ? ' · ✓ ' + T(ITEMS[S.sel].name) : '') + '</button>';
+  $('bagList').innerHTML = owned.map(k => {
+    const I = ITEMS[k], off = G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + T(I.name) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
-  }).join('');
+  }).join('') || '<p class="sub">' + T(UI.none2) + '</p>';
+  $('sptxt').textContent = Math.round(S.spirit ?? 70); $('spbar').style.width = (S.spirit ?? 70) + '%';
+  $('dreamTxt').textContent = S.dream && DREAMS[S.dream.id] ? L(DREAMS[S.dream.id].name) + ' (' + L(DREAMS[S.dream.id].desc) + ')' : L(UI.noDream);
 
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
@@ -135,13 +141,20 @@ export function refresh() {
   $('gearTxt').textContent = Object.keys(SLOTS).map(k => L(SLOTS[k]) + ' ' + (S.gear[k] ? L(INV[S.gear[k]].name) : '—')).join(' · ');
   $('invCount').textContent = L(UI.carrying) + ': ' + invCount(S) + '/' + INV_MAX;
   const have = Object.keys(INV).filter(k => S.inv[k] > 0);
-  setList('invBox', have.map(k => {
+  const invItems = have.map(k => {
     const I = INV[k], on = I.kind === 'gear' && S.gear[I.slot] === k;
     const act = I.kind === 'potion' ? '<button data-iact="use" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button>'
       : I.kind === 'gear' ? (on ? '<button data-iact="off" data-id="' + k + '" class="on">' + T(UI.takeOff) + '</button>' : '<button data-iact="wear" data-id="' + k + '">' + T(UI.wear) + '</button>') : '';
     return '<div class="it' + (on ? ' on' : '') + '"><p><b>' + T(I.name) + ' ×' + S.inv[k] + '</b><small>' + T(itemInfo(k)) + '</small></p><span>' + act +
       '<button data-iact="sell" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.sell) + ' ' + sellPrice(k) + '</button></span></div>';
-  }), '<p class="sub">' + T(UI.emptyPack) + '</p>');
+  });
+  setList('invBox', invItems, '<p class="sub">' + T(UI.emptyPack) + '</p>');
+  setList('invAll', invItems, '<p class="sub">' + T(UI.emptyPack) + '</p>');
+  $('invCount2').textContent = $('invCount').textContent;
+  $('gearTxt2').textContent = $('gearTxt').textContent;
+  setList('weaponAll', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' + (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
+  setList('gearAll', invItems.filter((_, i) => INV[have[i]].kind === 'gear'), '');
+  setList('jobList', (S.jobLog || []).slice().reverse().map(j => '<div class="ach got"><b>' + T(JOBS[j.job].name) + ' · ' + T(JOBS[j.job].ranks[Math.min(j.rank, 3)]) + '</b><small>' + T(UI.ageWord) + ' ' + j.from + '–' + (j.to ?? T(UI.now)) + '</small></div>'), '<p class="sub">' + T(UI.noJobsYet) + '</p>');
   $('jobTxt').textContent = S.job ? L(jobRank(S)) : L(UI.noJob);
   $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
   $('jobXpRow').style.display = S.job ? '' : 'none';
@@ -198,6 +211,8 @@ let tab = 'play', lastEv = null, questOpen = false;
 const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
+  // single lines that must not be cut: shrink their text until they fit
+  document.querySelectorAll?.('.app .top .who, #itemsBtn, .tab.on .subnav button, .nav span, .tab.on .quest').forEach(el => fitLine(el));
   // only the lists on the part of the tab that is showing
   fit(document.querySelector('.tab.on'), (TAB_LISTS[tab] || []).filter(id => document.getElementById(id)?.closest?.('.sub')?.classList?.contains?.('on') ?? true));
   const g = $('guideModal'); if (g?.classList?.contains?.('on')) fit(g.querySelector('.mbox'), ['guideText']);
@@ -212,12 +227,21 @@ export function showTab(name) {
 function showDeath(text) {
   const S = G.S;
   $('overtitle').textContent = S.ending ? L(UI.ascended) : L(UI.hereLies) + ' ' + S.name;
-  $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.';
+  $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.' + (S.flags.rank === 1 ? ' ' + L(UI.newBest) : S.flags.rank ? ' ' + L(UI.placeN) + S.flags.rank + '.' : '');
   setList('story', S.story.slice(-12).reverse().map(t => '<li>' + T(t) + '</li>'));
   $('over').classList.add('on');
   fit($('over'), ['story']);
 }
 
+// A popup pauses the game (see game.js) and fits its list into pages
+const MODAL_LISTS = {};
+function openModal(id, lists) { MODAL_LISTS[id] = lists; refresh(); $(id).classList.add('on'); fit($(id).querySelector?.('.mbox'), lists); }
+function refitModals() { for (const [id, lists] of Object.entries(MODAL_LISTS)) if ($(id).classList.contains?.('on')) fit($(id).querySelector?.('.mbox'), lists); }
+function showRecords() {
+  setList('recList', (G.records || []).map((r, i) => '<div class="ach got"><b>' + (i + 1) + '. ' + esc(r.name) + ' · ' + r.age + ' ' + T(UI.years) + '</b><small>' + T(r.who) + ' · ' + T(r.cause) + '</small></div>'), '<p class="sub">' + T(UI.noRecords) + '</p>');
+  $('recModal').classList.add('on');
+  fit($('recModal').querySelector('.mbox'), ['recList']);
+}
 function showAchievements() {
   const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
   $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
@@ -279,6 +303,7 @@ export function initUI() {
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
   for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); fit($('guideModal').querySelector('.mbox'), ['guideText']); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
+  $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   for (const id of ['questBox', 'questBox2']) $(id).addEventListener('click', () => { questOpen = !questOpen; refresh(); });
   $('scene').addEventListener('click', skipCut);
@@ -293,12 +318,13 @@ export function initUI() {
   $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
   $('goSel').addEventListener('change', () => refresh());
-  $('invBox').addEventListener('click', ev => {
+  const invAct = ev => {
     const bt = ev.target.closest('[data-iact]'); if (!bt) return;
     const { iact, id } = bt.dataset;
     if (iact === 'use') use(id); else if (iact === 'wear') wear(id); else if (iact === 'off') unwear(INV[id].slot); else if (iact === 'sell') sell(id);
-    refresh();
-  });
+    refresh(); refitModals();
+  };
+  for (const id of ['invBox', 'invAll', 'gearAll']) $(id).addEventListener('click', invAct);
   $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt && startWay(bt.dataset.way, openEvent)) showTab('play'); });
   $('quitBtn').addEventListener('click', () => { if (G.S.job && G.mode === 'live' && !G.event) { quitJob(); refresh(); } });
   $('askBox').addEventListener('submit', ev => {
@@ -313,12 +339,17 @@ export function initUI() {
     const bt = ev.target.closest('button'); if (!bt || !G.event) return;
     const c = choicesFor()[+bt.dataset.i]; if (c) choose(c, G.S.sel);
   });
-  $('bag').addEventListener('click', ev => {
-    const bt = ev.target.closest('button'); if (!bt) return;
+  $('bag').addEventListener('click', ev => { if (ev.target.closest('#itemsBtn')) openModal('itemModal', ['bagList']); });
+  $('bagList').addEventListener('click', ev => {
+    const bt = ev.target.closest('button[data-k]'); if (!bt) return;
     const k = bt.dataset.k;
-    if (ITEMS[k]?.instant) { useInstant(k); return; }
-    G.S.sel = G.S.sel === k ? null : k; refresh();
+    if (ITEMS[k]?.instant) { useInstant(k); refresh(); return; }
+    G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
+  $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('seeGearBtn').addEventListener('click', () => openModal('gearModal', ['weaponAll', 'gearAll']));
+  $('jobHistBtn').addEventListener('click', () => openModal('jobModal', ['jobList']));
+  $('weaponAll').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) { equip(bt.dataset.w); refresh(); } });
   $('focusBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-focus]'); if (bt) { G.S.focus = bt.dataset.focus; refresh(); } });
   $('weaponBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) equip(bt.dataset.w); });
   $('depBtn').addEventListener('click', () => deposit(20));

@@ -85,7 +85,7 @@ export default [
     ],
   },
   {
-    id: 'beast_hunger', age: [0, 99999], repeat: true, gap: 7, weight: 1.5, sprite: 'master',
+    id: 'beast_hunger', age: [0, 99999], repeat: true, gap: 7, weight: 1.5, sprite: 'monk',
     when: is('yaoguai'),
     title: b('Demon hunters at the gate', 'นักล่าปีศาจที่ประตู'),
     text: b('Monks from the Stone Bell Temple have heard a beast demon lives here. They ring their bells at your door.', 'พระจากวัดระฆังหินได้ยินว่ามีอสูรปีศาจอาศัยอยู่ที่นี่ พวกเขามาตีระฆังที่หน้าประตูของคุณ'),

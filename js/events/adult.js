@@ -25,13 +25,13 @@ export default [
     ],
   },
   {
-    id: 'heir', age: [22, 55], sprite: 'orb', scene: 'village', when: S => S.flags.married && !S.flags.heir,
+    id: 'heir', age: [22, 55], sprite: 'villager', scene: 'village', when: S => S.flags.married && !S.flags.heir,
     title: b('A child is born', 'ลูกน้อยถือกำเนิด'),
     text: b('A small voice cries out in the night. Your family grows.', 'เสียงร้องเล็ก ๆ ดังขึ้นกลางดึก ครอบครัวของคุณใหญ่ขึ้น'),
     choices: [{ label: b('Hold your child', 'อุ้มลูก'), info: b('Joy', 'ความสุข'), win: () => { flag('heir'); cutscene('love', b('A child is born', 'ลูกน้อยถือกำเนิด')); health(10); corrupt(-15); remember(b('Your first child is born.', 'ลูกคนแรกของคุณถือกำเนิด')); } }],
   },
   {
-    id: 'plague', age: [18, 200], repeat: true, gap: 15, sprite: 'orb', scene: 'city',
+    id: 'plague', age: [18, 200], repeat: true, gap: 15, sprite: 'healer', scene: 'city',
     title: b('The grey plague', 'โรคระบาดสีเทา'),
     text: b('A grey cough spreads through the lower city. The clinics are full.', 'อาการไอสีเทาระบาดไปทั่วนครชั้นล่าง คลินิกแน่นขนัด'),
     choices: [
@@ -68,7 +68,7 @@ export default [
     ],
   },
   {
-    id: 'inheritance', age: [30, 60], sprite: 'orb', scene: 'city', when: S => S.flags.noble,
+    id: 'inheritance', age: [30, 60], sprite: 'merchant', scene: 'city', when: S => S.flags.noble,
     title: b('The family estate', 'มรดกตระกูล'),
     text: b('Your parents pass on, and the noble estate comes to you.', 'พ่อแม่ของคุณจากไป และมรดกของตระกูลตกเป็นของคุณ'),
     choices: [{ label: b('Accept it', 'รับมรดก'), info: b('+80 jade', '+80 หยก'), win: () => { jade(80); remember(b('You inherit the family estate.', 'คุณได้รับมรดกของตระกูล')); } }],

@@ -56,7 +56,7 @@ export default [
     ],
   },
   {
-    id: 'fox_riddle', age: [5, 12], sprite: 'orb', scene: 'bamboo',
+    id: 'fox_riddle', age: [5, 12], sprite: 'spirit', scene: 'bamboo',
     title: b('The fox spirit’s riddle', 'ปริศนาของวิญญาณจิ้งจอก'),
     text: b('A nine-tailed fox with LED eyes blocks the bamboo path. “Answer, little one.”', 'จิ้งจอกเก้าหางดวงตาไฟ LED ขวางทางในป่าไผ่ "ตอบมาสิ เจ้าตัวน้อย"'),
     choices: [
@@ -65,7 +65,7 @@ export default [
     ],
   },
   {
-    id: 'village_school', age: [6, 12], sprite: 'orb', scene: 'village',
+    id: 'village_school', age: [6, 12], sprite: 'master', scene: 'village',
     title: b('The village school exam', 'สอบโรงเรียนประจำหมู่บ้าน'),
     text: b('The teacher holds up a scroll of characters and a cracked tablet of code.', 'ครูชูคัมภีร์ตัวอักษรกับแท็บเล็ตโค้ดที่แตกร้าว'),
     choices: [

@@ -22,9 +22,24 @@ export function draw(id) {
     : '');
 }
 const over = box => box.scrollHeight > box.clientHeight + 1;
+// Text that is still too big after paging shrinks step by step (to 60% at most), never a scrollbar
+const TEXT = 'p,small,span,b,strong,button,h3,h4,li,label,em,select,input,.art,.it,.st';
+function unshrink(box) { box.querySelectorAll?.('[data-fs]').forEach(el => { el.style.fontSize = ''; delete el.dataset.fs; }); }
+function shrink(box) {
+  const els = [...(box.querySelectorAll?.(TEXT) || [])];
+  for (const el of els) el.dataset.fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+  for (let k = 0.94; over(box) && k >= 0.6; k -= 0.06) for (const el of els) el.style.fontSize = (el.dataset.fs * k).toFixed(1) + 'px';
+}
+// One line of text that is too wide for its box shrinks until it fits
+export function fitLine(el, min = 9) {
+  if (!el || !el.clientWidth) return;
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+  while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && fs > min) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+}
 export function fit(box, ids) {
   if (!box || !box.clientHeight) return;
-  box.classList.remove('squeeze');
+  box.classList.remove('squeeze'); unshrink(box);
   for (const id of ids) if (P[id]) { P[id].size = P[id].max || 999; draw(id); }
   let guard = 80;
   while (over(box) && guard--) {
@@ -35,7 +50,7 @@ export function fit(box, ids) {
     draw(c);
   }
   // last resort for long text: smaller type, never a scrollbar
-  if (over(box)) box.classList.add('squeeze');
+  if (over(box)) shrink(box);
 }
 export function first(id) { if (P[id]) P[id].page = 0; }
 export function turn(id, d) { if (P[id]) { P[id].page += d; draw(id); } }

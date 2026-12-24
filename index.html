@@ -35,11 +35,17 @@
 </div>
 <div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="recModal"><div class="mbox"><h3 data-i18n="records"></h3><p class="sub" data-i18n="recordsNote"></p><div class="achs" id="recList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="invModal"><div class="mbox"><h3 data-i18n="inventory"></h3><p class="note" id="invCount2"></p><div class="inv" id="invAll"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="gearModal"><div class="mbox"><h3 data-i18n="equipment"></h3><p class="kv"><span data-i18n="worn"></span>: <b id="gearTxt2"></b></p><h3 data-i18n="weapon"></h3><div class="chips" id="weaponAll"></div><div class="inv" id="gearAll"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="jobModal"><div class="mbox"><h3 data-i18n="jobHistory"></h3><div class="achs" id="jobList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="menuModal"><div class="mbox menu-box">
   <h3 data-i18n="menu"></h3>
   <div class="mrow">
     <button id="guideBtn2" data-i18n="guide"></button>
     <button id="achBtn2" data-i18n="achievements"></button>
+    <button id="recBtn" data-i18n="records"></button>
     <button id="fullBtn" data-i18n="fullscreen"></button>
     <button id="titleBtn" data-i18n="toTitle"></button>
   </div>
@@ -54,8 +60,9 @@
   <header class="top">
     <div class="who"><b id="name">Lin Feng</b><span id="titleTxt"></span></div>
     <div class="stats">
-      <div class="meter age"><span data-i18n="age"></span><b id="age">0</b><em>/</em><em id="span">120</em><div class="bar age"><i id="agebar"></i></div></div>
+      <div class="meter age"><span id="ageLbl" data-i18n="age"></span><b id="age">0</b><em>/</em><em id="span">120</em><div class="bar age"><i id="agebar"></i></div></div>
       <div class="meter"><span data-i18n="health"></span><b id="hptxt">100</b><div class="bar"><i id="hpbar"></i></div></div>
+      <div class="meter spirit"><span data-i18n="spirit"></span><b id="sptxt">70</b><div class="bar sp"><i id="spbar"></i></div></div>
       <div class="stat"><span data-i18n="jade"></span><b id="jade">0</b></div>
     </div>
     <span class="dark-dot" id="darkDot" title="Corruption"></span>
@@ -98,6 +105,7 @@
       <div class="meter wide"><span data-i18n="corruption"></span><b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
       <div id="stats" class="sheet"></div>
       <p class="kv"><span data-i18n="sickness"></span>: <b id="sick"></b></p>
+      <p class="kv"><span data-i18n="dream"></span>: <b id="dreamTxt"></b></p>
       </div>
       <div class="sub" data-sub="arts">
       <p class="kv"><b data-i18n="focus"></b></p>
@@ -109,6 +117,7 @@
       </div>
     </div>
     <div class="tab" data-tab="bag">
+      <div class="row"><button id="seeBagBtn" data-i18n="seeAll"></button><button id="seeGearBtn" data-i18n="equipment"></button></div>
       <h3 data-i18n="weapon"></h3>
       <div class="chips" id="weaponBox"></div>
       <h3 data-i18n="inventory"></h3>
@@ -121,7 +130,7 @@
       <h3 data-i18n="job"></h3>
       <p class="kv"><b id="jobTxt"></b> <small id="jobRankTxt"></small></p>
       <p class="kv" id="jobXpRow"><span data-i18n="promotion"></span>: <b id="jobXpTxt"></b></p>
-      <div class="row"><button id="quitBtn" data-i18n="quitJob"></button></div>
+      <div class="row"><button id="quitBtn" data-i18n="quitJob"></button><button id="jobHistBtn" data-i18n="jobHistory"></button></div>
       <h3 data-i18n="money"></h3>
       <p class="kv"><span data-i18n="income"></span> <b id="incTxt"></b> · <span data-i18n="upkeep"></span> <b id="upTxt"></b> <span data-i18n="perYear"></span></p>
       <p class="kv"><span data-i18n="bank"></span>: <b id="bankTxt">0</b> <small data-i18n="interest"></small></p>

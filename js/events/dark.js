@@ -7,7 +7,7 @@ import { b, cat } from '../i18n.js';
 
 export default [
   {
-    id: 'dark_manual', age: [16, 99999], repeat: true, gap: 20, sprite: 'orb', scene: 'demon', when: S => S.path !== 'demonic' && S.corruption >= 25,
+    id: 'dark_manual', age: [16, 99999], repeat: true, gap: 20, sprite: 'chest', scene: 'demon', when: S => S.path !== 'demonic' && S.corruption >= 25,
     title: b('A whisper in the dark', 'เสียงกระซิบในความมืด'),
     text: b('A black manual bound in human skin opens itself on your table.', 'คัมภีร์สีดำเย็บด้วยหนังมนุษย์เปิดออกเองบนโต๊ะของคุณ'),
     choices: [
@@ -16,7 +16,7 @@ export default [
     ],
   },
   {
-    id: 'cursed_blade', age: [18, 99999], sprite: 'orb', scene: 'demon', when: S => S.corruption >= 40 && !S.weapons.includes('bloodBlade'),
+    id: 'cursed_blade', age: [18, 99999], sprite: 'chest', scene: 'demon', when: S => S.corruption >= 40 && !S.weapons.includes('bloodBlade'),
     title: b('A blade that drinks blood', 'ดาบที่ดื่มโลหิต'),
     text: b('In a burned shrine, a red blade hums your name.', 'ในศาลเจ้าที่ถูกเผา ดาบสีแดงเปล่งเสียงเรียกชื่อคุณ'),
     choices: [
@@ -63,13 +63,13 @@ export default [
   },
   // ---- species ----
   {
-    id: 'fox_tail', age: [30, 99999], repeat: true, gap: 30, sprite: 'orb', scene: 'bamboo', when: S => hasKind(S, 'foxkin') && !S.flags.nineTails,
+    id: 'fox_tail', age: [30, 99999], repeat: true, gap: 30, sprite: 'spirit', scene: 'bamboo', when: S => hasKind(S, 'foxkin') && !S.flags.nineTails,
     title: b('A new tail', 'หางใหม่'),
     text: b('Every few decades a fox-kin may grow another tail, if their spirit is strong.', 'ทุกไม่กี่ทศวรรษ เผ่าจิ้งจอกอาจงอกหางใหม่ หากวิญญาณแข็งแกร่ง'),
     choices: [{ label: b('Meditate under the moon', 'ทำสมาธิใต้แสงจันทร์'), info: b('Qi roll: +Charm, years', 'ทอยปราณ +เสน่ห์ +อายุ'), check: { stat: 'qi', dc: 'hard' }, win: () => { const t = (G.S.flags.tails || 1) + 1; flag('tails', t); add('charm', 4); moreYears(30); if (t >= 9) { flag('nineTails'); remember(b('You grow your ninth tail.', 'คุณงอกหางที่เก้า')); } else say(cat(b('You now have ', 'ตอนนี้คุณมี '), String(t), b(' tails.', ' หาง'))); }, lose: () => add('qi', 1), ai: 3 }],
   },
   {
-    id: 'dragon_wake', age: [25, 99999], sprite: 'orb', scene: 'mountain', when: S => hasKind(S, 'dragon') && !S.flags.dragonAwake,
+    id: 'dragon_wake', age: [25, 99999], sprite: 'boss', scene: 'mountain', when: S => hasKind(S, 'dragon') && !S.flags.dragonAwake,
     title: b('The dragon stirs', 'มังกรตื่น'),
     text: b('Scales rise along your arms. The blood of your ancestors wants out.', 'เกล็ดผุดขึ้นตามแขน สายเลือดบรรพบุรุษต้องการออกมา'),
     choices: [
