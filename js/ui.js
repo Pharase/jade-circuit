@@ -18,6 +18,8 @@ import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { canGo, questText, questReady } from './npcs.js';
 import { openNpc, goTo } from './map.js';
 import { asking, typedAnswer } from './dialogue.js';
+import { WAYS, startWay } from './longevity.js';
+import { openEvent } from './map.js';
 import { INV, SLOTS, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
@@ -115,6 +117,11 @@ export function refresh() {
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
   setList('artsBox', arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + '</small></div>'), '<p class="sub">' + T(UI.noArts) + '</p>');
+  const free = G.mode === 'live' && !G.event;
+  setList('waysBox', Object.entries(WAYS).filter(([, w]) => w.open(S) || w.where(S)).map(([k, w]) => {
+    const here = w.where(S), ok = here && w.open(S) && free;
+    return '<div class="way"><p><b>' + T(w.name) + '</b><small>' + T(w.info(S)) + (here ? '' : ' · ' + T(UI.goTo) + ' ' + T(w.whereText)) + '</small></p><button data-way="' + k + '"' + (ok ? '' : ' disabled') + '>' + T(UI.begin2) + '</button></div>';
+  }), '<p class="sub">—</p>');
   setList('weaponBox', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
     (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
 
@@ -182,7 +189,7 @@ export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '
 
 // ---- the bottom nav: one panel at a time ----
 let tab = 'play', lastEv = null, questOpen = false;
-const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
+const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
   fit(document.querySelector('.tab.on'), TAB_LISTS[tab] || []);
@@ -276,6 +283,7 @@ export function initUI() {
     if (iact === 'use') use(id); else if (iact === 'wear') wear(id); else if (iact === 'off') unwear(INV[id].slot); else if (iact === 'sell') sell(id);
     refresh();
   });
+  $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt && startWay(bt.dataset.way, openEvent)) showTab('play'); });
   $('quitBtn').addEventListener('click', () => { if (G.S.job && G.mode === 'live' && !G.event) { quitJob(); refresh(); } });
   $('askBox').addEventListener('submit', ev => {
     ev?.preventDefault?.();

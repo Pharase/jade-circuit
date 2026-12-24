@@ -18,6 +18,7 @@ export const SKILLS = {
   silverTongue: { name: b('Silver Tongue', 'ลิ้นเงิน'), desc: b('Charm rolls', 'การทอยเสน่ห์'), max: 5, per: { charm: 1.5 } },
   hackDeck: { name: b('Neural Hack', 'แฮกประสาท'), desc: b('Mind rolls', 'การทอยปัญญา'), max: 5, per: { mind: 1.5 } },
   nanoReflex: { name: b('Nano Reflex', 'ปฏิกิริยานาโน'), desc: b('Every roll', 'ทุกการทอย'), max: 3, per: { body: 0.5, mind: 0.5, qi: 0.5, charm: 0.5 } },
+  xianArt: { name: b('Immortal Arts', 'วิชาเซียน'), desc: b('+20 years a level, Qi rolls', 'อายุ +20 ปีต่อระดับ การทอยปราณ'), max: 5, per: { qi: 0.5 }, years: 20 },
   heartDevour: { name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
 };
 

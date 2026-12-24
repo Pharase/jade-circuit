@@ -32,6 +32,7 @@ export const UI = {
   fullscreen: b('Full screen', 'เต็มจอ'), installNote: b('On a phone, choose Add to Home Screen in your browser menu to play full screen like an app.', 'บนมือถือ เลือก "เพิ่มไปยังหน้าจอโฮม" ในเมนูเบราว์เซอร์ เพื่อเล่นเต็มจอเหมือนแอป'),
   noFullscreen: b('This browser cannot go full screen. Add the game to your home screen instead.', 'เบราว์เซอร์นี้เต็มจอไม่ได้ ลองเพิ่มเกมไปยังหน้าจอโฮมแทน'),
   navFate: b('Fate', 'ชะตา'), language: b('Language', 'ภาษา'),
+  extendLife: b('Extend your life', 'ยืดอายุขัย'), begin2: b('Begin', 'เริ่ม'), goTo: b('Go to', 'ไปที่'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
@@ -69,6 +70,8 @@ export const GUIDE = b(
 <p>Choose Talk to chat. You get 3 to 5 replies, and when they ask you something (your name, what you seek, a riddle) you can also type your own answer, in English or Thai. People remember you: be kind and they become friends, pay more for tasks and may give you a gift. Mock them and they stop giving you work.</p>
 <h4>Inventory</h4>
 <p>Your pack holds up to 24 things besides your dice items: potions to use, armor and charms to wear (they add to rolls), and treasures to sell for jade. You find them on the road, get them as rewards and buy them from merchants, smiths and healers.</p>
+<h4>Extending your life</h4>
+<p>Besides your path, you can choose to extend your life yourself from the Me tab: cyborg surgery in the neon city (five upgrades), secluded cultivation in the sects, peaks and forests (years pass while you meditate), and the immortal arts on the high peaks and in heaven (+20 years a level). Each is a roll, and failing hurts.</p>
 <h4>Changing species</h4>
 <p>Your blood can change during a life: a fox spirit’s kiss in the forests, a dying dragon on the peaks, the mist of the mountains, a synthetic rebuild in the neon city, black demon blood in the Dark Lands, or a falling star anywhere. A pure spring in heaven can make you human again. Your stats and lifespan follow the new blood.</p>
 <h4>Corruption</h4>
@@ -92,6 +95,8 @@ export const GUIDE = b(
 <p>เลือก "พูดคุย" เพื่อสนทนา คุณจะมีคำตอบให้เลือก 3 ถึง 5 แบบ และเมื่อเขาถามคุณ (ชื่อ สิ่งที่แสวงหา หรือปริศนา) คุณพิมพ์ตอบเองได้ทั้งภาษาไทยและอังกฤษ ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้ ถ้าเยาะเย้ย เขาจะเลิกให้งานคุณ</p>
 <h4>กระเป๋า</h4>
 <p>กระเป๋าของคุณใส่ของได้ถึง 24 ชิ้น นอกจากไอเทมลูกเต๋า ทั้งยาที่ใช้ได้ ชุดเกราะและเครื่องรางที่สวมได้ (ช่วยเพิ่มแต้มทอย) และของมีค่าที่ขายเป็นหยกได้ หาได้ระหว่างทาง ได้เป็นรางวัล และซื้อได้จากพ่อค้า ช่างตีเหล็ก และหมอ</p>
+<h4>การยืดอายุขัย</h4>
+<p>นอกจากเส้นทางของคุณ คุณเลือกยืดอายุเองได้จากแท็บตัวฉัน ทั้งผ่าตัดไซบอร์กในมหานครนีออน (อัปเกรดห้าขั้น) บำเพ็ญเพียรในสำนัก ยอดเขา และป่า (เวลาผ่านไประหว่างบำเพ็ญ) และวิชาเซียนบนยอดเขาสูงและสวรรค์ (+20 ปีต่อระดับ) ทุกอย่างต้องทอย และล้มเหลวจะเจ็บตัว</p>
 <h4>การเปลี่ยนเผ่าพันธุ์</h4>
 <p>สายเลือดของคุณเปลี่ยนได้ระหว่างชีวิต ทั้งจุมพิตจิ้งจอกในป่า มังกรใกล้ตายบนยอดเขา หมอกแห่งขุนเขา การสร้างร่างสังเคราะห์ในมหานคร เลือดมารในดินแดนมืด หรือดาวตกที่ใดก็ได้ น้ำพุบริสุทธิ์บนสวรรค์ทำให้กลับเป็นมนุษย์ได้ ค่าสถานะและอายุขัยจะเปลี่ยนตามสายเลือดใหม่</p>
 <h4>ความมืด</h4>

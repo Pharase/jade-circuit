@@ -380,3 +380,8 @@ html.th .title .species button b{font-size:13px}html.th .title .species button s
 html.th .title h3{font-size:12px}
 @media (max-height:760px){.title .tbox>p[data-i18n="tagline"]{display:none}}
 @media (max-height:600px){.title .species button small{display:none}.title .th-sub{display:none}}
+.ways{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.way{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #2a3550;padding:7px 10px;background:#0c1322}
+.way p{margin:0}.way small{display:block;color:var(--mute);font-size:14px;margin-top:3px}
+.way button{flex:0 0 auto;min-height:36px;padding:5px 14px;text-align:center}
+html.th .way small{font-size:12px}

@@ -11,6 +11,7 @@ import { train, gainWeapon } from './status.js';
 import { b, cat } from './i18n.js';
 import { PLACE, travelCost } from './world.js';
 import { npcEvent, travel, reachable, here } from './npcs.js';
+import { WAYS, startWay } from './longevity.js';
 
 export const dcValue = dc => (typeof dc === 'number' ? dc : DC[dc] ?? 0);
 
@@ -84,6 +85,7 @@ export function nextHappening(S = G.S) {
     const pick = list[Math.floor(Math.random() * list.length)];
     if (pick && travel(pick.id)) { openNpc(pick.id, true); return true; }
   }
+  if (S.auto && Math.random() < 0.12) { const w = Object.keys(WAYS).filter(k => WAYS[k].open(S) && WAYS[k].where(S)); if (w.length && startWay(w[Math.floor(Math.random() * w.length)], openEvent)) return true; }
   if (S.age >= 6 && Math.random() < 0.24) { openNpc(); return true; }
   const def = pickEvent(S);
   if (def) { openEvent(def); return true; }

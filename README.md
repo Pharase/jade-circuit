@@ -77,6 +77,7 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/jobs.js` | 17 occupations with four ranks, pay, main stat and where they are offered |
 | `js/events/work.js` | Job board, a hard day at work, and promotion reviews |
 | `js/events/change.js` | Rare events that change your species during a life |
+| `js/longevity.js` | Ways you choose to extend your life: cyborg surgery, secluded cultivation, immortal arts |
 | `js/combat.js` | Boss VS intros and fight animations: clash during the roll, slash combo on a win, the foe's strike and screen shake on a loss |
 | `js/cutscene.js` | Event stages and cutscenes for big life moments |
 | `js/pager.js` | Splits long lists into pages so nothing scrolls |

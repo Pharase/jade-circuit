@@ -33,5 +33,7 @@ export const ACHIEVEMENTS = {
   manyFaces: { name: b('A thousand faces', 'พันใบหน้า'), desc: b('Change your species three times in one life.', 'เปลี่ยนเผ่าพันธุ์สามครั้งในชีวิตเดียว'), test: S => (S.flags.mutations || 0) >= 3 },
   topTrade: { name: b('Top of the trade', 'สุดยอดในวงการ'), desc: b('Reach the highest rank of a job.', 'ไต่ถึงตำแหน่งสูงสุดของอาชีพ'), test: S => S.job && S.jobRank >= 3 },
   manyJobs: { name: b('Jack of all trades', 'รอบรู้ทุกอาชีพ'), desc: b('Work five different jobs in one life.', 'ทำงานห้าอาชีพในชีวิตเดียว'), test: S => Object.keys(S.jobsHad || {}).length >= 5 },
+  fullChrome: { name: b('Full chrome', 'โครมทั้งร่าง'), desc: b('Finish all five cyborg surgeries.', 'ผ่าตัดไซบอร์กครบทั้งห้าขั้น'), test: S => (S.cyber || 0) >= 5 },
+  xianMaster: { name: b('Breath of immortals', 'ลมหายใจเซียน'), desc: b('Master the immortal arts.', 'ฝึกวิชาเซียนจนสำเร็จ'), test: S => (S.skills?.xianArt || 0) >= 5 },
   questDone: { name: b('Path complete', 'สำเร็จเส้นทาง'), desc: b('Finish every goal of a main quest.', 'ทำภารกิจหลักครบทุกขั้น'), test: S => S.flags.questDone },
 };
