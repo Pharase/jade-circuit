@@ -18,8 +18,8 @@ export const START_HEALTH = 100;
 export const STAT_MAX = 100;
 
 // Dice
-export const DICE = [6, 8, 10, 12, 20, 100];
-export const DIE_COST = [0, 30, 80, 160, 320, 800];   // jade to reach each die
+export const DICE = [6, 8, 10, 12, 20, 40, 60, 80, 100];
+export const DIE_COST = [0, 30, 80, 160, 320, 450, 600, 750, 900];   // jade to reach each die
 export const STAT_BONUS_DIV = 10;   // roll bonus = stat / this
 
 // Named difficulty targets used by events (dc: 'hard' etc.)

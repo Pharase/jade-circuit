@@ -25,6 +25,9 @@ export const UI = {
   noTasks: b('No tasks yet. Ask the people you meet.', 'ยังไม่มีภารกิจ ลองถามผู้คนที่พบ'), visited: b('Places visited', 'สถานที่ที่ไปมาแล้ว'), tooYoung: b('Too young to travel alone', 'ยังเด็กเกินกว่าจะเดินทางคนเดียว'),
   locked: b('locked', 'ยังไปไม่ได้'), ready: b('ready', 'พร้อมส่ง'), pickPlace: b('Pick a place', 'เลือกสถานที่'),
   typeHere: b('Or type your own answer…', 'หรือพิมพ์คำตอบของคุณเอง…'), sayIt: b('Say it', 'พูด'),
+  promotion: b('Next promotion', 'เลื่อนตำแหน่งถัดไป'), quitJob: b('Quit job', 'ลาออกจากงาน'), topRank: b('Top rank', 'ตำแหน่งสูงสุด'),
+  inventory: b('Inventory', 'กระเป๋า'), worn: b('Wearing', 'สวมใส่'), carrying: b('Carrying', 'สัมภาระ'), emptyPack: b('Your pack is empty. Things you find and buy go here.', 'กระเป๋าว่างเปล่า ของที่พบและซื้อจะมาอยู่ที่นี่'),
+  use: b('Use', 'ใช้'), wear: b('Wear', 'สวม'), takeOff: b('Take off', 'ถอด'), sell: b('Sell', 'ขาย'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
@@ -51,7 +54,7 @@ export const GUIDE = b(
 `<h4>How a life works</h4>
 <p>You are born and a year passes every few seconds. Events come to you on the road. Each choice shows the stat it uses, the number you need and your chance.</p>
 <h4>Rolls</h4>
-<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die from d6 to d100. Tap an item before a choice to use it on that roll.</p>
+<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die: d6, d8, d10, d12, d20, d40, d60, d80 and d100. Tap an item before a choice to use it on that roll.</p>
 <h4>Lifespan</h4>
 <p>A strong, healthy human can reach 120. Sickness takes years away, and old age wears down your health. Some species live longer.</p>
 <h4>Paths</h4>
@@ -60,16 +63,21 @@ export const GUIDE = b(
 <p>The land has 54 places in ten regions: villages and the capital of the Central Plains, ten sects (สำนัก) in the Sect Mountains, deep forests, high peaks, a neon megacity, the coast, the desert, haunted lands, the Castle of the Dark Lord and the Heavenly Realm. From age 12 you can travel for a little jade. Some places open only when you are older or stronger.</p>
 <p>Every place has someone to meet. Tap Talk to meet them, or wait and they will come to you. They can teach you an art, sell you goods, heal you, offer a bounty, or give you a task. Tasks ask you to carry a letter to another place, raise a stat, win rolls, or bring jade. Finish one for jade and a reward that fits the giver. You can carry three tasks at once.</p>
 <p>Choose Talk to chat. You get 3 to 5 replies, and when they ask you something (your name, what you seek, a riddle) you can also type your own answer, in English or Thai. People remember you: be kind and they become friends, pay more for tasks and may give you a gift. Mock them and they stop giving you work.</p>
+<h4>Inventory</h4>
+<p>Your pack holds up to 24 things besides your dice items: potions to use, armor and charms to wear (they add to rolls), and treasures to sell for jade. You find them on the road, get them as rewards and buy them from merchants, smiths and healers.</p>
+<h4>Changing species</h4>
+<p>Your blood can change during a life: a fox spirit’s kiss in the forests, a dying dragon on the peaks, the mist of the mountains, a synthetic rebuild in the neon city, black demon blood in the Dark Lands, or a falling star anywhere. A pure spring in heaven can make you human again. Your stats and lifespan follow the new blood.</p>
 <h4>Corruption</h4>
 <p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
 <h4>Money</h4>
+<p>There are 17 jobs, from farmer and blacksmith to netrunner and assassin. Find them on the job board or ask the people you meet ("Work here"). Each job has four ranks: work builds experience, and with enough of it you get a promotion review and higher pay. Thieves and assassins earn well but darken the heart. You can quit any time.</p>
 <p>Your work and your path bring jade each year, and living costs take some back. Keep spare jade in the bank for 5% a year.</p>
 <h4>Saving</h4>
 <p>Your life saves itself every year. Continue from the title page. Achievements stay with you across every life.</p>`,
 `<h4>ชีวิตดำเนินไปอย่างไร</h4>
 <p>คุณถือกำเนิด และหนึ่งปีผ่านไปทุกไม่กี่วินาที เหตุการณ์จะเข้ามาหาคุณระหว่างทาง แต่ละตัวเลือกจะบอกค่าสถานะที่ใช้ แต้มที่ต้องได้ และโอกาสสำเร็จ</p>
 <h4>การทอย</h4>
-<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋าจาก d6 ไปจนถึง d100 แตะไอเทมก่อนเลือกเพื่อใช้กับการทอยนั้น</p>
+<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋า: d6, d8, d10, d12, d20, d40, d60, d80 และ d100 แตะไอเทมก่อนเลือกเพื่อใช้กับการทอยนั้น</p>
 <h4>อายุขัย</h4>
 <p>มนุษย์ที่แข็งแรงอยู่ได้ถึง 120 ปี โรคภัยจะลดอายุขัย และความชราจะกัดกร่อนสุขภาพ บางเผ่าพันธุ์มีอายุยืนกว่า</p>
 <h4>เส้นทาง</h4>
@@ -78,9 +86,14 @@ export const GUIDE = b(
 <p>แผ่นดินนี้มี 54 สถานที่ใน 10 ภูมิภาค ทั้งหมู่บ้านและเมืองหลวงแห่งที่ราบภาคกลาง สำนักสิบแห่งบนเทือกเขาสำนัก ป่าลึก ยอดเขาสูง มหานครนีออน ชายฝั่ง ทะเลทราย ดินแดนผีสิง ปราสาทจอมมาร และแดนสวรรค์ เมื่ออายุ 12 ปีคุณเดินทางได้โดยเสียหยกเล็กน้อย บางแห่งจะเปิดเมื่อคุณโตขึ้นหรือแข็งแกร่งขึ้น</p>
 <p>ทุกสถานที่มีผู้คนให้พบ แตะ "คุยกับ" เพื่อพบพวกเขา หรือรอให้พวกเขามาหาคุณเอง พวกเขาสอนวิชา ขายของ รักษาโรค ให้งานล่าค่าหัว หรือมอบภารกิจ ภารกิจมีทั้งนำจดหมายไปส่งอีกที่ เพิ่มค่าสถานะ ทอยชนะ หรือนำหยกมาให้ ทำสำเร็จจะได้หยกและรางวัลตามแบบของผู้ให้ภารกิจ รับภารกิจได้พร้อมกันสามอย่าง</p>
 <p>เลือก "พูดคุย" เพื่อสนทนา คุณจะมีคำตอบให้เลือก 3 ถึง 5 แบบ และเมื่อเขาถามคุณ (ชื่อ สิ่งที่แสวงหา หรือปริศนา) คุณพิมพ์ตอบเองได้ทั้งภาษาไทยและอังกฤษ ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้ ถ้าเยาะเย้ย เขาจะเลิกให้งานคุณ</p>
+<h4>กระเป๋า</h4>
+<p>กระเป๋าของคุณใส่ของได้ถึง 24 ชิ้น นอกจากไอเทมลูกเต๋า ทั้งยาที่ใช้ได้ ชุดเกราะและเครื่องรางที่สวมได้ (ช่วยเพิ่มแต้มทอย) และของมีค่าที่ขายเป็นหยกได้ หาได้ระหว่างทาง ได้เป็นรางวัล และซื้อได้จากพ่อค้า ช่างตีเหล็ก และหมอ</p>
+<h4>การเปลี่ยนเผ่าพันธุ์</h4>
+<p>สายเลือดของคุณเปลี่ยนได้ระหว่างชีวิต ทั้งจุมพิตจิ้งจอกในป่า มังกรใกล้ตายบนยอดเขา หมอกแห่งขุนเขา การสร้างร่างสังเคราะห์ในมหานคร เลือดมารในดินแดนมืด หรือดาวตกที่ใดก็ได้ น้ำพุบริสุทธิ์บนสวรรค์ทำให้กลับเป็นมนุษย์ได้ ค่าสถานะและอายุขัยจะเปลี่ยนตามสายเลือดใหม่</p>
 <h4>ความมืด</h4>
 <p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
 <h4>การเงิน</h4>
+<p>มีอาชีพ 17 แบบ ตั้งแต่ชาวนา ช่างตีเหล็ก ไปจนถึงนักเจาะระบบและนักฆ่า หางานได้จากกระดานหางาน หรือถามผู้คนที่พบ ("ทำงานที่นี่") แต่ละอาชีพมีสี่ตำแหน่ง ทำงานแล้วได้ประสบการณ์ เมื่อพอจะได้พิจารณาเลื่อนตำแหน่งและรายได้สูงขึ้น หัวขโมยและนักฆ่าได้เงินดีแต่ใจมืดลง ลาออกได้ทุกเมื่อ</p>
 <p>งานและเส้นทางของคุณให้หยกทุกปี และค่าครองชีพจะหักคืนบางส่วน ฝากหยกที่เหลือในธนาคารเพื่อรับดอกเบี้ย 5% ต่อปี</p>
 <h4>การบันทึก</h4>
 <p>ชีวิตของคุณบันทึกเองทุกปี เล่นต่อได้จากหน้าแรก ความสำเร็จจะติดตัวคุณไปทุกชาติ</p>`);

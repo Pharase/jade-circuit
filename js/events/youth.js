@@ -19,17 +19,6 @@ export default [
     ],
   },
   {
-    id: 'job_board', age: [16, 90], repeat: true, gap: 12, sprite: 'villager', scene: 'city', when: S => S.path === 'mortal' || !S.job,
-    title: b('The job board', 'กระดานหางาน'),
-    text: b('Paper notes and holo ads flicker on the wall of the guild hall.', 'ใบประกาศกระดาษและโฆษณาโฮโลกะพริบบนผนังหอสมาคม'),
-    choices: [
-      { label: b('Caravan guard', 'ผู้คุ้มกันกองคาราวาน'), info: b('7 jade a year', '7 หยกต่อปี'), check: { stat: 'body', dc: 'medium' }, win: () => getJob('guard'), lose: () => say(b('The captain picks someone stronger.', 'หัวหน้าเลือกคนที่แข็งแรงกว่า')), ai: 2 },
-      { label: b('Street doctor', 'หมอข้างถนน'), info: b('9 jade a year', '9 หยกต่อปี'), check: { stat: 'mind', dc: 'hard' }, win: () => getJob('doctor'), lose: () => say(b('You fail the clinic test.', 'คุณสอบคลินิกไม่ผ่าน')), ai: 2.5 },
-      { label: b('Netrunner', 'นักเจาะระบบ'), info: b('11 jade a year', '11 หยกต่อปี'), check: { stat: 'mind', dc: 'heroic' }, win: () => getJob('hacker'), lose: () => health(-5, b('Black ice burns your fingers.', 'ไฟร์วอลล์ดำเผามือคุณ')), ai: 3 },
-      { label: b('Keep what you have', 'ทำงานเดิมต่อไป'), info: b('Nothing changes', 'ไม่มีอะไรเปลี่ยน'), win: () => {} },
-    ],
-  },
-  {
     id: 'late_master', age: [18, 32], sprite: 'master', scene: 'sect', when: S => S.path === 'mortal',
     title: b('A second chance', 'โอกาสครั้งที่สอง'),
     text: b('The wandering master from your childhood returns. “It is not too late.”', 'ปรมาจารย์พเนจรในวัยเด็กกลับมา "ยังไม่สายเกินไป"'),

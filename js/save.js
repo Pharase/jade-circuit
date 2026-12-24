@@ -10,7 +10,14 @@ export function hasSave() {
   try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(d && d.v === 2 && d.health > 0 && !d.ending && !d.dead); } catch (e) { return false; }
 }
 export function loadSave() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 2) return Object.assign(fresh({ species: d.species }), d); } catch (e) {}
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.v === 2) {
+      if (!d.diceV && d.die === 5) d.die = 8;   // old saves: d100 moved from slot 5 to slot 8
+      d.diceV = 2;
+      return Object.assign(fresh({ species: d.species }), d);
+    }
+  } catch (e) {}
   return null;
 }
 export function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }

@@ -5,18 +5,20 @@ import { DICE, DIE_COST } from './config.js';
 import { ITEMS } from './items.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
-import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw } from './status.js';
+import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
 import { SPECIES } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
+import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { currentQuest } from './quests.js';
 import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { canGo, questText, questReady } from './npcs.js';
 import { openNpc, goTo } from './map.js';
 import { asking, typedAnswer } from './dialogue.js';
+import { INV, SLOTS, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
@@ -103,7 +105,22 @@ export function refresh() {
   $('weaponBox').innerHTML = S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
     (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>').join('');
 
-  $('jobTxt').textContent = S.job ? L(JOBS[S.job].name) : L(UI.noJob);
+  const busy = G.mode === 'rolling' || G.mode === 'dead';
+  $('gearTxt').textContent = Object.keys(SLOTS).map(k => L(SLOTS[k]) + ' ' + (S.gear[k] ? L(INV[S.gear[k]].name) : '—')).join(' · ');
+  $('invCount').textContent = L(UI.carrying) + ': ' + invCount(S) + '/' + INV_MAX;
+  const have = Object.keys(INV).filter(k => S.inv[k] > 0);
+  $('invBox').innerHTML = have.length ? have.map(k => {
+    const I = INV[k], on = I.kind === 'gear' && S.gear[I.slot] === k;
+    const act = I.kind === 'potion' ? '<button data-iact="use" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button>'
+      : I.kind === 'gear' ? (on ? '<button data-iact="off" data-id="' + k + '" class="on">' + T(UI.takeOff) + '</button>' : '<button data-iact="wear" data-id="' + k + '">' + T(UI.wear) + '</button>') : '';
+    return '<div class="it' + (on ? ' on' : '') + '"><p><b>' + T(I.name) + ' ×' + S.inv[k] + '</b><small>' + T(itemInfo(k)) + '</small></p><span>' + act +
+      '<button data-iact="sell" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.sell) + ' ' + sellPrice(k) + '</button></span></div>';
+  }).join('') : '<p class="sub">' + T(UI.emptyPack) + '</p>';
+  $('jobTxt').textContent = S.job ? L(jobRank(S)) : L(UI.noJob);
+  $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
+  $('jobXpRow').style.display = S.job ? '' : 'none';
+  $('jobXpTxt').textContent = S.job ? (S.jobRank >= 3 ? L(UI.topRank) : Math.floor(S.jobXp) + '/' + PROMOTE_AT[S.jobRank] + ' → ' + L(JOBS[S.job].ranks[S.jobRank + 1])) : '';
+  $('quitBtn').disabled = !S.job || G.mode !== 'live' || !!G.event;
   $('incTxt').textContent = '+' + income(S); $('upTxt').textContent = '−' + upkeep(S);
   $('bankTxt').textContent = S.bank;
   $('depBtn').disabled = S.jade < 20 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
@@ -199,6 +216,13 @@ export function initUI() {
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); refresh(); } });
   $('goSel').addEventListener('change', () => refresh());
+  $('invBox').addEventListener('click', ev => {
+    const bt = ev.target.closest('[data-iact]'); if (!bt) return;
+    const { iact, id } = bt.dataset;
+    if (iact === 'use') use(id); else if (iact === 'wear') wear(id); else if (iact === 'off') unwear(INV[id].slot); else if (iact === 'sell') sell(id);
+    refresh();
+  });
+  $('quitBtn').addEventListener('click', () => { if (G.S.job && G.mode === 'live' && !G.event) { quitJob(); refresh(); } });
   $('askBox').addEventListener('submit', ev => {
     ev?.preventDefault?.();
     if (G.mode === 'decide' && G.event && typedAnswer(G.event, $('askIn').value)) { $('askIn').value = ''; G.wait = 0; refresh(); }
@@ -226,7 +250,7 @@ export function initUI() {
     if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; refresh(); }
   });
   $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; refresh(); });
-  $('spd').addEventListener('click', () => { G.S.speed = G.S.speed >= 4 ? 1 : G.S.speed * 2; refresh(); });
+  $('spd').addEventListener('click', () => { const L2 = [1, 2, 4, 10, 20]; G.S.speed = L2[(L2.indexOf(G.S.speed) + 1) % L2.length]; refresh(); });
   $('again').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: randomName(), species: G.S.species }); });
   applyLang();
 }

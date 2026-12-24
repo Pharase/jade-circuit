@@ -14,9 +14,9 @@ or an immortal.
 
 - Choices show the stat they use, the number you need and your chance.
 - Your roll is the die plus your stat bonus (stat ÷ 10) plus skill bonuses.
-- Spend jade to grow the fate die from d6 up to d100.
+- Spend jade to grow the fate die: d6, d8, d10, d12, d20, d40, d60, d80, d100.
 - Tap an item before a choice to use it on that roll. Lotus Elixir cures a sickness at once.
-- Auto decide lets your character choose alone. Speed goes up to 4x.
+- Auto decide lets your character choose alone. Speed goes 1x, 2x, 4x, 10x and 20x.
 - Each path has a main quest. Events that move it forward come more often.
 - Pick a training focus to grow one stat each year.
 - Train martial arts up to level 5 and equip weapons for bigger rolls.
@@ -57,6 +57,10 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/map.js` | The road of life: when events come and which one, NPC visits and travel |
 | `js/world.js` | 54 places in 10 regions (villages, the capital, ten sects, forests, peaks, the neon city, coast, desert, haunted lands, the Dark Lord's castle, heaven), each with its look and its NPC |
 | `js/dialogue.js` | NPC conversations: topics with 3 to 5 replies, typed answers matched by English and Thai keywords, riddles, and each NPC's memory and friendship |
+| `js/inventory.js` | The pack: potions, armor and charms that add to rolls, and treasures to sell |
+| `js/jobs.js` | 17 occupations with four ranks, pay, main stat and where they are offered |
+| `js/events/work.js` | Job board, a hard day at work, and promotion reviews |
+| `js/events/change.js` | Rare events that change your species during a life |
 | `js/npcs.js` | What NPCs do: talk, tasks (deliver, raise a stat, win rolls, bring jade), rewards and services |
 | `js/events/*.js` | Life events: `childhood`, `youth`, `adult`, `elder`, `paths`, `dark` |
 | `js/ai.js` | Auto decide |

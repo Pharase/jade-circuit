@@ -56,16 +56,16 @@ export function openEvent(def) {
   const shop = def.shop === 'weapons'
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)
     : def.shop ? Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 3) : null;
-  G.event = { def, id: def.id, title: def.title, text: typeof def.text === 'function' ? def.text(S) : def.text, stock: shop, used: {} };
+  G.event = { def, id: def.id, title: typeof def.title === 'function' ? def.title(S) : def.title, text: typeof def.text === 'function' ? def.text(S) : def.text, stock: shop, used: {} };
   G.ent = { sprite: def.sprite || 'orb', x: W + 20 };
   return G.event;
 }
 
 // Meet the NPC of a place (the one you are in, or the one you just reached)
 export function openNpc(id = G.S.place, arriving = false) {
-  const { def, goods, arms } = npcEvent(id, arriving);
+  const { def, goods, arms, wares } = npcEvent(id, arriving);
   openEvent(def);
-  Object.assign(G.event, { goods, arms });
+  Object.assign(G.event, { goods, arms, wares });
   return G.event;
 }
 export function goTo(id) {

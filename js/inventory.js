@@ -1,0 +1,117 @@
+// The inventory: everything you carry besides the dice items.
+//   potion: used from the inventory for an effect
+//   gear: worn in a slot (armor or charm) and adds to rolls on a stat
+//   treasure: worth jade; sell it from the inventory
+// You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
+// To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
+import { G, say } from './state.js';
+import { add, health, moreYears, corrupt, jade, STAT_NAMES } from './status.js';
+import { PLACE } from './world.js';
+import { pick } from './util.js';
+import { b, cat } from './i18n.js';
+
+export const INV_MAX = 24;
+export const SLOTS = { armor: b('Armor', 'ชุดเกราะ'), charm: b('Charm', 'เครื่องราง') };
+const P = (en, th, den, dth, value, tier, use) => ({ kind: 'potion', name: b(en, th), desc: b(den, dth), value, tier, use });
+const E = (en, th, slot, bonus, value, tier, opt = {}) => ({ kind: 'gear', slot, name: b(en, th), bonus, value, tier, ...opt });
+const T = (en, th, value, tier) => ({ kind: 'treasure', name: b(en, th), value, tier });
+
+export const INV = {
+  // potions
+  ginseng: P('Mountain ginseng', 'โสมภูเขา', '+15 health, +1 Body', '+15 สุขภาพ +1 กาย', 12, 1, () => { health(15); add('body', 1); }),
+  calmTea: P('Calm-heart tea', 'ชาสงบใจ', 'Lightens the heart: −12 corruption', 'ใจเบาลง: −12 ความมืด', 14, 1, () => corrupt(-12)),
+  sagePill: P('Sage pill', 'ยาปราชญ์', '+3 Mind', '+3 ปัญญา', 25, 2, () => add('mind', 3)),
+  spiritPill: P('Spirit gathering pill', 'ยารวมปราณ', '+3 Qi', '+3 ปราณ', 25, 2, () => add('qi', 3)),
+  tigerBone: P('Tiger bone wine', 'เหล้ากระดูกเสือ', '+3 Body', '+3 กาย', 25, 2, () => add('body', 3)),
+  roseDew: P('Rose dew', 'น้ำค้างกุหลาบ', '+3 Charm', '+3 เสน่ห์', 25, 2, () => add('charm', 3)),
+  nanoShot: P('Nano repair shot', 'เข็มซ่อมแซมนาโน', 'Full health', 'สุขภาพเต็ม', 40, 3, () => health(100)),
+  peach: P('Peach of long life', 'ลูกท้ออายุวัฒนะ', '+8 years of life', 'อายุขัย +8 ปี', 90, 5, () => moreYears(8, b('The peach tastes of spring. You feel years return.', 'ลูกท้อมีรสแห่งฤดูใบไม้ผลิ คุณรู้สึกถึงอายุที่กลับคืนมา'))),
+  // gear
+  silkRobe: E('Silk robe', 'ชุดผ้าไหม', 'armor', { charm: 1 }, 20, 1),
+  leather: E('Leather jerkin', 'เสื้อหนัง', 'armor', { body: 1 }, 20, 1),
+  ironMail: E('Iron scale mail', 'เกราะเกล็ดเหล็ก', 'armor', { body: 2 }, 55, 2),
+  taoistRobe: E('Taoist robe', 'ชุดนักพรต', 'armor', { qi: 2 }, 55, 2),
+  nanoWeave: E('Nano-weave coat', 'เสื้อคลุมนาโน', 'armor', { body: 2, mind: 1 }, 110, 3),
+  dragonScale: E('Dragon scale armor', 'เกราะเกล็ดมังกร', 'armor', { body: 4 }, 220, 4),
+  cloudRobe: E('Robe of clouds', 'อาภรณ์เมฆา', 'armor', { qi: 3, charm: 2 }, 300, 5),
+  jadePendant: E('Jade pendant', 'จี้หยก', 'charm', { qi: 1 }, 20, 1),
+  luckyCoin: E('Lucky copper coin', 'เหรียญทองแดงนำโชค', 'charm', { charm: 1 }, 18, 1),
+  foxCharm: E('Fox-tail charm', 'เครื่องรางหางจิ้งจอก', 'charm', { charm: 2 }, 60, 2),
+  neuralCrown: E('Neural crown', 'มงกุฎประสาท', 'charm', { mind: 2 }, 70, 3),
+  ghostLantern: E('Ghost lantern', 'โคมผี', 'charm', { qi: 2, mind: 1 }, 90, 3),
+  demonMask: E('Demon mask', 'หน้ากากมาร', 'charm', { body: 3 }, 120, 4, { corrupt: 2 }),
+  starSeal: E('Seal of the stars', 'ตราดารา', 'charm', { mind: 2, qi: 2 }, 260, 5),
+  // treasures
+  pearl: T('Sea pearl', 'ไข่มุกทะเล', 15, 1),
+  oldCoin: T('Ancient coin', 'เหรียญโบราณ', 12, 1),
+  spiritStone: T('Spirit stone', 'หินวิญญาณ', 30, 2),
+  dataShard: T('Data shard', 'ชิ้นส่วนข้อมูล', 30, 2),
+  goldIngot: T('Gold ingot', 'ทองแท่ง', 50, 3),
+  dragonPearl: T('Dragon pearl', 'ไข่มุกมังกร', 120, 4),
+  starIron: T('Star iron', 'เหล็กดารา', 160, 5),
+};
+
+// What each region tends to give
+const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
+export const placeTier = (S = G.S) => TIER[PLACE[S.place]?.region] || 1;
+export const invCount = (S = G.S) => Object.values(S.inv || {}).reduce((a, n) => a + n, 0);
+
+export function gain(id, n = 1, quiet = false) {
+  const S = G.S, I = INV[id];
+  if (!I) return false;
+  S.inv ||= {};
+  if (invCount(S) + n > INV_MAX) { say(cat(b('Your pack is full. You leave the ', 'กระเป๋าเต็ม คุณจำต้องทิ้ง'), I.name, b(' behind.', ' ไว้'))); return false; }
+  S.inv[id] = (S.inv[id] || 0) + n;
+  if (!quiet) say(cat(b('You get: ', 'คุณได้รับ: '), I.name, n > 1 ? ' ×' + n : ''));
+  if (I.kind === 'gear' && (!S.gear[I.slot] || worth(id) > worth(S.gear[I.slot]))) wear(id);
+  return true;
+}
+const worth = id => Object.values(INV[id]?.bonus || {}).reduce((a, v) => a + v, 0) - (INV[id]?.corrupt || 0);
+
+// A random find that fits where you are
+export function findLoot(S = G.S, tierBoost = 0) {
+  const t = Math.min(5, placeTier(S) + tierBoost);
+  const pool = Object.keys(INV).filter(k => INV[k].tier <= t && INV[k].tier >= t - 2);
+  const weighted = pool.flatMap(k => Array(INV[k].kind === 'treasure' ? 3 : INV[k].kind === 'potion' ? 3 : 1).fill(k));
+  return gain(pick(weighted));
+}
+
+export function use(id) {
+  const S = G.S, I = INV[id];
+  if (!I || I.kind !== 'potion' || !(S.inv[id] > 0) || G.mode === 'rolling' || G.mode === 'dead' || G.mode === 'title') return;
+  S.inv[id]--; I.use();
+  say(cat(b('You use: ', 'คุณใช้: '), I.name));
+  G.hooks.ui();
+}
+export function wear(id) {
+  const S = G.S, I = INV[id];
+  if (!I || I.kind !== 'gear' || !(S.inv[id] > 0)) return;
+  S.gear[I.slot] = id;
+  say(cat(b('You wear the ', 'คุณสวม'), I.name, '.'));
+}
+export function unwear(slot) { G.S.gear[slot] = null; }
+export const sellPrice = id => Math.max(1, Math.round(INV[id].value * (INV[id].kind === 'treasure' ? 1 : 0.6)));
+export function sell(id) {
+  const S = G.S, I = INV[id];
+  if (!I || !(S.inv[id] > 0) || G.mode === 'rolling' || G.mode === 'dead' || G.mode === 'title') return;
+  S.inv[id]--;
+  if (I.kind === 'gear' && S.gear[I.slot] === id && !S.inv[id]) S.gear[I.slot] = null;
+  jade(sellPrice(id));
+  G.hooks.ui();
+}
+// A short line on what an item does
+export const itemInfo = id => { const I = INV[id]; return I.kind === 'gear' ? cat(SLOTS[I.slot], ...Object.entries(I.bonus).map(([s, v]) => cat(' +' + v + ' ', STAT_NAMES[s])), I.corrupt ? b(' · darkens the heart', ' · ใจมืดลง') : '') : I.kind === 'potion' ? I.desc : b('Treasure to sell', 'ของมีค่าไว้ขาย'); };
+export const gearBonus = (S, stat) => Object.values(S.gear || {}).reduce((a, id) => a + (INV[id]?.bonus?.[stat] || 0), 0);
+export const gearCorrupt = S => Object.values(S.gear || {}).reduce((a, id) => a + (INV[id]?.corrupt || 0), 0);
+// On Auto: sell treasures when the pack is nearly full, drink potions that help now
+export function autoInventory(S = G.S) {
+  for (const id of Object.keys(S.inv || {})) {
+    const I = INV[id];
+    if (!(S.inv[id] > 0)) continue;
+    if (I.kind === 'treasure' && invCount(S) > INV_MAX - 6) while (S.inv[id] > 0) sell(id);
+    if (id === 'ginseng' && S.health < 60) use(id);
+    if (id === 'nanoShot' && S.health < 35) use(id);
+    if (id === 'calmTea' && S.corruption > 50 && S.path !== 'demonic') use(id);
+    if (['sagePill', 'spiritPill', 'tigerBone', 'roseDew', 'peach'].includes(id)) use(id);
+  }
+}

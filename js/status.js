@@ -9,6 +9,8 @@ import { SKILLS, skillBonus, skillYears } from './skills.js';
 import { SPECIES } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
+import { jobRank } from './jobs.js';
+import { gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
 import { QUESTS, currentQuest } from './quests.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { saveAchievements } from './save.js';
@@ -35,12 +37,12 @@ export function lifeStage(age = G.S.age) {
 }
 export function title(S = G.S) {
   if (S.form !== 'human') return FORMS[S.form].name;
-  if (S.path === 'mortal') return S.job ? JOBS[S.job].name : STAGE_NAMES[lifeStage(S.age)];
+  if (S.path === 'mortal') return S.job ? jobRank(S) : STAGE_NAMES[lifeStage(S.age)];
   const P = PATHS[S.path];
   return P.ranks[Math.min(S.rank, P.ranks.length - 1)];
 }
 const weaponBonus = (S, stat) => WEAPONS[S.weapon]?.bonus?.[stat] || 0;
-export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) + weaponBonus(S, stat) : 0);
+export const statBonus = (stat, S = G.S) => (stat ? Math.floor(S.stats[stat] / STAT_BONUS_DIV) + skillBonus(S, stat) + weaponBonus(S, stat) + gearBonus(S, stat) : 0);
 export const has = k => !!G.S.flags[k];
 
 // ---- changing the life ----
@@ -102,6 +104,7 @@ export function setForm(id) {
   remember(cat(b('You become: ', 'คุณกลายเป็น: '), FORMS[id].name, b('. Your lifespan is now ', ' อายุขัยตอนนี้คือ '), String(lifespan()), b(' years.', ' ปี')));
 }
 export function loot() {
+  if (Math.random() < 0.55 && findLoot(G.S)) return;
   const k = pick(LOOT);
   G.S.bag[k]++;
   say(cat(b('You find: ', 'คุณพบ: '), ITEMS[k].name));
@@ -136,7 +139,35 @@ export function gainWeapon(id, equipNow = true) {
 export function equip(id) { if (G.S.weapons.includes(id)) { G.S.weapon = id; G.hooks.ui(); } }
 
 // ---- money ----
-export function getJob(id) { G.S.job = id; remember(cat(b('You start work as a ', 'คุณเริ่มทำงานเป็น'), JOBS[id].name, '.')); }
+export function getJob(id) {
+  const S = G.S;
+  if (S.job === id) return;
+  S.job = id; S.jobRank = 0; S.jobXp = 0;
+  (S.jobsHad ||= {})[id] = true;
+  remember(cat(b('You start work as a ', 'คุณเริ่มทำงานเป็น'), JOBS[id].ranks[0], ' (', JOBS[id].name, ').'));
+}
+export function quitJob() {
+  const S = G.S;
+  if (!S.job) return;
+  say(cat(b('You leave your work as a ', 'คุณลาออกจากงาน'), jobRank(S), '.'));
+  S.job = null; S.jobRank = 0; S.jobXp = 0;
+}
+export function promote() {
+  const S = G.S;
+  if (!S.job || S.jobRank >= 3) return;
+  S.jobRank++; S.jobXp = 0; G.anim.glow = 1;
+  remember(cat(b('You are promoted to ', 'คุณได้เลื่อนตำแหน่งเป็น'), jobRank(S), '.'));
+}
+// A change of species in the middle of life: the old blood's gifts fade and the new one's arrive
+export function mutate(id) {
+  const S = G.S, from = SPECIES[S.species], to = SPECIES[id];
+  if (!to || S.species === id) return;
+  for (const [k, v] of Object.entries(from.stats || {})) add(k, -v);
+  for (const [k, v] of Object.entries(to.stats || {})) add(k, v);
+  S.species = id; S.flags.mutations = (S.flags.mutations || 0) + 1;
+  G.anim.glow = 1; sparks(HX, GY - 14, C.violet, 30);
+  remember(cat(b('Your body changes. You are now ', 'ร่างกายของคุณเปลี่ยนไป ตอนนี้คุณคือ'), to.name, b('. Lifespan: ', ' อายุขัย: '), String(lifespan()), b(' years.', ' ปี')));
+}
 export function deposit(n) { const S = G.S; n = Math.min(n, S.jade); S.jade -= n; S.bank += n; G.hooks.ui(); }
 export function withdraw() { const S = G.S; S.jade += S.bank; S.bank = 0; G.hooks.ui(); }
 
@@ -188,15 +219,19 @@ export function yearTick() {
   // growing up, and training focus
   if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.5) S.stats[k] = clamp(S.stats[k] + 1, 0, STAT_MAX);
   if (age >= 6 && Math.random() < (age < 60 ? 0.6 : 0.3)) S.stats[S.focus] = clamp(S.stats[S.focus] + 1, 0, STAT_MAX);
+  // work: experience, a little growth, and the cost to the heart of shady jobs
+  const J = S.job && JOBS[S.job];
+  if (J) { S.jobXp = (S.jobXp || 0) + 1 + S.stats[J.stat] / 50; if (J.grow && Math.random() < 0.4) S.stats[J.grow] = clamp(S.stats[J.grow] + 1, 0, STAT_MAX); if (J.corrupt) S.corruption = clamp(S.corruption + J.corrupt, 0, 100); }
   // money
   S.jade = Math.max(0, S.jade + income(S) - upkeep(S));
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
   // the heart heals slowly, a cursed weapon darkens it
-  if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + (SPECIES[S.species]?.corrupt || 0) * 0.3, 0, 100);
+  if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + (SPECIES[S.species]?.corrupt || 0) * 0.3 + gearCorrupt(S), 0, 100);
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
+  if (S.auto) autoInventory(S);
   checkQuest();
   checkAchievements();
   if (S.health <= 0) die(b('Old age caught up with you.', 'ความชราตามทันคุณ'));

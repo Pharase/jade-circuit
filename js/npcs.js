@@ -10,6 +10,8 @@ import { SKILLS } from './skills.js';
 import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
+import { hireChoices } from './events/work.js';
+import { INV, gain, findLoot, invCount, INV_MAX, itemInfo } from './inventory.js';
 import { talkChoices, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
 export const MAX_TASKS = 3;
@@ -18,6 +20,8 @@ export const tier = id => TIER[PLACE[id].region] || 1;
 const mainStat = id => Object.entries(SKILLS[id]?.per || {}).sort((a, c) => c[1] - a[1])[0]?.[0] || 'qi';
 const ROLE_STAT = { elder: 'charm', guard: 'body', merchant: 'charm', smith: 'body', healer: 'body', master: 'qi', monk: 'body', mage: 'mind', scientist: 'mind', hermit: 'qi', spirit: 'mind', demon: 'body' };
 const statOf = p => (p.npc.art ? mainStat(p.npc.art) : ROLE_STAT[p.npc.role] || 'body');
+// Jobs each kind of NPC can hire you for
+const WORK = { guard: ['guard', 'hunter'], merchant: ['merchant', 'innkeeper'], smith: ['smith', 'engineer'], healer: ['doctor', 'herbalist'], elder: ['farmer', 'fisher'], master: ['teacher'], monk: ['teacher'], mage: ['teacher'], scientist: ['engineer', 'hacker'], demon: ['assassin', 'thief'], hermit: ['herbalist', 'courier'], spirit: ['performer'] };
 const KINDS = {
   elder: ['deliver', 'deliver', 'jade'], guard: ['wins', 'deliver'], merchant: ['jade', 'deliver', 'deliver'], smith: ['jade', 'wins'],
   healer: ['deliver', 'stat'], master: ['stat', 'wins'], monk: ['stat', 'wins'], mage: ['stat', 'deliver'], scientist: ['stat', 'jade'],
@@ -63,7 +67,7 @@ function reward(p, q) {
   jade(Math.round(((q.kind === 'jade' ? q.goal * 1.5 : 0) + 10 + t * 8) * warm));
   if (p.npc.art && SKILLS[p.npc.art] && (S.skills[p.npc.art] || 0) < SKILLS[p.npc.art].max) learn(p.npc.art);
   else if (role === 'smith') { const w = SHOP_WEAPONS.filter(x => !S.weapons.includes(x)); if (w.length) gainWeapon(pick(w)); else jade(20 * t); }
-  else if (role === 'merchant') { for (let i = 0; i < 2; i++) { const k = pick(Object.keys(ITEMS)); S.bag[k]++; say(cat(b('You get: ', 'คุณได้รับ: '), ITEMS[k].name)); } }
+  else if (role === 'merchant') { const k = pick(Object.keys(ITEMS)); S.bag[k]++; say(cat(b('You get: ', 'คุณได้รับ: '), ITEMS[k].name)); findLoot(S, 1); }
   else if (role === 'healer') { cure(); health(30); }
   else if (role === 'elder') { add('charm', 2); add('mind', 2); }
   else if (role === 'spirit') moreYears(2 + t, cat(p.npc.name, b(' blesses you with longer life.', ' อวยพรให้คุณมีอายุยืนยาวขึ้น')));
@@ -94,10 +98,17 @@ function services(p, S, ev) {
       win: () => learn(n.art), lose: () => say(cat(n.name, b(': “Not yet. Come back stronger.”', ': “ยังก่อน กลับมาเมื่อเจ้าแข็งแกร่งกว่านี้”'))),
     }]);
   }
+  const work = WORK[n.role]?.filter(k => !S.job || k !== S.job);
+  if (work?.length && S.age >= 14 && !ev.used.hire) hireChoices(S, work).slice(0, 2).forEach((c, i) => out.push(['hire', { ...c, label: cat(b('Work here: ', 'ทำงานที่นี่: '), c.label) }]));
   if (n.role === 'merchant') for (const k of ev.goods) out.push(['buy_' + k, {
     label: cat(b('Buy ', 'ซื้อ'), ITEMS[k].name), info: cat(String(ITEMS[k].cost), ' ', b('jade', 'หยก'), ' · ', ITEMS[k].desc),
     need: s => s.jade >= ITEMS[k].cost, ai: S.jade - ITEMS[k].cost >= 25 && S.bag[k] < 2 ? 0.9 : 0,
     win: () => { S.jade -= ITEMS[k].cost; S.bag[k]++; say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); },
+  }]);
+  if ((n.role === 'merchant' || n.role === 'smith' || n.role === 'healer') && ev.wares) for (const k of ev.wares) out.push(['ware_' + k, {
+    label: cat(b('Buy ', 'ซื้อ'), INV[k].name), info: cat(String(INV[k].value), ' ', b('jade', 'หยก'), ' · ', itemInfo(k)),
+    need: s => s.jade >= INV[k].value && invCount(s) < INV_MAX, ai: S.jade - INV[k].value >= 40 ? 0.8 : 0,
+    win: () => { S.jade -= INV[k].value; gain(k); },
   }]);
   if (n.role === 'smith') for (const w of ev.arms) out.push(['arm_' + w, {
     label: cat(b('Buy ', 'ซื้อ'), WEAPONS[w].name), info: cat(String(WEAPONS[w].price), ' ', b('jade', 'หยก')),
@@ -181,7 +192,9 @@ export function npcEvent(id, arriving = false) {
     choices: S => npcChoices(p, S, G.event),
   };
   rememberVisit(p, G.S);
-  return { def, goods, arms };
+  const t = tier(id), kind = n.role === 'smith' ? ['gear'] : n.role === 'healer' ? ['potion'] : ['potion', 'gear'];
+  const wares = Object.keys(INV).filter(k => kind.includes(INV[k].kind) && INV[k].tier <= t + 1 && INV[k].tier >= t - 1).sort(() => Math.random() - 0.5).slice(0, 2);
+  return { def, goods, arms, wares };
 }
 
 // Travelling costs jade and takes you there at once; the local NPC comes to greet you.

@@ -127,7 +127,9 @@ export function start(canvas) {
   const frame = now => {
     const realDt = Math.min(0.05, (now - last) / 1000); last = now;
     const dt = realDt * (G.mode === 'title' ? 1 : G.S.speed); T += dt;
-    update(dt);
+    // at high speed, step the world in small slices so nothing is skipped
+    const n = Math.max(1, Math.ceil(dt / 0.06));
+    for (let i = 0; i < n; i++) update(dt / n);
     render(dt, realDt);
     requestAnimationFrame(frame);
   };

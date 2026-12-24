@@ -5,5 +5,7 @@ import adult from './adult.js';
 import elder from './elder.js';
 import paths from './paths.js';
 import dark from './dark.js';
+import work from './work.js';
+import change from './change.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change];
