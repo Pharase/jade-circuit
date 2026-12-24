@@ -57,6 +57,8 @@ export function refreshTop() {
   $('agebar').style.width = Math.min(100, 100 * S.age / Ls) + '%';
   $('hpbar').style.width = S.health + '%'; $('hptxt').textContent = Math.round(S.health);
   $('cobar').style.width = S.corruption + '%'; $('cotxt').textContent = Math.round(S.corruption);
+  $('darkDot').classList.toggle('on', S.corruption >= 50);
+  $('playBadge').classList.toggle('on', tab !== 'play' && G.mode === 'decide');
   $('jade').textContent = S.jade;
 }
 
@@ -164,7 +166,16 @@ function refreshWorld() {
   $('visitedTxt').textContent = L(UI.visited) + ': ' + Object.keys(S.visited).length + '/' + PLACES.length;
 }
 
-export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); }
+export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); $('lastLog').textContent = G.S.log[0] ? L(G.S.log[0]) : ''; }
+
+// ---- the bottom nav: one panel at a time ----
+let tab = 'play';
+export function showTab(name) {
+  tab = name;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === name));
+  document.querySelectorAll('#nav [data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === name));
+  refresh();
+}
 
 function showDeath(text) {
   const S = G.S;
@@ -210,11 +221,11 @@ export function initUI() {
   $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });
   $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
   // modals
-  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { $('menuModal').classList.remove('on'); $('guideModal').classList.add('on'); });
-  for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { $('menuModal').classList.remove('on'); showAchievements(); });
+  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => $('guideModal').classList.add('on'));
+  for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => showAchievements());
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
-  $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
-  $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); refresh(); } });
+  $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
+  $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
   $('goSel').addEventListener('change', () => refresh());
   $('invBox').addEventListener('click', ev => {
     const bt = ev.target.closest('[data-iact]'); if (!bt) return;
@@ -227,8 +238,8 @@ export function initUI() {
     ev?.preventDefault?.();
     if (G.mode === 'decide' && G.event && typedAnswer(G.event, $('askIn').value)) { $('askIn').value = ''; G.wait = 0; refresh(); }
   });
-  $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; refresh(); } });
-  $('titleBtn').addEventListener('click', () => { $('menuModal').classList.remove('on'); toTitle(); });
+  $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; showTab('play'); } });
+  $('titleBtn').addEventListener('click', () => { showTab('play'); toTitle(); });
   $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
   // game
   $('acts').addEventListener('click', ev => {

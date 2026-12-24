@@ -32,78 +32,92 @@
 </div>
 <div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
-<div class="modal" id="menuModal"><div class="mbox"><h3 data-i18n="menu"></h3><div class="mrow"><button id="guideBtn2" data-i18n="guide"></button><button id="achBtn2" data-i18n="achievements"></button><button id="titleBtn" data-i18n="toTitle"></button></div><div class="langs" id="langs2"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="toast" id="toast"></div>
-<header>
-  <h1>Jade Circuit</h1>
-  <button id="menuBtn" class="menu" data-i18n="menu"></button>
-  <span class="saved" id="savedTag" data-i18n="saved"></span>
-</header>
-<main>
-  <div class="stats">
-    <div class="who"><b id="name">Lin Feng</b> <span id="titleTxt">Baby</span></div>
-    <div class="meter"><span data-i18n="age"></span> <b id="age">0</b> / <span id="span">120</span><div class="bar age"><i id="agebar"></i></div></div>
-    <div class="meter"><span data-i18n="health"></span> <b id="hptxt">100</b><div class="bar"><i id="hpbar"></i></div></div>
-    <div class="meter"><span data-i18n="corruption"></span> <b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
+<div class="app" id="app">
+  <header class="top">
+    <div class="who"><b id="name">Lin Feng</b><span id="titleTxt"></span></div>
+    <div class="meter"><span data-i18n="age"></span><b id="age">0</b>/<span id="span">120</span><div class="bar age"><i id="agebar"></i></div></div>
+    <div class="meter"><span data-i18n="health"></span><b id="hptxt">100</b><div class="bar"><i id="hpbar"></i></div></div>
     <div class="stat"><span data-i18n="jade"></span> <b id="jade">0</b></div>
-  </div>
+    <span class="dark-dot" id="darkDot" title="Corruption"></span>
+    <span class="saved" id="savedTag" data-i18n="saved"></span>
+  </header>
   <div class="frame">
     <canvas id="scene" width="960" height="540" aria-label="The game scene"></canvas>
     <div class="rollbox" id="rollbox" aria-live="polite"><p id="rollHead"></p><p id="rollNote"></p><p id="rollRes"></p></div>
     <div class="over" id="over"><div><h2 id="overtitle"></h2><p id="overtxt"></p><ol id="story" class="story"></ol><div class="trow"><button id="again" class="big" data-i18n="bornAgain"></button><button id="overTitle" data-i18n="toTitle"></button></div></div></div>
   </div>
-  <div class="deck">
-    <section>
+  <section class="panel" id="panel">
+    <div class="tab on" data-tab="play">
       <p class="quest"><span data-i18n="quest"></span>: <b id="questTxt"></b></p>
-      <div class="where">
-        <p class="kv"><span data-i18n="place"></span>: <b id="placeTxt"></b> <small id="regionTxt"></small></p>
-        <div class="row"><button id="talkBtn"></button></div>
-        <div class="row travel"><select id="goSel" aria-label="Destination"></select><button id="goBtn"></button></div>
-        <ul class="tasks" id="tasks"></ul>
-        <p class="note" id="visitedTxt"></p>
-      </div>
       <h3 id="encTitle"></h3>
       <p class="sub" id="encText"></p>
       <div class="acts" id="acts"></div>
       <form class="ask" id="askBox" hidden><input id="askIn" maxlength="60" autocomplete="off"><button id="askBtn" type="submit"></button></form>
       <div class="bag" id="bag"></div>
-      <p class="note" data-i18n="itemsNote"></p>
-      <details class="logbox" open><summary data-i18n="recent"></summary><ol id="log"></ol></details>
-    </section>
-    <section>
+      <p class="lastlog" id="lastLog"></p>
+    </div>
+    <div class="tab" data-tab="world">
+      <h3 data-i18n="worldTab"></h3>
+      <p class="kv"><span data-i18n="place"></span>: <b id="placeTxt"></b> <small id="regionTxt"></small></p>
+      <div class="row"><button id="talkBtn"></button></div>
+      <div class="row travel"><select id="goSel" aria-label="Destination"></select><button id="goBtn"></button></div>
+      <ul class="tasks" id="tasks"></ul>
+      <p class="note" id="visitedTxt"></p>
+    </div>
+    <div class="tab" data-tab="me">
       <h3 data-i18n="you"></h3>
       <p class="sub" id="path"></p>
+      <div class="meter wide"><span data-i18n="corruption"></span><b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
       <div id="stats" class="sheet"></div>
       <p class="kv"><span data-i18n="sickness"></span>: <b id="sick"></b></p>
       <h3 data-i18n="focus"></h3>
       <div class="chips" id="focusBox"></div>
       <h3 data-i18n="arts"></h3>
       <div class="arts" id="artsBox"></div>
+    </div>
+    <div class="tab" data-tab="bag">
       <h3 data-i18n="weapon"></h3>
       <div class="chips" id="weaponBox"></div>
       <h3 data-i18n="inventory"></h3>
       <p class="kv"><span data-i18n="worn"></span>: <b id="gearTxt"></b></p>
       <p class="note" id="invCount"></p>
       <div class="inv" id="invBox"></div>
-      <h3 data-i18n="money"></h3>
-      <p class="kv"><span data-i18n="job"></span>: <b id="jobTxt"></b> <small id="jobRankTxt"></small></p>
+      <p class="note" data-i18n="itemsNote"></p>
+    </div>
+    <div class="tab" data-tab="work">
+      <h3 data-i18n="job"></h3>
+      <p class="kv"><b id="jobTxt"></b> <small id="jobRankTxt"></small></p>
       <p class="kv" id="jobXpRow"><span data-i18n="promotion"></span>: <b id="jobXpTxt"></b></p>
       <div class="row"><button id="quitBtn" data-i18n="quitJob"></button></div>
+      <h3 data-i18n="money"></h3>
       <p class="kv"><span data-i18n="income"></span> <b id="incTxt"></b> · <span data-i18n="upkeep"></span> <b id="upTxt"></b> <span data-i18n="perYear"></span></p>
       <p class="kv"><span data-i18n="bank"></span>: <b id="bankTxt">0</b> <small data-i18n="interest"></small></p>
       <div class="row"><button id="depBtn" data-i18n="deposit"></button><button id="wdBtn" data-i18n="withdraw"></button></div>
+    </div>
+    <div class="tab" data-tab="more">
       <h3 data-i18n="fateDie"></h3>
       <div class="ladder" id="ladder"></div>
       <div class="row"><button id="upDie"></button></div>
       <h3 data-i18n="pace"></h3>
-      <div class="toggles">
-        <button id="auto"></button>
-        <button id="spd"></button>
-      </div>
+      <div class="toggles"><button id="auto"></button><button id="spd"></button></div>
       <p class="note" data-i18n="autoNote"></p>
-    </section>
-  </div>
-</main>
+      <h3 data-i18n="recent"></h3>
+      <ol id="log"></ol>
+      <h3 data-i18n="menu"></h3>
+      <div class="row"><button id="guideBtn2" data-i18n="guide"></button><button id="achBtn2" data-i18n="achievements"></button><button id="titleBtn" data-i18n="toTitle"></button></div>
+      <div class="langs" id="langs2"></div>
+    </div>
+  </section>
+  <nav class="nav" id="nav">
+    <button data-go="play" class="on"><i class="ic ic-play"></i><span data-i18n="navPlay"></span><em class="badge" id="playBadge"></em></button>
+    <button data-go="world"><i class="ic ic-world"></i><span data-i18n="navWorld"></span></button>
+    <button data-go="me"><i class="ic ic-me"></i><span data-i18n="navMe"></span></button>
+    <button data-go="bag"><i class="ic ic-bag"></i><span data-i18n="navBag"></span></button>
+    <button data-go="work"><i class="ic ic-work"></i><span data-i18n="navWork"></span></button>
+    <button data-go="more"><i class="ic ic-more"></i><span data-i18n="navMore"></span></button>
+  </nav>
+</div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ export const UI = {
   promotion: b('Next promotion', 'เลื่อนตำแหน่งถัดไป'), quitJob: b('Quit job', 'ลาออกจากงาน'), topRank: b('Top rank', 'ตำแหน่งสูงสุด'),
   inventory: b('Inventory', 'กระเป๋า'), worn: b('Wearing', 'สวมใส่'), carrying: b('Carrying', 'สัมภาระ'), emptyPack: b('Your pack is empty. Things you find and buy go here.', 'กระเป๋าว่างเปล่า ของที่พบและซื้อจะมาอยู่ที่นี่'),
   use: b('Use', 'ใช้'), wear: b('Wear', 'สวม'), takeOff: b('Take off', 'ถอด'), sell: b('Sell', 'ขาย'),
+  navPlay: b('Play', 'เล่น'), navWorld: b('World', 'โลก'), navMe: b('Me', 'ตัวฉัน'), navBag: b('Bag', 'กระเป๋า'), navWork: b('Work', 'งาน'), navMore: b('More', 'อื่น ๆ'), worldTab: b('World', 'โลก'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
