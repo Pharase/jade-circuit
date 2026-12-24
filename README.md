@@ -26,7 +26,7 @@ or an immortal.
 
 ## Version
 
-The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.6.0.
+The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 1.7.0.
 
 ## Screen layout
 
@@ -85,6 +85,7 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/events/undead.js` | Jiangshi, the lotus rebirth back to a human body, and the weight of endless years |
 | `js/dreams.js` | Dreams and the spirit stat: ambitions that add years, and the will to live |
 | `js/events/dreams.js` | New dreams, old friends and grey days |
+| `js/habits.js` | Habits (manual or auto per kind of decision) and a personality that learns from your choices |
 | `js/talks.js` | NPC conversation trees: two answers a step, three steps deep, 8 or more endings each |
 | `js/outfit.js` | The hero's clothes, skin and marks, following job, path, blood, cyber parts and curses |
 | `js/events/kin.js` | Bloodline teachers for every kind of being, and sect elders who take in late cultivators |

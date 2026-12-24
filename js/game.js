@@ -1,4 +1,5 @@
 // Game flow: time passing, events arriving, choosing, rolling, saving, and the frame loop.
+import { habitOn, kindOf, learnFrom } from './habits.js';
 import { G, fresh } from './state.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
 import { roll as rollDice } from './dice.js';
@@ -19,10 +20,11 @@ const low = document.createElement('canvas'); low.width = W; low.height = H;
 const lx = low.getContext('2d');
 let sx = null;
 
-export function choose(c, it) {
+export function choose(c, it, byHand = false) {
   const S = G.S;
   if (G.mode !== 'decide' || !G.event) return;
   if (c.need && !c.need(S)) return;
+  if (byHand) learnFrom(S, c);
   if (c.T <= 0) { c.win(0); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
@@ -47,7 +49,7 @@ function finish(c) {
 
 // Start a new life from the title page
 export function newLife(opts) {
-  const keep = G.S ? { auto: G.S.auto, speed: G.S.speed } : {};
+  const keep = G.S ? { auto: G.S.auto, speed: G.S.speed, habits: G.S.habits, persona: G.S.persona } : {};
   clearSave();
   G.S = Object.assign(fresh(opts), keep);
   G.S.flags.recordAtBirth = G.best || 0;
@@ -87,7 +89,7 @@ function update(dt) {
     e.fade = (e.fade ?? 1) - dt * 1.5; e.x -= RUN_SPEED * dt;
     if (e.x < -30 || e.fade <= 0) G.ent = null;
   }
-  if (G.mode === 'decide' && S.auto) {
+  if (G.mode === 'decide' && habitOn(S, kindOf(G.event))) {
     G.wait += dt;
     if (G.wait > AUTO_DELAY) { const p = aiPick(); if (p && G.mode === 'decide') choose(p.c, p.it); }
   }
@@ -143,6 +145,7 @@ export function start(canvas) {
     // a popup (items, bag, menu, guide) pauses the life
     G.paused = !!document.querySelector?.('.modal.on');
     if (!G.paused && !tickCut(realDt)) for (let i = 0; i < n; i++) update(dt / n);
+    if (!G.paused) G.hooks.queue?.();
     render(dt, realDt);
     requestAnimationFrame(frame);
   };

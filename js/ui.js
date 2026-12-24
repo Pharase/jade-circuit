@@ -1,17 +1,18 @@
 // The page around the canvas: title page, guide, achievements, character sheet, event card,
 // items, martial arts, weapons, money, fate die and pace.
-import { G, randomName } from './state.js';
+import { G, randomName, say } from './state.js';
 import { DICE, DIE_COST, VERSION } from './config.js';
 import { ITEMS } from './items.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
-import { lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
+import { pastNatural, lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
 import { SPECIES, speciesName } from './species.js';
 import { SCHOOLS, comprehension, grade } from './skills.js';
 import { CURSES } from './curses.js';
 import { DREAMS } from './dreams.js';
+import { KINDS, TRAITS, persona } from './habits.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -98,9 +99,12 @@ export function refresh() {
     $('encText').textContent = L(ev.text);
     const n = DICE[S.die];
     setList('acts', choicesFor(ev).map((c, i) => {
-      const ok = !c.need || c.need(S), bo = statBonus(c.stat), p = chance(n, S.sel, c.T - bo);
-      const odds = c.T > 0 ? (c.stat ? T(STAT_NAMES[c.stat]) + ' +' + bo : T(UI.luck)) + ' · ' + T(UI.need) + ' ' + c.T + ' · <em class="' + (p < 0.4 ? 'low' : '') + '">' + pct(p) + '</em> · ' : '';
-      return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + '<span>' + odds + T(c.info || '') + '</span></button>';
+      // a choice shows only what it asks of you: the stat it rolls on, and the jade it costs. No hint of the result.
+      const ok = !c.need || c.need(S);
+      const roll = c.T > 0 ? T(UI.rollWord).replace('{s}', c.stat ? T(STAT_NAMES[c.stat]) : T(UI.luck)) : '';
+      const cost = (L(c.info || '').match(/(\d+)\s*(jade|หยก)/) || [])[1];
+      const needs = [roll, cost ? cost + ' ' + T(UI.jade) : ''].filter(Boolean).join(' · ');
+      return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + (needs ? '<span>' + needs + '</span>' : '') + '</button>';
     }));
     const ask = G.mode === 'decide' && asking(ev);
     if (!!$('askBox').hidden === ask) { $('askBox').hidden = !ask; if (ask) $('askIn').value = ''; }
@@ -120,7 +124,12 @@ export function refresh() {
     const I = ITEMS[k], off = G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + T(I.name) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
   }).join('') || '<p class="sub">' + T(UI.none2) + '</p>';
+  $('lastLog').textContent = G.queue?.length ? L(UI.queued) + ': ' + G.queue.map(q => L(q.what)).join(', ') : (S.log[0] ? L(S.log[0]) : '');
+  setList('habitBox', Object.keys(KINDS).map(k => { const on = S.auto || (S.habits || {})[k] === 'auto'; return '<div class="hab"><span>' + T(KINDS[k]) + '</span><button data-hab="' + k + '" class="' + (on ? 'on' : '') + '"' + (S.auto ? ' disabled' : '') + '>' + T(on ? UI.autoW : UI.manual) + '</button></div>'; }));
+  const P = persona(S);
+  $('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ');
   $('sptxt').textContent = Math.round(S.spirit ?? 70); $('spbar').style.width = (S.spirit ?? 70) + '%';
+  $('spbar').parentElement?.classList?.toggle?.('danger', pastNatural(S) && (S.spirit ?? 70) < 50);
   $('dreamTxt').textContent = S.dream && DREAMS[S.dream.id] ? L(DREAMS[S.dream.id].name) + ' (' + L(DREAMS[S.dream.id].desc) + ')' : L(UI.noDream);
 
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
@@ -129,7 +138,7 @@ export function refresh() {
   const schools = '<div class="art"><b>' + T(UI.comprehension) + '</b><small>' + Object.keys(SCHOOLS).filter(k => k !== 'kin').map(k => T(SCHOOLS[k]) + ' ' + comprehension(S, k).toFixed(1)).join(' · ') + '</small></div>';
   const curseRows = (S.curses || []).filter(id => CURSES[id]).map(id => '<div class="art curse"><b>' + T(UI.cursed) + ': ' + T(CURSES[id].name) + '</b><small>' + T(CURSES[id].desc) + '</small></div>');
   setList('artsBox', [...curseRows, schools, ...arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + ' · ' + T(UI.comprehension) + ' ' + cmp(id) + ((S.insight?.[id] || 0) > 0.05 ? ' · ' + Math.round(S.insight[id] * 100) + '%' : '') + '</small></div>')]);
-  const free = G.mode === 'live' && !G.event;
+  const free = G.mode !== 'dead' && G.mode !== 'title';
   setList('waysBox', Object.entries(WAYS).filter(([, w]) => w.open(S) || w.where(S)).map(([k, w]) => {
     const here = w.where(S), ok = here && w.open(S) && free;
     return '<div class="way"><p><b>' + T(w.name) + '</b><small>' + T(w.info(S)) + (here ? '' : ' · ' + T(UI.goTo) + ' ' + T(w.whereText)) + '</small></p><button data-way="' + k + '"' + (ok ? '' : ' disabled') + '>' + T(UI.begin2) + '</button></div>';
@@ -159,7 +168,7 @@ export function refresh() {
   $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
   $('jobXpRow').style.display = S.job ? '' : 'none';
   $('jobXpTxt').textContent = S.job ? (S.jobRank >= 3 ? L(UI.topRank) : Math.floor(S.jobXp) + '/' + PROMOTE_AT[S.jobRank] + ' → ' + L(JOBS[S.job].ranks[S.jobRank + 1])) : '';
-  $('quitBtn').disabled = !S.job || G.mode !== 'live' || !!G.event;
+  $('quitBtn').disabled = !S.job || G.mode === 'dead';
   $('incTxt').textContent = '+' + income(S); $('upTxt').textContent = '−' + upkeep(S);
   $('bankTxt').textContent = S.bank;
   $('depBtn').disabled = S.jade < 20 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
@@ -168,7 +177,7 @@ export function refresh() {
   const nd = S.die + 1;
   $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
-  $('auto').textContent = L(UI.auto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
+  $('auto').textContent = L(UI.allAuto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
   $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
   fitTab();
 }
@@ -176,7 +185,7 @@ export function refresh() {
 // ---- where you are, who is here, where you can go ----
 let goSig = '';
 function refreshWorld() {
-  const S = G.S, p = PLACE[S.place] || PLACE.rice_village, free = G.mode === 'live' && !G.event;
+  const S = G.S, p = PLACE[S.place] || PLACE.rice_village, free = G.mode !== 'dead' && G.mode !== 'title';
   $('placeTxt').textContent = L(p.name);
   $('regionTxt').textContent = L(REGIONS[p.region]);
   $('talkBtn').textContent = L(UI.talkTo) + L(p.npc.name);
@@ -208,7 +217,7 @@ export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '
 
 // ---- the bottom nav: one panel at a time ----
 let tab = 'play', lastEv = null, questOpen = false;
-const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log'] };
+const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log', 'habitBox'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
   // single lines that must not be cut: shrink their text until they fit
@@ -233,6 +242,18 @@ function showDeath(text) {
   fit($('over'), ['story']);
 }
 
+// ---- the queue: what you tap while a decision is open waits and runs once you are free ----
+const busyNow = () => G.mode !== 'live' || !!G.event;
+function later(what, fn) {
+  if (!busyNow()) { fn(); return; }
+  (G.queue ||= []).push({ what, fn });
+  say(cat(b('Queued for after this decision: ', 'รอทำหลังการตัดสินใจนี้: '), what));
+  refresh();
+}
+export function runQueue() {
+  if (busyNow() || !G.queue?.length) return;
+  const q = G.queue.shift(); q.fn();
+}
 // A popup pauses the game (see game.js) and fits its list into pages
 const MODAL_LISTS = {};
 function openModal(id, lists) { MODAL_LISTS[id] = lists; refresh(); $(id).classList.add('on'); fit($(id).querySelector?.('.mbox'), lists); }
@@ -279,7 +300,7 @@ function showRoll(w) {
 }
 
 export function initUI() {
-  Object.assign(G.hooks, { roll: showRoll, ui: refresh, log: refreshLog, dead: showDeath, tick: refreshTop, toast, saved });
+  Object.assign(G.hooks, { roll: showRoll, ui: refresh, log: refreshLog, dead: showDeath, tick: refreshTop, toast, saved, queue: runQueue });
   $('nameIn').value = randomName();
   // title page
   document.addEventListener('click', ev => { const bt = ev.target.closest('[data-lang]'); if (bt) { setLang(bt.dataset.lang); applyLang(); } });
@@ -316,7 +337,7 @@ export function initUI() {
     refresh();
   });
   $('nav').addEventListener('click', ev => { const bt = ev.target.closest('[data-go]'); if (bt) showTab(bt.dataset.go); });
-  $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); showTab('play'); } });
+  $('talkBtn').addEventListener('click', () => later(UI.qTalk, () => { if (G.S.age >= 3) { openNpc(); showTab('play'); } }));
   $('goSel').addEventListener('change', () => refresh());
   const invAct = ev => {
     const bt = ev.target.closest('[data-iact]'); if (!bt) return;
@@ -325,19 +346,19 @@ export function initUI() {
     refresh(); refitModals();
   };
   for (const id of ['invBox', 'invAll', 'gearAll']) $(id).addEventListener('click', invAct);
-  $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt && startWay(bt.dataset.way, openEvent)) showTab('play'); });
-  $('quitBtn').addEventListener('click', () => { if (G.S.job && G.mode === 'live' && !G.event) { quitJob(); refresh(); } });
+  $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt) { const w = bt.dataset.way; later(UI.qWay, () => { if (startWay(w, openEvent)) showTab('play'); }); } });
+  $('quitBtn').addEventListener('click', () => later(UI.qQuit, () => { if (G.S.job) { quitJob(); refresh(); } }));
   $('askBox').addEventListener('submit', ev => {
     ev?.preventDefault?.();
     if (G.mode === 'decide' && G.event && typedAnswer(G.event, $('askIn').value)) { $('askIn').value = ''; G.wait = 0; refresh(); }
   });
-  $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; showTab('play'); } });
+  $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (!to) return; $('goSel').value = ''; later(UI.qTravel, () => { if (goTo(to)) showTab('play'); }); });
   $('titleBtn').addEventListener('click', () => { closeMenu(); showTab('play'); toTitle(); });
   $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
   // game
   $('acts').addEventListener('click', ev => {
     const bt = ev.target.closest('button'); if (!bt || !G.event) return;
-    const c = choicesFor()[+bt.dataset.i]; if (c) choose(c, G.S.sel);
+    const c = choicesFor()[+bt.dataset.i]; if (c) choose(c, G.S.sel, true);
   });
   $('bag').addEventListener('click', ev => { if (ev.target.closest('#itemsBtn')) openModal('itemModal', ['bagList']); });
   $('bagList').addEventListener('click', ev => {
@@ -352,13 +373,17 @@ export function initUI() {
   $('weaponAll').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) { equip(bt.dataset.w); refresh(); } });
   $('focusBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-focus]'); if (bt) { G.S.focus = bt.dataset.focus; refresh(); } });
   $('weaponBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) equip(bt.dataset.w); });
-  $('depBtn').addEventListener('click', () => deposit(20));
-  $('wdBtn').addEventListener('click', () => withdraw());
+  const amt = () => Math.max(1, Math.floor(+$('bankAmt').value || 0));
+  $('depBtn').addEventListener('click', () => deposit(amt()));
+  $('wdBtn').addEventListener('click', () => withdraw(amt()));
+  $('depAllBtn').addEventListener('click', () => deposit());
+  $('wdAllBtn').addEventListener('click', () => withdraw());
   $('upDie').addEventListener('click', () => {
     const S = G.S, nd = S.die + 1;
     if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; refresh(); }
   });
   $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; keepAwake(); refresh(); });
+  $('habitBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-hab]'); if (!bt) return; const S = G.S; S.habits ||= {}; S.habits[bt.dataset.hab] = S.habits[bt.dataset.hab] === 'auto' ? 'manual' : 'auto'; refresh(); });
   $('fullBtn').addEventListener('click', () => {
     closeMenu();
     const d = document, el = d.documentElement;

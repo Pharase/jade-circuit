@@ -9,7 +9,7 @@ import { SKILLS, skillBonus, skillYears, comprehension, grade } from './skills.j
 import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, speciesName, BLOOD } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { CURSES, curseRoll, curseYears, mortalBound } from './curses.js';
-import { DREAMS, snapshot, spiritWear } from './dreams.js';
+import { DREAMS, snapshot, spiritWear, naturalSpan, despairChance } from './dreams.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
@@ -89,7 +89,14 @@ export function flag(k, v = true) { G.S.flags[k] = v; }
 export function spirit(n, why) {
   const S = G.S; S.spirit = clamp((S.spirit ?? 70) + n, 0, 100);
   if (why) say(why);
-  if (S.spirit <= 0 && S.age >= 500 && G.mode !== 'dead') die(b('With nothing left to hope for, you let your long life go.', 'เมื่อไม่เหลือสิ่งใดให้หวัง คุณจึงปล่อยชีวิตอันยาวนานนั้นไป'));
+}
+// Past your natural span, low spirit can end a life. A memory locket worn as a charm holds it off once.
+export const pastNatural = (S = G.S) => S.age >= naturalSpan(S, speciesYears);
+function despairCheck() {
+  const S = G.S, p = despairChance(S.spirit ?? 70);
+  if (!p || Math.random() >= p) return;
+  if (S.gear?.charm && INV[S.gear.charm]?.anchor) { S.gear.charm = null; spirit(25); say(b('Your will to live gives out, but the memory locket opens on a face you loved. You keep going. The locket is spent.', 'ความต้องการมีชีวิตของคุณหมดลง แต่ล็อกเก็ตความทรงจำเปิดออกเผยใบหน้าที่คุณเคยรัก คุณจึงก้าวต่อไป ล็อกเก็ตหมดพลังแล้ว')); return; }
+  die(b('Your will to live gave out, and after so many years you let your life go.', 'ความต้องการมีชีวิตของคุณหมดสิ้น และหลังจากผ่านมาหลายปี คุณก็ปล่อยชีวิตไป'));
 }
 export function setDream(id) {
   const S = G.S; S.dream = { id, from: snapshot(S) }; spirit(12);
@@ -248,8 +255,8 @@ export function mutate(id) {
 export function steelBody() {
   for (const k of BLOOD) loseKind(k, b('The last of your blood is replaced with coolant. The old hunger is gone.', 'เลือดหยดสุดท้ายถูกแทนที่ด้วยน้ำยาหล่อเย็น ความหิวกระหายเดิมหายไป'));
 }
-export function deposit(n) { const S = G.S; n = Math.min(n, S.jade); S.jade -= n; S.bank += n; G.hooks.ui(); }
-export function withdraw() { const S = G.S; S.jade += S.bank; S.bank = 0; G.hooks.ui(); }
+export function deposit(n = Infinity) { const S = G.S; n = Math.max(0, Math.min(Math.floor(n), S.jade)); S.jade -= n; S.bank += n; G.hooks.ui(); }
+export function withdraw(n = Infinity) { const S = G.S; n = Math.max(0, Math.min(Math.floor(n), S.bank)); S.jade += n; S.bank -= n; G.hooks.ui(); }
 
 // ---- corruption ----
 export function corrupt(n) {
@@ -307,10 +314,10 @@ export function yearTick() {
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
   // the heart heals slowly, a cursed weapon darkens it
   if (S.path !== 'demonic') S.corruption = clamp(S.corruption - CORRUPTION.fadePerYear + (WEAPONS[S.weapon]?.corrupt || 0) + speciesCorrupt(S) * 0.3 + gearCorrupt(S), 0, 100);
-  // spirit: settles toward 60 when young, wears away after 500; a dream halves the wear
+  // spirit: settles toward 60 within your natural span; past it the years wear it away and low spirit risks the end
   if (S.spirit == null) S.spirit = 70;
-  if (S.age < 500) S.spirit = clamp(S.spirit + (S.spirit < 60 ? 1 : S.spirit > 80 ? -0.5 : 0) + (S.dream ? 0.3 : 0), 0, 100);
-  else spirit(-spiritWear(S));
+  if (!pastNatural(S)) S.spirit = clamp(S.spirit + (S.spirit < 60 ? 1 : S.spirit > 80 ? -0.5 : 0) + (S.dream ? 0.3 : 0), 0, 100);
+  else { spirit(-spiritWear(S, naturalSpan(S, speciesYears))); despairCheck(); }
   if (G.mode === 'dead') return;
   checkDream();
   // curses bite every year

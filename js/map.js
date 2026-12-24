@@ -1,4 +1,5 @@
 // The road of life: when the next event comes, which one, the choices it offers, and where it happens.
+import { habitOn } from './habits.js';
 import { G, say } from './state.js';
 import { W, DC, EVENT_GAP } from './config.js';
 import { rnd, pickWeighted } from './util.js';
@@ -78,7 +79,7 @@ export function goTo(id) {
 
 // When the time comes: a life event, a visit from the local NPC, or (on Auto) a journey
 export function nextHappening(S = G.S) {
-  if (S.auto && S.age >= 14 && Math.random() < 0.14) {
+  if (habitOn(S, 'talk') && S.age >= 14 && Math.random() < 0.14) {
     const opts = reachable(S).filter(p => S.jade - travelCost(S.place, p.id).jade >= 15);
     const letters = opts.filter(p => S.npcQ.some(q => q.kind === 'deliver' && q.target === p.id));
     const near = opts.filter(p => p.region === PLACE[S.place]?.region || travelCost(S.place, p.id).jade <= 9);
@@ -86,7 +87,7 @@ export function nextHappening(S = G.S) {
     const pick = list[Math.floor(Math.random() * list.length)];
     if (pick && travel(pick.id)) { openNpc(pick.id, true); return true; }
   }
-  if (S.auto && Math.random() < 0.12) { const w = Object.keys(WAYS).filter(k => WAYS[k].open(S) && WAYS[k].where(S)); if (w.length && startWay(w[Math.floor(Math.random() * w.length)], openEvent)) return true; }
+  if (habitOn(S, 'dream') && Math.random() < 0.12) { const w = Object.keys(WAYS).filter(k => WAYS[k].open(S) && WAYS[k].where(S)); if (w.length && startWay(w[Math.floor(Math.random() * w.length)], openEvent)) return true; }
   if (S.age >= 6 && Math.random() < 0.24) { openNpc(); return true; }
   const def = pickEvent(S);
   if (def) { openEvent(def); return true; }

@@ -6,6 +6,7 @@ import { WEAPONS } from './weapons.js';
 import { chance } from './dice.js';
 import { choicesFor } from './map.js';
 import { statBonus, useInstant } from './status.js';
+import { likes } from './habits.js';
 
 export function aiPick() {
   const S = G.S, n = DICE[S.die];
@@ -31,7 +32,7 @@ export function aiPick() {
       sc = p * (c.ai ?? 1) - (1 - p) * (c.risk ?? 1);
       if (it) sc -= ITEMS[it].cost * 0.03 * (p > 0.9 ? 3 : 1);
     }
-    sc += Math.random() * 0.4 * Math.max(1, c.ai ?? 1);
+    sc += likes(S, c) * 0.6 + Math.random() * 0.4 * Math.max(1, c.ai ?? 1);
     if (!best || sc > best.sc) best = { c, it, sc };
   }
   return best;

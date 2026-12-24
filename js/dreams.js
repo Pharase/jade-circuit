@@ -1,7 +1,8 @@
 // Spirit (สภาพจิตใจ) and dreams. Spirit is the will to keep living, from 0 to 100.
 // A dream is an ambition you choose; fulfilling it lifts your spirit and adds years.
-// Before 500 spirit drifts gently; after 500 the years wear it down, faster each century,
-// and at 0 you lay your life down. A dream you are chasing halves the wear.
+// Until you outlive your species' natural span (120 plus its years) spirit drifts gently. After that the
+// years wear it down, faster each century, and every year spirit under 50 risks losing the will to live:
+// the lower it is, the likelier (99.99% at 0). A dream you are chasing halves the wear; some items help.
 // To add a dream: add an entry with name, desc, test(S) and years.
 import { b } from './i18n.js';
 
@@ -23,4 +24,7 @@ export const DREAMS = {
 // What the world looked like when the dream began, so progress is measured from there
 export const snapshot = S => ({ age: S.age, visited: visited(S), jade: S.jade + S.bank, tasks: S.npcTasks || 0, arts: arts(S), wins: S.wins || 0, curses: (S.curses || []).length, skills: { ...S.skills } });
 // How fast spirit wears away in a year at this age
-export const spiritWear = (S) => S.age < 500 ? 0 : (1 + (S.age - 500) / 300) * (S.dream ? 0.5 : 1);
+export const naturalSpan = (S, speciesYears) => 120 + speciesYears(S);
+export const spiritWear = (S, natural) => S.age < natural ? 0 : (1 + (S.age - natural) / 300) * (S.dream ? 0.5 : 1);
+// The yearly chance of losing the will to live, once past the natural span
+export const despairChance = sp => sp >= 50 ? 0 : sp <= 0 ? 0.9999 : Math.min(0.9999, ((50 - sp) / 50) ** 2);

@@ -5,7 +5,7 @@
 // You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
 // To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
 import { G, say } from './state.js';
-import { add, health, moreYears, corrupt, jade, liftCurse, STAT_NAMES } from './status.js';
+import { add, health, moreYears, corrupt, jade, liftCurse, spirit, STAT_NAMES } from './status.js';
 import { PLACE } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
@@ -27,6 +27,8 @@ export const INV = {
   nanoShot: P('Nano repair shot', 'เข็มซ่อมแซมนาโน', 'Full health', 'สุขภาพเต็ม', 40, 3, () => health(100)),
   peach: P('Peach of long life', 'ลูกท้ออายุวัฒนะ', '+8 years of life', 'อายุขัย +8 ปี', 90, 5, () => moreYears(8, b('The peach tastes of spring. You feel years return.', 'ลูกท้อมีรสแห่งฤดูใบไม้ผลิ คุณรู้สึกถึงอายุที่กลับคืนมา'))),
   exorcism: P('Exorcism scroll', 'คัมภีร์ขับไล่', 'Breaks your newest curse', 'ถอนคำสาปล่าสุดของคุณ', 70, 3, () => { const c = G.S.curses || []; if (c.length) liftCurse(c[c.length - 1]); else say(b('The scroll finds no curse to burn.', 'คัมภีร์ไม่พบคำสาปให้เผาผลาญ')); }),
+  joyPill: P('Joy pill', 'ยาแห่งความสุข', '+15 spirit', '+15 จิตใจ', 30, 2, () => spirit(15)),
+  heartLantern: P('Heart lantern', 'โคมหัวใจ', '+35 spirit', '+35 จิตใจ', 80, 4, () => spirit(35)),
   // gear
   silkRobe: E('Silk robe', 'ชุดผ้าไหม', 'armor', { charm: 1 }, 20, 1),
   leather: E('Leather jerkin', 'เสื้อหนัง', 'armor', { body: 1 }, 20, 1),
@@ -36,6 +38,7 @@ export const INV = {
   dragonScale: E('Dragon scale armor', 'เกราะเกล็ดมังกร', 'armor', { body: 4 }, 220, 4),
   cloudRobe: E('Robe of clouds', 'อาภรณ์เมฆา', 'armor', { qi: 3, charm: 2 }, 300, 5),
   jadePendant: E('Jade pendant', 'จี้หยก', 'charm', { qi: 1 }, 20, 1),
+  memoryLocket: E('Memory locket', 'ล็อกเก็ตความทรงจำ', 'charm', { charm: 1 }, 120, 4, { anchor: true }),
   wardCharm: E('Peach-wood ward', 'เครื่องรางไม้ท้อกันคุณ', 'charm', { qi: 1 }, 65, 3, { ward: true }),
   luckyCoin: E('Lucky copper coin', 'เหรียญทองแดงนำโชค', 'charm', { charm: 1 }, 18, 1),
   foxCharm: E('Fox-tail charm', 'เครื่องรางหางจิ้งจอก', 'charm', { charm: 2 }, 60, 2),
@@ -114,6 +117,9 @@ export function autoInventory(S = G.S) {
     if (id === 'ginseng' && S.health < 60) use(id);
     if (id === 'nanoShot' && S.health < 35) use(id);
     if (id === 'calmTea' && S.corruption > 50 && S.path !== 'demonic') use(id);
+    if (id === 'joyPill' && (S.spirit ?? 70) < 55) use(id);
+    if (id === 'heartLantern' && (S.spirit ?? 70) < 40) use(id);
+    if (id === 'memoryLocket' && !S.gear.charm) wear(id);
     if (['sagePill', 'spiritPill', 'tigerBone', 'roseDew', 'peach'].includes(id)) use(id);
   }
 }

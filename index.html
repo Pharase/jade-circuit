@@ -127,23 +127,32 @@
       <p class="note" data-i18n="itemsNote"></p>
     </div>
     <div class="tab" data-tab="work">
-      <h3 data-i18n="job"></h3>
+      <div class="subnav"><button data-sub="job" class="on" data-i18n="job"></button><button data-sub="money" data-i18n="money"></button></div>
+      <div class="sub on" data-sub="job">
       <p class="kv"><b id="jobTxt"></b> <small id="jobRankTxt"></small></p>
       <p class="kv" id="jobXpRow"><span data-i18n="promotion"></span>: <b id="jobXpTxt"></b></p>
       <div class="row"><button id="quitBtn" data-i18n="quitJob"></button><button id="jobHistBtn" data-i18n="jobHistory"></button></div>
-      <h3 data-i18n="money"></h3>
+      </div>
+      <div class="sub" data-sub="money">
       <p class="kv"><span data-i18n="income"></span> <b id="incTxt"></b> · <span data-i18n="upkeep"></span> <b id="upTxt"></b> <span data-i18n="perYear"></span></p>
       <p class="kv"><span data-i18n="bank"></span>: <b id="bankTxt">0</b> <small data-i18n="interest"></small></p>
-      <div class="row"><button id="depBtn" data-i18n="deposit"></button><button id="wdBtn" data-i18n="withdraw"></button></div>
+      <div class="row bank"><input id="bankAmt" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount" value="20"><button id="depBtn" data-i18n="depositAmt"></button><button id="wdBtn" data-i18n="withdrawAmt"></button></div>
+      <div class="row"><button id="depAllBtn" data-i18n="depositAll"></button><button id="wdAllBtn" data-i18n="withdrawAll"></button></div>
+      </div>
     </div>
     <div class="tab" data-tab="more">
-      <div class="subnav"><button data-sub="dice" class="on" data-i18n="fateDie"></button><button data-sub="recent" data-i18n="recent"></button></div>
+      <div class="subnav"><button data-sub="dice" class="on" data-i18n="fateDie"></button><button data-sub="habits" data-i18n="habits"></button><button data-sub="recent" data-i18n="recent"></button></div>
       <div class="sub on" data-sub="dice">
       <div class="ladder" id="ladder"></div>
       <div class="row"><button id="upDie"></button></div>
       <h3 data-i18n="pace"></h3>
       <div class="toggles"><button id="auto"></button><button id="spd"></button></div>
       <p class="note" data-i18n="autoNote"></p>
+      </div>
+      <div class="sub" data-sub="habits">
+      <p class="note persona" id="personaBox"></p>
+      <div class="habits" id="habitBox"></div>
+      <p class="note" data-i18n="habitsNote"></p>
       </div>
       <div class="sub" data-sub="recent">
       <ol id="log"></ol>

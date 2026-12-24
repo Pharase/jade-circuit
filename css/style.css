@@ -474,3 +474,10 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 .app .top .who{white-space:nowrap;overflow:hidden}
 .tab .quest{white-space:nowrap;overflow:hidden}
 .bag.pop button small{display:block;font-size:13px;opacity:.85;white-space:normal}
+.habits{display:grid;gap:4px;margin:2px 0 6px}
+.hab{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;font-size:14px}
+.hab button{min-height:32px;min-width:96px;padding:2px 8px;font-size:14px}.hab button.on{background:var(--jade);color:#04120c}
+.persona{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row.bank input{flex:1 1 70px;min-width:60px;min-height:38px;background:#141c30;color:var(--ink,#e6f0ff);border:1px solid #3a4870;font:inherit;font-size:15px;padding:2px 6px}
+.bar.sp.danger i{background:#ff4d6d;animation:blink 1.2s steps(2) infinite}
+.persona{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.persona .st{padding:2px 4px}.persona .st span{font-size:12px}
