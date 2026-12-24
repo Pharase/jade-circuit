@@ -95,6 +95,7 @@ function update(dt) {
     if (R.t >= R.dur && !R.done) {
       R.done = true;
       afterRoll(R.win);
+      try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (R.win) { if (R.stat === 'body') { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
       else R.a.lose?.(R.total);
       G.hooks.ui();

@@ -65,12 +65,13 @@ export function refreshTop() {
 export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
+  if (ev?.id !== lastEv) { lastEv = ev?.id; const p = document.querySelector('.tab.on'); if (p) p.scrollTop = 0; }
   if (G.mode === 'title') return;
   refreshTop();
   $('titleTxt').textContent = L(title()) + ' · ' + L(STAGE_NAMES[lifeStage()]) + ' · ' + L(SPECIES[S.species].name);
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
-  $('questTxt').textContent = q ? L(q.goal) : '—';
+  $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';
   refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
@@ -169,7 +170,7 @@ function refreshWorld() {
 export function refreshLog() { $('log').innerHTML = G.S.log.map(t => '<li>' + T(t) + '</li>').join(''); $('lastLog').textContent = G.S.log[0] ? L(G.S.log[0]) : ''; }
 
 // ---- the bottom nav: one panel at a time ----
-let tab = 'play';
+let tab = 'play', lastEv = null;
 export function showTab(name) {
   tab = name;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === name));
@@ -192,6 +193,15 @@ function showAchievements() {
   $('achModal').classList.add('on');
 }
 
+// Keep the phone screen on while Auto plays (where the browser allows it)
+let wake = null;
+async function keepAwake() {
+  try {
+    const want = G.S.auto && G.mode !== 'title' && document.visibilityState === 'visible';
+    if (want && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener?.('release', () => { wake = null; }); }
+    else if (!want && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
 let toastTimer = 0;
 function toast(t) {
   $('toast').textContent = L(t); $('toast').classList.add('on');
@@ -260,7 +270,12 @@ export function initUI() {
     const S = G.S, nd = S.die + 1;
     if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; refresh(); }
   });
-  $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; refresh(); });
+  $('auto').addEventListener('click', () => { G.S.auto = !G.S.auto; keepAwake(); refresh(); });
+  $('fullBtn').addEventListener('click', () => {
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement) d.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => toast(UI.noFullscreen));
+  });
+  document.addEventListener('visibilitychange', keepAwake);
   $('spd').addEventListener('click', () => { const L2 = [1, 2, 4, 10, 20]; G.S.speed = L2[(L2.indexOf(G.S.speed) + 1) % L2.length]; refresh(); });
   $('again').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: randomName(), species: G.S.species }); });
   applyLang();

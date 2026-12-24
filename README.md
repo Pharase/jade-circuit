@@ -28,6 +28,10 @@ or an immortal.
 
 Everything fits on one screen with no page scrolling: a slim top bar (name, age, health, jade), the scene, one fixed panel, and a bottom nav bar with Play, World, Me, Bag, Work and More. Only the panel you pick is shown. On wide screens and phones held sideways the panel sits beside the scene.
 
+## On a phone
+
+Open the game in your phone's browser and choose Add to Home Screen. It then opens full screen like an app, with its own icon (`manifest.webmanifest`, `icons/`). While Auto is on, the screen stays awake where the browser allows it, and rolls give a short buzz on phones that support it.
+
 ## Run it locally
 
 It uses ES modules, so open it through a local web server, not by double-clicking:

@@ -29,6 +29,8 @@ export const UI = {
   inventory: b('Inventory', 'กระเป๋า'), worn: b('Wearing', 'สวมใส่'), carrying: b('Carrying', 'สัมภาระ'), emptyPack: b('Your pack is empty. Things you find and buy go here.', 'กระเป๋าว่างเปล่า ของที่พบและซื้อจะมาอยู่ที่นี่'),
   use: b('Use', 'ใช้'), wear: b('Wear', 'สวม'), takeOff: b('Take off', 'ถอด'), sell: b('Sell', 'ขาย'),
   navPlay: b('Play', 'เล่น'), navWorld: b('World', 'โลก'), navMe: b('Me', 'ตัวฉัน'), navBag: b('Bag', 'กระเป๋า'), navWork: b('Work', 'งาน'), navMore: b('More', 'อื่น ๆ'), worldTab: b('World', 'โลก'),
+  fullscreen: b('Full screen', 'เต็มจอ'), installNote: b('On a phone, choose Add to Home Screen in your browser menu to play full screen like an app.', 'บนมือถือ เลือก "เพิ่มไปยังหน้าจอโฮม" ในเมนูเบราว์เซอร์ เพื่อเล่นเต็มจอเหมือนแอป'),
+  noFullscreen: b('This browser cannot go full screen. Add the game to your home screen instead.', 'เบราว์เซอร์นี้เต็มจอไม่ได้ ลองเพิ่มเกมไปยังหน้าจอโฮมแทน'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
