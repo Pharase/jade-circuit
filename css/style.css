@@ -157,3 +157,8 @@ section h3{margin-top:12px}section h3:first-child{margin-top:0}
 .tasks li{padding:3px 0;border-top:1px dashed #2a3550}
 .tasks li.ready{color:var(--jade)}
 html.th .travel select{font-family:Mitr,sans-serif;font-size:16px}
+.ask{display:flex;gap:8px;margin:0 0 10px}
+.ask[hidden]{display:none}
+.ask input{flex:1 1 auto;min-height:44px;background:#141c30;color:#e6f0ff;border:1px solid var(--jade,#3fe0a8);font:inherit;font-size:20px;padding:4px 8px}
+.ask button{flex:0 0 auto;min-width:90px}
+html.th .ask input{font-family:Mitr,sans-serif;font-size:16px}

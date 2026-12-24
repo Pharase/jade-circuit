@@ -56,6 +56,7 @@ Or use the Live Server extension in VS Code and open `index.html`.
 | `js/dice.js` | Exact odds and the actual roll |
 | `js/map.js` | The road of life: when events come and which one, NPC visits and travel |
 | `js/world.js` | 54 places in 10 regions (villages, the capital, ten sects, forests, peaks, the neon city, coast, desert, haunted lands, the Dark Lord's castle, heaven), each with its look and its NPC |
+| `js/dialogue.js` | NPC conversations: topics with 3 to 5 replies, typed answers matched by English and Thai keywords, riddles, and each NPC's memory and friendship |
 | `js/npcs.js` | What NPCs do: talk, tasks (deliver, raise a stat, win rolls, bring jade), rewards and services |
 | `js/events/*.js` | Life events: `childhood`, `youth`, `adult`, `elder`, `paths`, `dark` |
 | `js/ai.js` | Auto decide |

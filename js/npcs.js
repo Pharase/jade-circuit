@@ -10,6 +10,7 @@ import { SKILLS } from './skills.js';
 import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
+import { talkChoices, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
 export const MAX_TASKS = 3;
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -57,7 +58,9 @@ function makeQuest(p, S) {
 function reward(p, q) {
   const S = G.S, t = q.t, role = p.npc.role;
   if (q.kind === 'jade') jade(-q.goal);
-  jade(Math.round((q.kind === 'jade' ? q.goal * 1.5 : 0) + 10 + t * 8));
+  const warm = mem(q.giver).friend >= 30 ? 1.5 : 1;
+  befriend(q.giver, 8);
+  jade(Math.round(((q.kind === 'jade' ? q.goal * 1.5 : 0) + 10 + t * 8) * warm));
   if (p.npc.art && SKILLS[p.npc.art] && (S.skills[p.npc.art] || 0) < SKILLS[p.npc.art].max) learn(p.npc.art);
   else if (role === 'smith') { const w = SHOP_WEAPONS.filter(x => !S.weapons.includes(x)); if (w.length) gainWeapon(pick(w)); else jade(20 * t); }
   else if (role === 'merchant') { for (let i = 0; i < 2; i++) { const k = pick(Object.keys(ITEMS)); S.bag[k]++; say(cat(b('You get: ', 'คุณได้รับ: '), ITEMS[k].name)); } }
@@ -139,6 +142,7 @@ function services(p, S, ev) {
 }
 
 export function npcChoices(p, S, ev) {
+  if (ev.talk) return talkChoices(p, S, ev);
   const n = p.npc, out = [];
   // letters other NPCs asked you to bring here
   for (const q of S.npcQ.filter(q => q.kind === 'deliver' && q.target === p.id)) out.push({
@@ -151,6 +155,7 @@ export function npcChoices(p, S, ev) {
     label: b('Report back', 'รายงานผล'), info: questText(mine), need: s => questReady(mine, s), ai: 6, keep: true,
     win: () => { S.npcQ.splice(S.npcQ.indexOf(mine), 1); remember(cat(b('Task done for ', 'ทำภารกิจให้'), n.name, '.')); reward(p, mine); },
   });
+  else if (KINDS[n.role]?.length && mem(p.id).friend <= -30) out.push({ label: b('Ask for a task', 'ขอรับภารกิจ'), info: b('They do not like you enough to give you work', 'เขาไม่ชอบคุณพอจะให้งาน'), need: () => false });
   else if (KINDS[n.role]?.length && !S.npcQ.some(q => q.giver === p.id) && !ev.used.task && S.age >= 10 && S.age >= (S.npcRest[p.id] || 0)) {
     const q = ev.offer || (ev.offer = makeQuest(p, S));
     out.push(once(ev, 'task', {
@@ -158,15 +163,10 @@ export function npcChoices(p, S, ev) {
       win: () => { S.npcQ.push(q); say(cat(b('New task: ', 'ภารกิจใหม่: '), questText(q))); },
     }));
   }
-  if (!ev.used.talk) out.push(once(ev, 'talk', {
-    label: b('Talk', 'พูดคุย'), info: b('Charm roll · news and +Charm', 'ทอยเสน่ห์ · ได้ข่าวและ +เสน่ห์'), check: { stat: 'charm', dc: 'easy' }, ai: 0.4, risk: 0.2,
-    win: () => {
-      add('charm', 1);
-      const o = pick(PLACES.filter(x => x.id !== p.id));
-      say(cat(n.name, b(': “They say ', ': “ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, b(' is looking for help.”', ' กำลังหาคนช่วย”')));
-    },
-    lose: () => say(cat(n.name, b(' is busy today.', ' ยุ่งอยู่วันนี้'))),
-  }));
+  out.push({
+    label: b('Talk', 'พูดคุย'), info: b('Chat with 3 to 5 replies; sometimes you can type your own answer', 'คุยกันด้วย 3 ถึง 5 คำตอบ บางครั้งพิมพ์ตอบเองได้'), ai: ev.used.talk ? 0 : 0.7, keep: true,
+    win: () => { ev.used.talk = true; ev.talk = { node: 'root' }; },
+  });
   return [...out, ...services(p, S, ev), leave];
 }
 
@@ -176,10 +176,11 @@ export function npcEvent(id, arriving = false) {
   const goods = Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 2);
   const arms = SHOP_WEAPONS.filter(w => !G.S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 2);
   const def = {
-    id: 'npc_' + id, npc: id, sprite: n.sprite, scene: id, title: cat(n.name, ' · ', p.name),
-    text: cat(arriving ? cat(b('You arrive at ', 'คุณมาถึง'), p.name, '. ') : '', n.name, ': “', n.greet, '”'),
+    id: 'npc_' + id, npc: id, sprite: n.sprite, scene: id, title: cat(n.name, ' · ', p.name, ' · ', BOND(mem(id).friend)),
+    text: cat(arriving ? cat(b('You arrive at ', 'คุณมาถึง'), p.name, '. ') : '', n.name, ': “', greeting(p, G.S), '”'),
     choices: S => npcChoices(p, S, G.event),
   };
+  rememberVisit(p, G.S);
   return { def, goods, arms };
 }
 

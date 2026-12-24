@@ -24,6 +24,7 @@ export const UI = {
   place: b('You are at', 'คุณอยู่ที่'), talkTo: b('Talk to ', 'คุยกับ'), travel: b('Travel', 'เดินทาง'), tasks: b('Tasks from people', 'ภารกิจจากผู้คน'),
   noTasks: b('No tasks yet. Ask the people you meet.', 'ยังไม่มีภารกิจ ลองถามผู้คนที่พบ'), visited: b('Places visited', 'สถานที่ที่ไปมาแล้ว'), tooYoung: b('Too young to travel alone', 'ยังเด็กเกินกว่าจะเดินทางคนเดียว'),
   locked: b('locked', 'ยังไปไม่ได้'), ready: b('ready', 'พร้อมส่ง'), pickPlace: b('Pick a place', 'เลือกสถานที่'),
+  typeHere: b('Or type your own answer…', 'หรือพิมพ์คำตอบของคุณเอง…'), sayIt: b('Say it', 'พูด'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
@@ -58,6 +59,7 @@ export const GUIDE = b(
 <h4>The world and its people</h4>
 <p>The land has 54 places in ten regions: villages and the capital of the Central Plains, ten sects (สำนัก) in the Sect Mountains, deep forests, high peaks, a neon megacity, the coast, the desert, haunted lands, the Castle of the Dark Lord and the Heavenly Realm. From age 12 you can travel for a little jade. Some places open only when you are older or stronger.</p>
 <p>Every place has someone to meet. Tap Talk to meet them, or wait and they will come to you. They can teach you an art, sell you goods, heal you, offer a bounty, or give you a task. Tasks ask you to carry a letter to another place, raise a stat, win rolls, or bring jade. Finish one for jade and a reward that fits the giver. You can carry three tasks at once.</p>
+<p>Choose Talk to chat. You get 3 to 5 replies, and when they ask you something (your name, what you seek, a riddle) you can also type your own answer, in English or Thai. People remember you: be kind and they become friends, pay more for tasks and may give you a gift. Mock them and they stop giving you work.</p>
 <h4>Corruption</h4>
 <p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
 <h4>Money</h4>
@@ -75,6 +77,7 @@ export const GUIDE = b(
 <h4>โลกและผู้คน</h4>
 <p>แผ่นดินนี้มี 54 สถานที่ใน 10 ภูมิภาค ทั้งหมู่บ้านและเมืองหลวงแห่งที่ราบภาคกลาง สำนักสิบแห่งบนเทือกเขาสำนัก ป่าลึก ยอดเขาสูง มหานครนีออน ชายฝั่ง ทะเลทราย ดินแดนผีสิง ปราสาทจอมมาร และแดนสวรรค์ เมื่ออายุ 12 ปีคุณเดินทางได้โดยเสียหยกเล็กน้อย บางแห่งจะเปิดเมื่อคุณโตขึ้นหรือแข็งแกร่งขึ้น</p>
 <p>ทุกสถานที่มีผู้คนให้พบ แตะ "คุยกับ" เพื่อพบพวกเขา หรือรอให้พวกเขามาหาคุณเอง พวกเขาสอนวิชา ขายของ รักษาโรค ให้งานล่าค่าหัว หรือมอบภารกิจ ภารกิจมีทั้งนำจดหมายไปส่งอีกที่ เพิ่มค่าสถานะ ทอยชนะ หรือนำหยกมาให้ ทำสำเร็จจะได้หยกและรางวัลตามแบบของผู้ให้ภารกิจ รับภารกิจได้พร้อมกันสามอย่าง</p>
+<p>เลือก "พูดคุย" เพื่อสนทนา คุณจะมีคำตอบให้เลือก 3 ถึง 5 แบบ และเมื่อเขาถามคุณ (ชื่อ สิ่งที่แสวงหา หรือปริศนา) คุณพิมพ์ตอบเองได้ทั้งภาษาไทยและอังกฤษ ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้ ถ้าเยาะเย้ย เขาจะเลิกให้งานคุณ</p>
 <h4>ความมืด</h4>
 <p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
 <h4>การเงิน</h4>

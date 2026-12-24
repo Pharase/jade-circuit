@@ -16,6 +16,7 @@ import { currentQuest } from './quests.js';
 import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
 import { canGo, questText, questReady } from './npcs.js';
 import { openNpc, goTo } from './map.js';
+import { asking, typedAnswer } from './dialogue.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
@@ -80,9 +81,14 @@ export function refresh() {
       const odds = c.T > 0 ? (c.stat ? T(STAT_NAMES[c.stat]) + ' +' + bo : T(UI.luck)) + ' · ' + T(UI.need) + ' ' + c.T + ' · <em class="' + (p < 0.4 ? 'low' : '') + '">' + pct(p) + '</em> · ' : '';
       return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + '<span>' + odds + T(c.info || '') + '</span></button>';
     }).join('');
+    const ask = G.mode === 'decide' && asking(ev);
+    if (!!$('askBox').hidden === ask) { $('askBox').hidden = !ask; if (ask) $('askIn').value = ''; }
+    $('askIn').placeholder = L(UI.typeHere); $('askBtn').textContent = L(UI.sayIt);
   } else if (G.mode === 'dead') {
+    $('askBox').hidden = true;
     $('encTitle').textContent = L(UI.endOfLife); $('encText').textContent = L(UI.storyWritten); $('acts').innerHTML = '';
   } else {
+    $('askBox').hidden = true;
     $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); $('acts').innerHTML = '';
   }
 
@@ -193,6 +199,10 @@ export function initUI() {
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
   $('talkBtn').addEventListener('click', () => { if (G.mode === 'live' && !G.event && G.S.age >= 3) { openNpc(); refresh(); } });
   $('goSel').addEventListener('change', () => refresh());
+  $('askBox').addEventListener('submit', ev => {
+    ev?.preventDefault?.();
+    if (G.mode === 'decide' && G.event && typedAnswer(G.event, $('askIn').value)) { $('askIn').value = ''; G.wait = 0; refresh(); }
+  });
   $('goBtn').addEventListener('click', () => { const to = $('goSel').value; if (to && goTo(to)) { $('goSel').value = ''; refresh(); } });
   $('titleBtn').addEventListener('click', () => { $('menuModal').classList.remove('on'); toTitle(); });
   $('overTitle').addEventListener('click', () => { $('over').classList.remove('on'); toTitle(); });
