@@ -10,6 +10,8 @@ import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, speciesName, BLO
 import { WEAPONS } from './weapons.js';
 import { CURSES, curseRoll, curseYears, mortalBound } from './curses.js';
 import { DREAMS, snapshot, spiritWear, naturalSpan, despairChance } from './dreams.js';
+import { rivalYear } from './rivals.js';
+import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
@@ -326,7 +328,8 @@ export function yearTick() {
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
-  if (S.auto) autoInventory(S);
+  if (S.auto || (S.habits || {}).shop === 'auto') { autoShop(S); autoInventory(S); }
+  for (const n of rivalYear(S)) if (Math.random() < 0.6) say(n);
   checkQuest();
   checkAchievements();
   if (S.health <= 0) die(b('Old age caught up with you.', 'ความชราตามทันคุณ'));

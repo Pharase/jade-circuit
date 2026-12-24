@@ -5,7 +5,10 @@
 // You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
 // To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
 import { G, say } from './state.js';
-import { add, health, moreYears, corrupt, jade, liftCurse, spirit, STAT_NAMES } from './status.js';
+import { add, health, moreYears, corrupt, jade, liftCurse, spirit, train, STAT_NAMES } from './status.js';
+import { SKILLS } from './skills.js';
+import { naturalSpan } from './dreams.js';
+import { speciesYears } from './species.js';
 import { PLACE } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
@@ -27,8 +30,10 @@ export const INV = {
   nanoShot: P('Nano repair shot', 'เข็มซ่อมแซมนาโน', 'Full health', 'สุขภาพเต็ม', 40, 3, () => health(100)),
   peach: P('Peach of long life', 'ลูกท้ออายุวัฒนะ', '+8 years of life', 'อายุขัย +8 ปี', 90, 5, () => moreYears(8, b('The peach tastes of spring. You feel years return.', 'ลูกท้อมีรสแห่งฤดูใบไม้ผลิ คุณรู้สึกถึงอายุที่กลับคืนมา'))),
   exorcism: P('Exorcism scroll', 'คัมภีร์ขับไล่', 'Breaks your newest curse', 'ถอนคำสาปล่าสุดของคุณ', 70, 3, () => { const c = G.S.curses || []; if (c.length) liftCurse(c[c.length - 1]); else say(b('The scroll finds no curse to burn.', 'คัมภีร์ไม่พบคำสาปให้เผาผลาญ')); }),
-  joyPill: P('Joy pill', 'ยาแห่งความสุข', '+15 spirit', '+15 จิตใจ', 30, 2, () => spirit(15)),
-  heartLantern: P('Heart lantern', 'โคมหัวใจ', '+35 spirit', '+35 จิตใจ', 80, 4, () => spirit(35)),
+  longPill: P('Long-life pill', 'ยาอายุยืน', '+5 years of life', 'อายุขัย +5 ปี', 150, 4, () => moreYears(5)),
+  marrowPill: P('Marrow-washing pill', 'ยาล้างไขกระดูก', '+2 Body, +2 Qi', '+2 กาย +2 ปราณ', 70, 3, () => { add('body', 2); add('qi', 2); }),
+  joyPill: P('Joy pill', 'ยาแห่งความสุข', '+15 spirit', '+15 จิตใจ', 30, 2, () => spirit(15 * joyFades())),
+  heartLantern: P('Heart lantern', 'โคมหัวใจ', '+35 spirit', '+35 จิตใจ', 80, 4, () => spirit(35 * joyFades())),
   // gear
   silkRobe: E('Silk robe', 'ชุดผ้าไหม', 'armor', { charm: 1 }, 20, 1),
   leather: E('Leather jerkin', 'เสื้อหนัง', 'armor', { body: 1 }, 20, 1),
@@ -55,6 +60,11 @@ export const INV = {
   dragonPearl: T('Dragon pearl', 'ไข่มุกมังกร', 120, 4),
   starIron: T('Star iron', 'เหล็กดารา', 160, 5),
 };
+// Joy from pills and lanterns fades over the centuries past your natural span: little feels new after a thousand years
+const joyFades = () => { const S = G.S, past = Math.max(0, S.age - naturalSpan(S, speciesYears)); return Math.max(0.25, 1 - past / 1500); };
+// Arts manuals: reading one is a lesson in that art (your comprehension decides how far it takes you)
+const MANUAL = { ironBody: 2, cloudStep: 2, flowingPalm: 3, nineDragons: 4, swordHeart: 3, turtleBreath: 2, arcaneSight: 3, necromancy: 3, silverTongue: 2, hackDeck: 3, nanoReflex: 4, xianArt: 5, heartDevour: 4 };
+for (const [art, tier] of Object.entries(MANUAL)) INV['book_' + art] = { kind: 'potion', art, name: cat(b('Manual: ', 'คัมภีร์: '), SKILLS[art].name), desc: cat(b('A lesson in ', 'บทเรียนวิชา'), SKILLS[art].name), value: 35 * tier, tier: tier + 1, market: true, use: () => train(art) };
 
 // What each region tends to give
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -76,7 +86,7 @@ const worth = id => Object.values(INV[id]?.bonus || {}).reduce((a, v) => a + v, 
 // A random find that fits where you are
 export function findLoot(S = G.S, tierBoost = 0) {
   const t = Math.min(5, placeTier(S) + tierBoost);
-  const pool = Object.keys(INV).filter(k => INV[k].tier <= t && INV[k].tier >= t - 2);
+  const pool = Object.keys(INV).filter(k => !INV[k].market && INV[k].tier <= t && INV[k].tier >= t - 2);
   const weighted = pool.flatMap(k => Array(INV[k].kind === 'treasure' ? 3 : INV[k].kind === 'potion' ? 3 : 1).fill(k));
   return gain(pick(weighted));
 }
@@ -118,6 +128,7 @@ export function autoInventory(S = G.S) {
     if (id === 'nanoShot' && S.health < 35) use(id);
     if (id === 'calmTea' && S.corruption > 50 && S.path !== 'demonic') use(id);
     if (id === 'joyPill' && (S.spirit ?? 70) < 55) use(id);
+    if (INV[id].art && (S.skills[INV[id].art] || 0) < 5) use(id);
     if (id === 'heartLantern' && (S.spirit ?? 70) < 40) use(id);
     if (id === 'memoryLocket' && !S.gear.charm) wear(id);
     if (['sagePill', 'spiritPill', 'tigerBone', 'roseDew', 'peach'].includes(id)) use(id);

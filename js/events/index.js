@@ -12,5 +12,6 @@ import kin from './kin.js';
 import undead from './undead.js';
 import curses from './curses.js';
 import dreams from './dreams.js';
+import world from './world.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams, ...world];

@@ -13,6 +13,8 @@ import { SCHOOLS, comprehension, grade } from './skills.js';
 import { CURSES } from './curses.js';
 import { DREAMS } from './dreams.js';
 import { KINDS, TRAITS, persona } from './habits.js';
+import { hasMarket, hasBlack, marketStock, blackStock, buy } from './market.js';
+import { power, RIVAL_PATH } from './rivals.js';
 import { WEAPONS } from './weapons.js';
 import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
@@ -163,6 +165,11 @@ export function refresh() {
   $('gearTxt2').textContent = $('gearTxt').textContent;
   setList('weaponAll', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' + (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
   setList('gearAll', invItems.filter((_, i) => INV[have[i]].kind === 'gear'), '');
+  // market buttons and the rivals page
+  $('marketBtn').hidden = !hasMarket(S); $('blackBtn').hidden = !hasBlack(S);
+  const you = power(S);
+  setList('rivalList', (S.rivals || []).map(r => '<div class="ach' + (r.alive ? ' got' : '') + '"><b>' + esc(r.name) + ' · ' + T(SPECIES[r.species].name) + ' ' + T(RIVAL_PATH[r.path]) + '</b><small>' + (r.alive ? T(UI.alive) + ' · ' + T(r.power > you + 20 ? UI.stronger : r.power < you - 20 ? UI.weaker : UI.even) : T(UI.diedAt) + ' ' + r.died) + '</small></div>'), '<p class="sub">' + T(UI.noRivals) + '</p>');
+  if ($('shopModal').classList.contains?.('on')) drawShop();
   setList('jobList', (S.jobLog || []).slice().reverse().map(j => '<div class="ach got"><b>' + T(JOBS[j.job].name) + ' · ' + T(JOBS[j.job].ranks[Math.min(j.rank, 3)]) + '</b><small>' + T(UI.ageWord) + ' ' + j.from + '–' + (j.to ?? T(UI.now)) + '</small></div>'), '<p class="sub">' + T(UI.noJobsYet) + '</p>');
   $('jobTxt').textContent = S.job ? L(jobRank(S)) : L(UI.noJob);
   $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
@@ -217,7 +224,7 @@ export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '
 
 // ---- the bottom nav: one panel at a time ----
 let tab = 'play', lastEv = null, questOpen = false;
-const TAB_LISTS = { play: ['acts'], world: ['tasks'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log', 'habitBox'] };
+const TAB_LISTS = { play: ['acts'], world: ['tasks', 'rivalList'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log', 'habitBox'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
   // single lines that must not be cut: shrink their text until they fit
@@ -254,6 +261,15 @@ export function runQueue() {
   if (busyNow() || !G.queue?.length) return;
   const q = G.queue.shift(); q.fn();
 }
+// ---- markets: a popup listing what is for sale here ----
+let shopBlack = false;
+function drawShop() {
+  const S = G.S, stock = shopBlack ? blackStock(S) : marketStock(S);
+  $('shopTitle').textContent = L(shopBlack ? UI.blackMarket : UI.market);
+  $('shopNote').textContent = L(shopBlack ? UI.blackNote : UI.marketNote) + ' ' + L(UI.yourJade) + ': ' + S.jade;
+  setList('shopList', stock.map(x => '<div class="it"><p><b>' + T(INV[x.id].name) + '</b><small>' + T(itemInfo(x.id)) + '</small></p><span><button data-buy="' + x.id + '" data-price="' + x.price + '"' + (S.jade < x.price || G.mode === 'dead' ? ' disabled' : '') + '>' + T(UI.buy) + ' ' + x.price + '</button></span></div>'));
+}
+function openShop(black) { shopBlack = black; drawShop(); MODAL_LISTS.shopModal = ['shopList']; $('shopModal').classList.add('on'); fit($('shopModal').querySelector?.('.mbox'), ['shopList']); }
 // A popup pauses the game (see game.js) and fits its list into pages
 const MODAL_LISTS = {};
 function openModal(id, lists) { MODAL_LISTS[id] = lists; refresh(); $(id).classList.add('on'); fit($(id).querySelector?.('.mbox'), lists); }
@@ -368,6 +384,9 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('marketBtn').addEventListener('click', () => openShop(false));
+  $('blackBtn').addEventListener('click', () => openShop(true));
+  $('shopList').addEventListener('click', ev => { const bt = ev.target.closest('[data-buy]'); if (!bt) return; buy(bt.dataset.buy, +bt.dataset.price, shopBlack); drawShop(); refresh(); });
   $('seeGearBtn').addEventListener('click', () => openModal('gearModal', ['weaponAll', 'gearAll']));
   $('jobHistBtn').addEventListener('click', () => openModal('jobModal', ['jobList']));
   $('weaponAll').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) { equip(bt.dataset.w); refresh(); } });

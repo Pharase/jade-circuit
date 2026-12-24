@@ -39,6 +39,7 @@
 <div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="invModal"><div class="mbox"><h3 data-i18n="inventory"></h3><p class="note" id="invCount2"></p><div class="inv" id="invAll"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="gearModal"><div class="mbox"><h3 data-i18n="equipment"></h3><p class="kv"><span data-i18n="worn"></span>: <b id="gearTxt2"></b></p><h3 data-i18n="weapon"></h3><div class="chips" id="weaponAll"></div><div class="inv" id="gearAll"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="shopModal"><div class="mbox"><h3 id="shopTitle"></h3><p class="note" id="shopNote"></p><div class="inv" id="shopList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="jobModal"><div class="mbox"><h3 data-i18n="jobHistory"></h3><div class="achs" id="jobList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="menuModal"><div class="mbox menu-box">
   <h3 data-i18n="menu"></h3>
@@ -86,13 +87,16 @@
       <p class="lastlog" id="lastLog"></p>
     </div>
     <div class="tab" data-tab="world">
-      <div class="subnav"><button data-sub="here" class="on" data-i18n="subHere"></button><button data-sub="tasks" data-i18n="tasks"></button></div>
+      <div class="subnav"><button data-sub="here" class="on" data-i18n="subHere"></button><button data-sub="tasks" data-i18n="tasks"></button><button data-sub="rivals" data-i18n="rivals"></button></div>
       <div class="sub on" data-sub="here">
       <button class="quest" id="questBox2" type="button"><i class="qarrow"></i><span data-i18n="quest"></span> <small id="questStep2"></small><b id="questTxt2"></b></button>
       <p class="kv"><span data-i18n="place"></span>: <b id="placeTxt"></b> <small id="regionTxt"></small></p>
-      <div class="row"><button id="talkBtn"></button></div>
+      <div class="row"><button id="talkBtn"></button><button id="marketBtn" data-i18n="market"></button><button id="blackBtn" data-i18n="blackMarket"></button></div>
       <div class="row travel"><select id="goSel" aria-label="Destination"></select><button id="goBtn"></button></div>
       <p class="note" id="visitedTxt"></p>
+      </div>
+      <div class="sub" data-sub="rivals">
+      <div class="achs" id="rivalList"></div>
       </div>
       <div class="sub" data-sub="tasks">
       <ul class="tasks" id="tasks"></ul>
