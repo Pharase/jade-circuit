@@ -277,7 +277,7 @@ function showDeath(text) {
   $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.' + (S.flags.rank === 1 ? ' ' + L(UI.newBest) : S.flags.rank ? ' ' + L(UI.placeN) + S.flags.rank + '.' : '');
   setList('story', S.story.slice(-12).reverse().map(t => '<li>' + T(t) + '</li>'));
   $('over').classList.add('on');
-  fit($('over'), ['story']);
+  fit($('over').querySelector('.obox'), ['story']);
 }
 
 // ---- the queue: what you tap while a decision is open waits and runs once you are free ----
