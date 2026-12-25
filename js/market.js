@@ -6,6 +6,7 @@
 import { G, say } from './state.js';
 import { jade, curse } from './status.js';
 import { INV, gain, invCount, INV_MAX, wornWith } from './inventory.js';
+import { cursePrice } from './curses.js';
 import { PLACE } from './world.js';
 import { b, cat } from './i18n.js';
 
@@ -35,10 +36,11 @@ export const hasMarket = S => S.age >= 10 && !!STOCK[region(S)];
 export const hasBlack = S => S.age >= 16 && (BLACK_AT.includes(S.place) || ['dark', 'haunt'].includes(region(S)));
 export function marketStock(S = G.S) {
   const r = region(S), list = STOCK[r] || STOCK.plains;
-  return seeded(list, S.place + ':' + Math.floor(S.age / 4), 6).filter(k => INV[k]).map(k => ({ id: k, price: Math.round(INV[k].value * (MARKUP[r] || 1.2)) }));
+  // myth and impossible things are never sold in a market
+  return seeded(list.filter(k => INV[k]?.tier < 5), S.place + ':' + Math.floor(S.age / 4), 6).filter(k => INV[k]).map(k => ({ id: k, price: Math.round(INV[k].value * (MARKUP[r] || 1.2) * cursePrice(S)) }));
 }
 export function blackStock(S = G.S) {
-  return seeded(BLACK, 'black:' + S.place + ':' + Math.floor(S.age / 3), 4).filter(k => INV[k]).map(k => ({ id: k, price: Math.round(INV[k].value * 0.75) }));
+  return seeded(BLACK.filter(k => INV[k]?.tier < 5), 'black:' + S.place + ':' + Math.floor(S.age / 3), 4).filter(k => INV[k]).map(k => ({ id: k, price: Math.round(INV[k].value * 0.75 * cursePrice(S)) }));
 }
 // On auto: now and then buy what you need here (low spirit, a manual for an art you have, long life)
 export function autoShop(S = G.S) {

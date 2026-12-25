@@ -12,11 +12,14 @@ import { b, cat } from '../i18n.js';
 const region = S => PLACE[S.place]?.region;
 const CITY = ['plains', 'neon', 'coast', 'sects'];
 const MONSTERS = [b('a horned ogre', 'ยักษ์มีเขา'), b('a nine-headed serpent', 'งูเก้าหัว'), b('a pack of ghost wolves', 'ฝูงหมาป่าผี'), b('a rogue war drone', 'โดรนสงครามคลั่ง'), b('a giant centipede', 'ตะขาบยักษ์'), b('a stone golem', 'โกเลมหิน')];
+const fmt = n => Math.round(n).toLocaleString('en-US');
+// Myth and impossible things only ever change hands here, for a fortune
+const auctionPrice = id => { const I = INV[id]; return I.tier >= 6 ? 1e12 + Math.round(Math.random() * 9) * 1e11 : I.tier === 5 ? 5e9 + Math.round(Math.random() * 5) * 1e9 : Math.round(I.value * 0.8 * (I.tier >= 4 ? 3 : 1)); };
 const AUCTION = ['heavenCrown', 'dragonScale', 'starSeal', 'cloudRobe', 'longPill', 'heartLantern', 'memoryLocket', 'book_xianArt', 'book_nineDragons', 'dragonPearl'];
 
 export default [
   {
-    id: 'monster_sighting', age: [14, 99999], repeat: true, gap: 6, weight: 1.6, sprite: 'boss', scene: 'bamboo',
+    id: 'monster_sighting', age: [14, 99999], repeat: true, gap: 6, weight: 1.6, lure: true, sprite: 'boss', scene: 'bamboo',
     when: S => CITY.includes(region(S)),
     title: S => (S.flags.monster = Math.floor(Math.random() * MONSTERS.length), b('A monster near the city', 'ปีศาจใกล้เมือง')),
     text: S => cat(b('Travellers say ', 'นักเดินทางเล่าว่า'), MONSTERS[S.flags.monster || 0], b(' has been seen on the road outside the walls. The magistrate offers a bounty.', ' ปรากฏตัวบนถนนนอกกำแพงเมือง ขุนนางประกาศค่าหัว')),
@@ -27,7 +30,7 @@ export default [
     ],
   },
   {
-    id: 'village_raid', age: [12, 99999], repeat: true, gap: 10, weight: 1.3, sprite: 'boss', scene: 'village',
+    id: 'village_raid', age: [12, 99999], repeat: true, gap: 10, weight: 1.3, lure: true, sprite: 'boss', scene: 'village',
     when: S => ['plains', 'forest', 'coast', 'west'].includes(region(S)) || Math.random() < 0.15,
     title: S => (S.flags.monster = Math.floor(Math.random() * MONSTERS.length), b('The village is attacked!', 'หมู่บ้านถูกโจมตี!')),
     text: S => cat(b('Bells ring in the night. ', 'ระฆังดังกลางดึก '), MONSTERS[S.flags.monster || 0], b(' is breaking down the gate, and people are screaming.', ' กำลังพังประตูหมู่บ้าน และผู้คนกรีดร้อง')),
@@ -43,13 +46,13 @@ export default [
   {
     id: 'auction', age: [18, 99999], repeat: true, gap: 8, weight: 1.2, sprite: 'merchant', scene: 'market',
     when: S => ['plains', 'neon', 'coast', 'heaven'].includes(region(S)) && S.jade >= 80,
-    title: S => { const id = pick(AUCTION.filter(k => INV[k])), base = Math.round(INV[id].value * 0.8); S.flags.auction = { id, bid: base, round: 0 }; return b('An auction', 'การประมูล'); },
-    text: S => { const a = S.flags.auction, r = livingRivals(S)[0]; return cat(b('The auctioneer lifts the cloth: ', 'ผู้ดำเนินการประมูลเปิดผ้าคลุม: '), INV[a.id].name, b('. Bidding opens at ', ' เปิดประมูลที่ '), String(a.bid), b(' jade.', ' หยก'), r ? cat(b(' Across the hall you see your old rival ', ' อีกฟากห้องคุณเห็นคู่แข่งเก่า '), r.name, '.') : ''); },
+    title: S => { const id = pick(AUCTION.filter(k => INV[k])), base = auctionPrice(id); S.flags.auction = { id, bid: base, round: 0 }; return b('An auction', 'การประมูล'); },
+    text: S => { const a = S.flags.auction, r = livingRivals(S)[0]; return cat(b('The auctioneer lifts the cloth: ', 'ผู้ดำเนินการประมูลเปิดผ้าคลุม: '), INV[a.id].name, b('. Bidding opens at ', ' เปิดประมูลที่ '), fmt(a.bid), b(' jade.', ' หยก'), r ? cat(b(' Across the hall you see your old rival ', ' อีกฟากห้องคุณเห็นคู่แข่งเก่า '), r.name, '.') : ''); },
     choices: S => { const a = S.flags.auction || { id: 'longPill', bid: 100, round: 0 }, next = Math.round(a.bid * 1.25); return [
-      { label: cat(b('Bid ', 'เสนอ '), String(next), b(' jade', ' หยก')), info: cat(String(next), b(' jade', ' หยก')), need: s => s.jade >= next, keep: a.round < 2, ai: 0.8,
+      { label: cat(b('Bid ', 'เสนอ '), fmt(next), b(' jade', ' หยก')), info: cat(fmt(next), b(' jade', ' หยก')), need: s => s.jade >= next, keep: a.round < 2, ai: 0.8,
         win: () => {
           const rival = livingRivals(S).find(r => r.power > power(S) * 0.8 && Math.random() < 0.45);
-          if (a.round < 2 && rival) { a.bid = Math.round(next * 1.15); a.round++; G.event.text = cat(rival.name, b(' raises to ', ' เสนอเพิ่มเป็น '), String(a.bid), b(' jade and smiles at you.', ' หยกแล้วยิ้มให้คุณ')); return; }
+          if (a.round < 2 && rival) { a.bid = Math.round(next * 1.15); a.round++; G.event.text = cat(rival.name, b(' raises to ', ' เสนอเพิ่มเป็น '), fmt(a.bid), b(' jade and smiles at you.', ' หยกแล้วยิ้มให้คุณ')); return; }
           jade(-next); gain(a.id);
           say(cat(b('Sold, to you! ', 'ขายให้คุณ! '), INV[a.id].name));
         } },

@@ -212,7 +212,7 @@ export function npcEvent(id, arriving = false) {
   };
   rememberVisit(p, G.S);
   const t = tier(id), kind = n.role === 'smith' ? ['gear'] : n.role === 'healer' ? ['potion'] : ['potion', 'gear'];
-  const wares = Object.keys(INV).filter(k => kind.includes(INV[k].kind) && INV[k].tier <= t + 1 && INV[k].tier >= t - 1).sort(() => Math.random() - 0.5).slice(0, 2);
+  const wares = Object.keys(INV).filter(k => kind.includes(INV[k].kind) && INV[k].tier <= Math.min(4, t + 1) && INV[k].tier >= t - 1).sort(() => Math.random() - 0.5).slice(0, 2);
   return { def, goods, arms, wares };
 }
 

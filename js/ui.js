@@ -3,8 +3,9 @@
 import { G, randomName, say } from './state.js';
 import { DICE, DIE_COST, VERSION } from './config.js';
 import { ITEMS } from './items.js';
-import { chance, faces } from './dice.js';
-import { choicesFor } from './map.js';
+import { chance, scaleB } from './dice.js';
+import { rollDie } from './curses.js';
+import { choicesFor, dieScale } from './map.js';
 import { pastNatural, lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
@@ -102,10 +103,10 @@ export function refresh() {
   $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
-    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
+    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + scaleB(statBonus(k), S) + ' ' + T(UI.toRolls) + '</small></div>').join('');
   $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>').join('');
   $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0);
-    return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: +' + tot + ' = ' + fromS + ' ' + T(UI.fromStat) + ' + ' + fromG + ' ' + T(UI.fromGear) + ' + ' + (tot - fromS - fromG) + ' ' + T(UI.fromArts) + '</p>'; }).join('');
+    return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: +' + tot + ' = ' + fromS + ' ' + T(UI.fromStat) + ' + ' + fromG + ' ' + T(UI.fromGear) + ' + ' + (tot - fromS - fromG) + ' ' + T(UI.fromArts) + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = +' + scaleB(tot, S) : '') + '</p>'; }).join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
@@ -116,7 +117,7 @@ export function refresh() {
       // a choice shows only what it asks of you: the stat it rolls on, and the jade it costs. No hint of the result.
       const ok = !c.need || c.need(S);
       const roll = c.T > 0 ? T(UI.rollWord).replace('{s}', c.stat ? T(STAT_NAMES[c.stat]) : T(UI.luck)) : '';
-      const cost = (L(c.info || '').match(/(\d+)\s*(jade|หยก)/) || [])[1];
+      const cost = (L(c.info || '').match(/(\d[\d,]*)\s*(jade|หยก)/) || [])[1];
       const needs = [roll, cost ? cost + ' ' + T(UI.jade) : ''].filter(Boolean).join(' · ');
       return '<button data-i="' + i + '"' + (G.mode !== 'decide' || !ok ? ' disabled' : '') + '>' + T(c.label) + (needs ? '<span>' + needs + '</span>' : '') + '</button>';
     }));
@@ -211,14 +212,17 @@ export function refresh() {
   $('jobXpRow').style.display = S.job ? '' : 'none';
   $('jobXpTxt').textContent = S.job ? (S.jobRank >= 3 ? L(UI.topRank) : Math.floor(S.jobXp) + '/' + PROMOTE_AT[S.jobRank] + ' → ' + L(JOBS[S.job].ranks[S.jobRank + 1])) : '';
   $('quitBtn').disabled = !S.job || G.mode === 'dead';
-  $('incTxt').textContent = '+' + income(S); $('upTxt').textContent = '−' + upkeep(S);
-  $('bankTxt').textContent = S.bank;
-  $('depBtn').disabled = S.jade < 20 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
+  const inc = income(S), up = upkeep(S), net = inc - up;
+  $('incTxt').textContent = '+' + inc; $('upTxt').textContent = '−' + up; $('cashTxt').textContent = S.jade.toLocaleString('en-US');
+  $('netTxt').textContent = (net >= 0 ? '+' : '−') + Math.abs(net); $('netTxt').className = net >= 0 ? 'pos' : 'neg';
+  $('bankTxt').textContent = S.bank.toLocaleString('en-US');
+  $('depBtn').disabled = S.jade < 1 || G.mode === 'dead'; $('depAllBtn').disabled = S.jade < 1 || G.mode === 'dead'; $('wdAllBtn').disabled = S.bank <= 0 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
 
-  $('ladder').innerHTML = DICE.map((d, i) => '<span class="' + (i <= S.die ? 'have' : '') + '" title="1-' + faces(d) + '">d' + d + '</span>').join('');
+  const rd = rollDie(S);
+  $('ladder').innerHTML = DICE.map((d, i) => i === 0 && rd > 0 ? '' : '<span class="' + (i <= S.die ? 'have' : '') + (i === rd && rd !== S.die ? ' cursed' : '') + '">d' + d + '</span>').join('');
   const nd = S.die + 1;
-  $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' (1-' + faces(DICE[nd]) + ') · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
-  $('dieReach').textContent = L(UI.dieNow) + ' d' + DICE[S.die] + ': 1-' + faces(DICE[S.die]);
+  $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
+  $('dieReach').textContent = L(UI.dieNow) + ' d' + DICE[S.die] + (rd !== S.die ? ' (' + L(UI.cursedTo) + ' d' + DICE[rd] + ')' : '') + ' · ' + L(UI.targetsX) + ' ×' + dieScale(S).toFixed(1);
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
   $('auto').textContent = L(UI.allAuto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
   $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
@@ -464,6 +468,7 @@ export function initUI() {
   $('wdBtn').addEventListener('click', () => withdraw(amt()));
   $('depAllBtn').addEventListener('click', () => deposit());
   $('wdAllBtn').addEventListener('click', () => withdraw());
+  document.querySelector?.('.amtrow')?.addEventListener('click', ev => { const bt = ev.target.closest('[data-amt]'); if (bt) $('bankAmt').value = bt.dataset.amt; });
   $('upDie').addEventListener('click', () => {
     const S = G.S, nd = S.die + 1;
     if (nd < DICE.length && S.jade >= DIE_COST[nd]) { S.jade -= DIE_COST[nd]; S.die = nd; refresh(); }

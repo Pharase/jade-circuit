@@ -1,7 +1,7 @@
 // The body and the life: stats, health, sickness, lifespan, paths, forms, corruption,
 // martial arts, weapons, money, quests and death. Events change the life only through these helpers.
 import { G, say, remember } from './state.js';
-import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C, CORRUPTION } from './config.js';
+import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C, CORRUPTION, HARD } from './config.js';
 import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
@@ -326,9 +326,15 @@ export function yearTick() {
   if (G.mode === 'dead') return;
   checkDream();
   // curses bite every year
-  for (const id of S.curses || []) { const y = CURSES[id]?.yearly; if (!y) continue; if (y.health) S.health = clamp(S.health + y.health, 0, 100); if (y.jade) S.jade = Math.floor(S.jade * (1 - y.jade)); if (y.corrupt) S.corruption = clamp(S.corruption + y.corrupt, 0, 100); }
+  for (const id of S.curses || []) {
+    const y = CURSES[id]?.yearly; if (!y) continue;
+    if (y.health) S.health = clamp(S.health + y.health, 0, 100); if (y.jade) S.jade = Math.floor(S.jade * (1 - y.jade)); if (y.corrupt) S.corruption = clamp(S.corruption + y.corrupt, 0, 100);
+    if (y.stats) { const k = pick(Object.keys(S.stats)); S.stats[k] = Math.max(0, S.stats[k] - y.stats); }
+    if (y.spirit) S.spirit = clamp((S.spirit ?? 70) - y.spirit, 0, 100);
+    if (y.forget && Math.random() < y.forget) { const arts = Object.keys(S.skills).filter(a => S.skills[a] > 1); if (arts.length) { const a = pick(arts); S.skills[a]--; say(cat(b('The curse eats at your memory. Your ', 'คำสาปกัดกินความทรงจำ วิชา'), SKILLS[a].name, b(' slips a level.', ' ของคุณถดถอยไปหนึ่งขั้น'))); } }
+  }
   // old age wears the body down
-  const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay();
+  const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay() * HARD.wear;
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
   if (S.auto || (S.habits || {}).shop === 'auto') { autoShop(S); autoInventory(S); }

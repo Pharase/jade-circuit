@@ -3,6 +3,7 @@ import { G, say, remember } from '../state.js';
 import { add, health, jade, corrupt, curse, liftCurse, ageless } from '../status.js';
 import { CURSES, cursed } from '../curses.js';
 import { pick } from '../util.js';
+import { PLACE } from '../world.js';
 import { b, cat } from '../i18n.js';
 
 const at = (...ids) => S => ids.includes(S.place);
@@ -11,6 +12,18 @@ const hex = (ids, why) => () => { const left = fresh(G.S, ids); if (left.length)
 
 export default [
   {
+    id: 'cursed_ground', age: [16, 99999], repeat: true, gap: 30, weight: 0.8, sprite: 'shrine', scene: 'cemetery',
+    when: S => ['haunt', 'dark', 'west', 'forest'].includes(PLACE[S.place]?.region) || Math.random() < 0.05,
+    title: b('A broken shrine', 'ศาลเจ้าที่พังทลาย'),
+    text: b('Off the road stands a shrine split in two. The offerings are rotten, and something under the stone is still angry.', 'ข้างทางมีศาลเจ้าที่แตกเป็นสองซีก ของเซ่นไหว้เน่าเสีย และบางสิ่งใต้หินยังคงโกรธแค้น'),
+    choices: [
+      { label: b('Mend the shrine', 'ซ่อมแซมศาลเจ้า'), check: { stat: 'qi', dc: 'hard' }, ai: 1, risk: 1,
+        win: () => { add('qi', 2); say(b('The anger under the stone settles. You feel lighter.', 'ความโกรธใต้หินสงบลง คุณรู้สึกเบาสบาย')); },
+        lose: hex(['shrunken_fate', 'beggar_luck', 'outcast', 'wasting_body', 'fading_arts', 'beast_lure', 'hollow_heart', 'withering'], b('The stone cracks further, and the anger climbs into you.', 'หินแตกร้าวมากขึ้น และความโกรธก็คืบคลานเข้าสู่ตัวคุณ')) },
+      { label: b('Walk on quickly', 'รีบเดินผ่านไป'), ai: 1.1, win: () => say(b('You do not look back.', 'คุณไม่หันกลับไปมอง')) },
+    ],
+  },
+  {
     id: 'witch_hex', age: [14, 99999], repeat: true, gap: 25, weight: 1.2, sprite: 'mage', scene: 'cemetery',
     when: S => at('rot_swamp', 'ghost_village', 'firefly_marsh', 'old_cemetery', 'lower_slums')(S) || Math.random() < 0.06,
     title: b('The swamp witch', 'แม่มดหนองน้ำ'),
@@ -18,9 +31,9 @@ export default [
     choices: [
       { label: b('Pay her 40 jade', 'จ่ายนาง 40 หยก'), info: b('Safe', 'ปลอดภัย'), need: s => s.jade >= 40, ai: 1.2, win: () => { jade(-40); say(b('She bites the coin and cackles off into the reeds.', 'นางกัดเหรียญแล้วหัวเราะคิกคักหายไปในกอกก')); } },
       { label: b('Talk your way past', 'พูดหว่านล้อมผ่านไป'), info: b('Charm roll · fail and be cursed', 'ทอยเสน่ห์ · พลาดแล้วต้องคำสาป'), check: { stat: 'charm', dc: 'medium' }, ai: 1, risk: 1.2,
-        win: () => { add('charm', 1); say(b('She laughs, pats your cheek and lets you go.', 'นางหัวเราะ ตบแก้มคุณเบา ๆ แล้วปล่อยไป')); }, lose: hex(['black_cat', 'solitude', 'hungry_ghost'], b('The crow screams your name.', 'อีกากรีดร้องชื่อของคุณ')) },
+        win: () => { add('charm', 1); say(b('She laughs, pats your cheek and lets you go.', 'นางหัวเราะ ตบแก้มคุณเบา ๆ แล้วปล่อยไป')); }, lose: hex(['black_cat', 'solitude', 'hungry_ghost', 'beggar_luck', 'shrunken_fate'], b('The crow screams your name.', 'อีกากรีดร้องชื่อของคุณ')) },
       { label: b('Strike her down', 'ฟาดนางให้ล้ม'), info: b('Body roll · a fight with a witch', 'ทอยกาย · สู้กับแม่มด'), check: { stat: 'body', dc: 'hard' }, fight: true, ai: 0.8, risk: 1.8,
-        win: () => { jade(60); corrupt(8); hex(['blood_moon'], b('With her last breath she spits a curse.', 'นางถ่มคำสาปออกมาพร้อมลมหายใจสุดท้าย'))(); }, lose: () => { health(-15); hex(['withering', 'sealed'], b('Her fingers brush your chest and something inside goes grey.', 'นิ้วของนางแตะอกคุณ และบางอย่างข้างในกลายเป็นสีเทา'))(); } },
+        win: () => { jade(60); corrupt(8); hex(['blood_moon'], b('With her last breath she spits a curse.', 'นางถ่มคำสาปออกมาพร้อมลมหายใจสุดท้าย'))(); }, lose: () => { health(-15); hex(['withering', 'sealed', 'fading_arts', 'hollow_heart'], b('Her fingers brush your chest and something inside goes grey.', 'นิ้วของนางแตะอกคุณ และบางอย่างข้างในกลายเป็นสีเทา'))(); } },
     ],
   },
   {
@@ -30,8 +43,8 @@ export default [
     text: b('A crown of green jade lies among old bones, worth a fortune. The bones around it all point away from it, as if they died running.', 'มงกุฎหยกเขียวราคามหาศาลวางอยู่ท่ามกลางกระดูกเก่า กระดูกรอบ ๆ ล้วนชี้ออกห่างจากมัน ราวกับตายขณะกำลังวิ่งหนี'),
     choices: [
       { label: b('Read the signs first', 'อ่านลางก่อน'), info: b('Mind roll · take it safely, or be cursed', 'ทอยปัญญา · หยิบได้อย่างปลอดภัย หรือต้องคำสาป'), check: { stat: 'mind', dc: 'hard' }, ai: 1.3, risk: 1,
-        win: () => { jade(120); say(b('You wrap it in salt and red string. The curse stays in the bones.', 'คุณห่อมันด้วยเกลือและด้ายแดง คำสาปจึงคงอยู่กับกระดูก')); }, lose: () => { jade(120); hex(['hungry_ghost', 'black_cat'], b('The crown is cold in your hands.', 'มงกุฎเย็นเฉียบในมือคุณ'))(); } },
-      { label: b('Grab it and run', 'คว้าแล้ววิ่ง'), info: b('+150 jade and a curse', '+150 หยกพร้อมคำสาป'), ai: 0.6, win: () => { jade(150); hex(['hungry_ghost', 'withering', 'black_cat'], b('Behind you, the bones turn to watch.', 'ข้างหลังคุณ กระดูกหันมามอง'))(); } },
+        win: () => { jade(120); say(b('You wrap it in salt and red string. The curse stays in the bones.', 'คุณห่อมันด้วยเกลือและด้ายแดง คำสาปจึงคงอยู่กับกระดูก')); }, lose: () => { jade(120); hex(['hungry_ghost', 'black_cat', 'outcast', 'wasting_body'], b('The crown is cold in your hands.', 'มงกุฎเย็นเฉียบในมือคุณ'))(); } },
+      { label: b('Grab it and run', 'คว้าแล้ววิ่ง'), info: b('+150 jade and a curse', '+150 หยกพร้อมคำสาป'), ai: 0.6, win: () => { jade(150); hex(['hungry_ghost', 'withering', 'black_cat', 'beast_lure', 'shrunken_fate'], b('Behind you, the bones turn to watch.', 'ข้างหลังคุณ กระดูกหันมามอง'))(); } },
       { label: b('Leave it with the dead', 'ทิ้งไว้กับคนตาย'), info: b('Safe', 'ปลอดภัย'), ai: 1, win: () => add('mind', 1) },
     ],
   },

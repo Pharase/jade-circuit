@@ -1,11 +1,14 @@
 // Dice maths: exact odds for any die and item, and the actual roll.
 import { ITEMS } from './items.js';
+import { DICE, TARGET_POWER } from './config.js';
 
 const cache = new Map();
-// A bigger die reaches further, but its reach grows more slowly than its size:
-// d6 rolls 1-6, d20 rolls 1-15, d100 rolls 1-49. Stats, arts and gear make up the rest.
-export const REACH_POWER = 0.75;
-export const faces = n => (n <= 6 ? n : Math.round(6 * Math.pow(n / 6, REACH_POWER)));
+// Rolls use the whole die. Targets and your stat bonus are set for a d6 and grow with the die you own,
+// more slowly than the die (× (n/6)^TARGET_POWER), so a bigger die helps a little, not a lot.
+// A curse can make you roll a smaller die than the one you own; targets still follow the one you own.
+export const dieScale = S => Math.pow(DICE[S?.die ?? 1] / 6, TARGET_POWER);
+export const scaleT = (T, S) => (T <= 0 ? T : Math.max(1, Math.round(T * dieScale(S))));
+export const scaleB = (v, S) => Math.round(v * dieScale(S));
 
 // All possible final results as [value, probability]
 export function outcomes(n, it) {

@@ -41,7 +41,7 @@ export function fresh({ name, species = 'human' } = {}) {
     form: 'human', corruption: 0, failStreak: 0,
     sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],
     flags: {}, seen: {}, bonusYears: 0,
-    die: 0, bag: { ...START.bag }, sel: null,
+    die: 1, bag: { ...START.bag }, sel: null,
     auto: false, speed: 1,
     log: [], story: [], ending: null,
   };

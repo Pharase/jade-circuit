@@ -3,13 +3,14 @@ import { G } from './state.js';
 import { DICE } from './config.js';
 import { ITEMS } from './items.js';
 import { WEAPONS } from './weapons.js';
-import { chance, faces } from './dice.js';
+import { chance, scaleB } from './dice.js';
+import { rollDie } from './curses.js';
 import { choicesFor } from './map.js';
 import { statBonus, useInstant } from './status.js';
 import { likes } from './habits.js';
 
 export function aiPick() {
-  const S = G.S, n = faces(DICE[S.die]);
+  const S = G.S, n = DICE[rollDie(S)];
   if (S.bag.lotus > 0 && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
   const cs = choicesFor().filter(c => !c.need || c.need(S));
   if (G.event?.def.shop === 'weapons') {
@@ -28,7 +29,7 @@ export function aiPick() {
     let sc;
     if (c.T <= 0) sc = c.ai ?? 0.5;
     else {
-      const p = chance(n, it, c.T - statBonus(c.stat));
+      const p = chance(n, it, c.T - scaleB(statBonus(c.stat), S));
       sc = p * (c.ai ?? 1) - (1 - p) * (c.risk ?? 1);
       if (it) sc -= ITEMS[it].cost * 0.03 * (p > 0.9 ? 3 : 1);
     }

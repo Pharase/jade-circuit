@@ -15,7 +15,8 @@ export function loadSave() {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && d.v === 2) {
       if (!d.diceV && d.die === 5) d.die = 8;   // old saves: d100 moved from slot 5 to slot 8
-      d.diceV = 2;
+      if ((d.diceV || 0) < 3) d.die += 1;   // the d4 was added in front of the d6
+      d.diceV = 3;
       return fixGear(Object.assign(fresh({ species: d.species }), d));
     }
   } catch (e) {}

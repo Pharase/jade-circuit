@@ -2,7 +2,8 @@
 import { habitOn, kindOf, learnFrom } from './habits.js';
 import { G, fresh } from './state.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
-import { roll as rollDice, faces } from './dice.js';
+import { roll as rollDice, scaleB } from './dice.js';
+import { rollDie } from './curses.js';
 import { nextHappening, scheduleNext, yearScale, currentScene } from './map.js';
 import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest, checkAchievements } from './status.js';
 import { aiPick } from './ai.js';
@@ -28,7 +29,7 @@ export function choose(c, it, byHand = false) {
   if (c.T <= 0) { c.win(0); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
-  const n = faces(DICE[S.die]), bonus = statBonus(c.stat), res = rollDice(n, it), total = res.v + bonus;
+  const n = DICE[rollDie(S)], bonus = scaleB(statBonus(c.stat), S), res = rollDice(n, it), total = res.v + bonus;
   G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false };
   G.mode = 'rolling';
   G.hooks.ui();

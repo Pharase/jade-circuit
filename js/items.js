@@ -10,8 +10,8 @@ import { b } from './i18n.js';
 export const ITEMS = {
   pill: {
     tier: 1, name: b('Qi Pill', 'ยาลมปราณ'), cost: 15, desc: b('+3 to the roll', '+3 แต้ม'),
-    value: ([a]) => a + 3,
-    note: ([a]) => b(`Qi Pill: ${a} + 3`, `ยาลมปราณ: ${a} + 3`),
+    value: ([a], n) => a + Math.max(3, Math.round(3 * Math.pow(n / 6, 0.8))),
+    note: ([a], n, v) => b(`Qi Pill: ${a} + ${v - a}`, `ยาลมปราณ: ${a} + ${v - a}`),
   },
   eye: {
     tier: 2, name: b('Cyber Eye', 'ตาไซเบอร์'), cost: 30, desc: b('Roll twice, keep the higher', 'ทอยสองครั้ง เก็บค่าสูง'), rolls: 2,

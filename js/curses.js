@@ -4,6 +4,10 @@
 //   yearly: health, share of jade lost and corruption each year
 //   comp: multiplies your comprehension of every art
 //   mortal: an ageless being grows old and can die of age again
+//   die: your die rolls this many sizes smaller (a d6 becomes a d4)
+//   pay: multiplies your income · price: multiplies what markets charge you
+//   stats: lost from a random stat each year · forget: chance each year to lose a level of an art
+//   lure: how much more often monsters and bosses find you · spiritDrain: spirit lost each year
 // Curses come from events (events/curses.js). Monks, the pure spring and the lotus rebirth break them.
 // To add a curse: add an entry here and give it out with curse('id') in an event.
 import { b } from './i18n.js';
@@ -15,6 +19,13 @@ export const CURSES = {
   blood_moon: { name: b('Blood moon curse', 'คำสาปจันทร์เลือด'), desc: b('Mind rolls −3, the heart darkens every year', 'การทอยปัญญา −3 ใจมืดลงทุกปี'), roll: { mind: -3 }, yearly: { corrupt: 3 } },
   solitude: { name: b('Curse of solitude', 'คำสาปความโดดเดี่ยว'), desc: b('Charm rolls −4', 'การทอยเสน่ห์ −4'), roll: { charm: -4 } },
   sealed: { name: b('Sealed meridians', 'คำสาปผนึกเส้นลมปราณ'), desc: b('Qi rolls −3, half comprehension of every art', 'การทอยปราณ −3 ความเข้าใจในวิชาเหลือครึ่ง'), roll: { qi: -3 }, comp: 0.5 },
+  shrunken_fate: { name: b('Curse of the shrunken fate', 'คำสาปชะตาหด'), desc: b('Your die rolls one size smaller', 'ลูกเต๋าของคุณทอยเล็กลงหนึ่งขนาด'), die: 1 },
+  beggar_luck: { name: b('Beggar\'s luck', 'คำสาปดวงขอทาน'), desc: b('Your income is halved', 'รายได้ของคุณเหลือครึ่งเดียว'), pay: 0.5 },
+  outcast: { name: b('Mark of the outcast', 'ตราผู้ถูกขับไล่'), desc: b('Markets charge you half again as much', 'ตลาดคิดราคาคุณแพงขึ้นครึ่งหนึ่ง'), price: 1.5 },
+  wasting_body: { name: b('Wasting curse', 'คำสาปร่างทรุดโทรม'), desc: b('A stat wastes away every year', 'ค่าสถานะหนึ่งลดลงทุกปี'), yearly: { stats: 1 } },
+  fading_arts: { name: b('Curse of forgetting', 'คำสาปหลงลืม'), desc: b('Your arts slip away over the years, and you learn them more slowly', 'วิชาของคุณค่อย ๆ เลือนหาย และเรียนรู้ได้ช้าลง'), yearly: { forget: 0.15 }, comp: 0.75 },
+  beast_lure: { name: b('Beast-calling curse', 'คำสาปเรียกอสูร'), desc: b('Monsters and bosses find you three times as often', 'ปีศาจและบอสหาคุณเจอบ่อยขึ้นสามเท่า'), lure: 3 },
+  hollow_heart: { name: b('Hollow-heart curse', 'คำสาปใจกลวง'), desc: b('Your spirit drains every year', 'จิตใจของคุณลดลงทุกปี'), yearly: { spirit: 2 } },
   setting_sun: { name: b('Curse of the setting sun', 'คำสาปตะวันลับ'), desc: b('Your endless life ends: you age and can die of old age', 'ชีวิตไร้สิ้นสุดสิ้นลง คุณแก่และตายด้วยความชราได้'), mortal: true },
 };
 
@@ -24,3 +35,9 @@ export const curseRoll = (S, stat) => list(S).reduce((s, id) => s + (CURSES[id].
 export const curseYears = S => list(S).reduce((s, id) => s + (CURSES[id].years || 0), 0);
 export const curseComp = S => list(S).reduce((s, id) => s * (CURSES[id].comp || 1), 1);
 export const mortalBound = S => list(S).some(id => CURSES[id].mortal);
+export const curseDie = S => list(S).reduce((s, id) => s + (CURSES[id].die || 0), 0);
+export const cursePay = S => list(S).reduce((s, id) => s * (CURSES[id].pay || 1), 1);
+export const cursePrice = S => list(S).reduce((s, id) => s * (CURSES[id].price || 1), 1);
+export const curseLure = S => list(S).reduce((s, id) => s * (CURSES[id].lure || 1), 1);
+// The die you actually roll: a curse can shrink it, down to the d4
+export const rollDie = S => Math.max(0, (S.die ?? 1) - curseDie(S));

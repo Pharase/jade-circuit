@@ -2,6 +2,8 @@
 import { habitOn } from './habits.js';
 import { G, say } from './state.js';
 import { W, DC, EVENT_GAP } from './config.js';
+import { scaleT, dieScale } from './dice.js';
+import { curseLure } from './curses.js';
 import { rnd, pickWeighted } from './util.js';
 import { EVENTS } from './events/index.js';
 import { ITEMS } from './items.js';
@@ -14,7 +16,8 @@ import { PLACE, travelCost } from './world.js';
 import { npcEvent, travel, reachable, here } from './npcs.js';
 import { WAYS, startWay } from './longevity.js';
 
-export const dcValue = dc => (typeof dc === 'number' ? dc : DC[dc] ?? 0);
+export const dcValue = dc => scaleT(typeof dc === 'number' ? dc : DC[dc] ?? 0, G.S);
+export { dieScale };
 
 // After age 150 the years pass faster, so very long lives still play at a good pace.
 export const yearScale = age => Math.max(1, age / 150);
@@ -37,7 +40,7 @@ export function pickEvent(S = G.S) {
   const forced = list.find(e => (e.weight || 1) >= 9999);
   if (forced) return forced;
   const p = here(S), local = e => e.scene && (e.scene === p.look.b || p.tags?.includes(e.scene)) ? 2 : 1;
-  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1) * local(e)]))];
+  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1) * (e.lure ? curseLure(G.S) : 1) * local(e)]))];
 }
 
 // Where you live now, when no event sets the scene

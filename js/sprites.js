@@ -205,6 +205,17 @@ Object.assign(SPRITES, {
   werewolf: look('bandit', { b: '#6a6a7a', o: '#4a4a5a', O: '#2a2a38', s: '#9a9aaa', S: '#6a6a7a', e: '#3a3a4a', D: '#f2c14e' }),
   yaoguai: look('bandit', { b: '#7a2a1a', o: '#5a3a1a', O: '#3a240e', s: '#c0703a', S: '#8a4a22', e: '#2a1a0a', D: '#ff4d6d' }),
   darklord: look('boss', { z: '#050002', x: '#4a0810', X: '#8a141c', o: '#1a0204', O: '#0a0002', a: '#ff4d6d', y: '#ff4d6d' }),
+  // field bosses, one look for each land
+  boss_plains: look('boss', { z: '#3a2a14', x: '#7a5a2a', X: '#a8803e', o: '#4a3618', O: '#2a1e0c', a: '#f2c14e', y: '#c9a46a' }),
+  boss_forest: look('boss', { z: '#0e2a14', x: '#2a6a32', X: '#3f8a4a', o: '#1a3a1e', O: '#0e200f', a: '#c8e870', y: '#7a5a2a' }),
+  boss_sects: look('boss', { z: '#202838', x: '#5a6a8a', X: '#8a9ab8', o: '#2a3448', O: '#161c28', a: '#6fa8ff', y: '#e8eef5' }),
+  boss_peaks: look('boss', { z: '#2a3a4a', x: '#a8c8e8', X: '#e0f0ff', o: '#5a7a9a', O: '#34485c', a: '#ffffff', y: '#9fe8ff' }),
+  boss_neon: look('boss', { z: '#14081c', x: '#5a1a6a', X: '#a02ab8', o: '#2a1036', O: '#160820', a: '#ff4dd8', y: '#6fdcff' }),
+  boss_coast: look('boss', { z: '#08202a', x: '#1a5a7a', X: '#2a8ab0', o: '#0e3a4e', O: '#08222e', a: '#7fffd4', y: '#ff9a8a' }),
+  boss_west: look('boss', { z: '#3a2410', x: '#a8743a', X: '#d8a868', o: '#6a4418', O: '#3a240c', a: '#ff8a3a', y: '#f2c14e' }),
+  boss_haunt: look('boss', { z: '#1a1a2a', x: '#5a5a8a', X: '#9a9ac8', o: '#2e2e48', O: '#1a1a2a', a: '#c9f0ff', y: '#9a8aff' }),
+  boss_dark: look('boss', { z: '#0a0006', x: '#3a0a1a', X: '#6a1430', o: '#1a0408', O: '#0a0004', a: '#ff2a4a', y: '#8a0f2a' }),
+  boss_heaven: look('boss', { z: '#3a3014', x: '#d8c070', X: '#fff2b0', o: '#a88a3a', O: '#6a5420', a: '#ffffff', y: '#f2c14e' }),
 });
 
 // Compile each sprite once into a small canvas, plus a white version for hit flashes.

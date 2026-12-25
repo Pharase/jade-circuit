@@ -577,3 +577,22 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .app .tab .meter span,.app .tab .meter b{font-size:13px}
 .yous .kv{text-align:left;margin:4px 0;font-size:13px}
 .yous h4{text-align:left}
+.ladder span.cursed{background:#5a0e18;color:#ff9aa8;border-color:#ff4d6d}
+/* v1.12: Work › Money: three figures on top, then the bank with deposit on the left and withdraw on the right */
+.money3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+.mcard{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;border:1px solid var(--line,#2a3350);background:#0c1322;min-width:0}
+.mcard span{font-size:12px;color:var(--mute)}
+.mcard b{font-size:16px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+.mcard b.pos{color:var(--jade,#3fe0a8)}.mcard b.neg{color:#ff5a5a}
+.mcard small{font-size:11px;color:var(--mute);line-height:1.25}
+.bankbox{border:1px solid var(--line,#2a3350);padding:6px;background:#0a101d}
+.amtrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;margin-bottom:6px}
+.amtrow input{min-width:0;min-height:32px;font-size:14px;padding:2px 8px}
+.amtrow button{min-height:32px;padding:2px 10px;font-size:13px}
+.bank2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bank2>div{display:flex;flex-direction:column;gap:5px}
+.bank2 button{min-height:34px;font-size:13px;padding:3px 6px}
+.bank2 button.dep{border-color:var(--jade,#3fe0a8)}
+.bank2 button.wd{border-color:var(--gold)}
+.amtrow input{background:#141c30;color:var(--ink,#e6f0ff);border:1px solid #3a4870;font-family:inherit}
+.bank2 button,.amtrow button{text-align:center}

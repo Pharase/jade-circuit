@@ -136,10 +136,18 @@
       <div class="row"><button id="quitBtn" data-i18n="quitJob"></button><button id="jobHistBtn" data-i18n="jobHistory"></button></div>
       </div>
       <div class="sub" data-sub="money">
-      <p class="kv"><span data-i18n="income"></span> <b id="incTxt"></b> · <span data-i18n="upkeep"></span> <b id="upTxt"></b> <span data-i18n="perYear"></span></p>
-      <p class="kv"><span data-i18n="bank"></span>: <b id="bankTxt">0</b> <small data-i18n="interest"></small></p>
-      <div class="row bank"><input id="bankAmt" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount" value="20"><button id="depBtn" data-i18n="depositAmt"></button><button id="wdBtn" data-i18n="withdrawAmt"></button></div>
-      <div class="row"><button id="depAllBtn" data-i18n="depositAll"></button><button id="wdAllBtn" data-i18n="withdrawAll"></button></div>
+      <div class="money3">
+        <div class="mcard"><span data-i18n="inHand"></span><b id="cashTxt">0</b></div>
+        <div class="mcard"><span data-i18n="bank"></span><b id="bankTxt">0</b><small data-i18n="interest"></small></div>
+        <div class="mcard"><span data-i18n="perYearH"></span><b id="netTxt">0</b><small><span id="incTxt"></span> <span id="upTxt"></span></small></div>
+      </div>
+      <div class="bankbox">
+        <div class="amtrow"><input id="bankAmt" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount" value="20"><button data-amt="20">20</button><button data-amt="100">100</button><button data-amt="1000">1k</button></div>
+        <div class="bank2">
+          <div><button id="depBtn" class="dep" data-i18n="depositAmt"></button><button id="depAllBtn" class="dep" data-i18n="depositAll"></button></div>
+          <div><button id="wdBtn" class="wd" data-i18n="withdrawAmt"></button><button id="wdAllBtn" class="wd" data-i18n="withdrawAll"></button></div>
+        </div>
+      </div>
       </div>
     </div>
     <div class="tab" data-tab="more">

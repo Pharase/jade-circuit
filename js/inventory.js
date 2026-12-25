@@ -89,7 +89,7 @@ export const INV = {
 const joyFades = () => { const S = G.S, past = Math.max(0, S.age - naturalSpan(S, speciesYears)); return Math.max(0.25, 1 - past / 1500); };
 // Arts manuals: reading one is a lesson in that art (your comprehension decides how far it takes you)
 const MANUAL = { ironBody: 2, cloudStep: 2, flowingPalm: 3, nineDragons: 4, swordHeart: 3, turtleBreath: 2, arcaneSight: 3, necromancy: 3, silverTongue: 2, hackDeck: 3, nanoReflex: 4, xianArt: 5, heartDevour: 4 };
-for (const [art, tier] of Object.entries(MANUAL)) INV['book_' + art] = { kind: 'potion', art, name: cat(b('Manual: ', 'คัมภีร์: '), SKILLS[art].name), desc: cat(b('A lesson in ', 'บทเรียนวิชา'), SKILLS[art].name), value: 35 * tier, tier: tier + 1, market: true, use: () => train(art) };
+for (const [art, tier] of Object.entries(MANUAL)) INV['book_' + art] = { kind: 'potion', art, name: cat(b('Manual: ', 'คัมภีร์: '), SKILLS[art].name), desc: cat(b('A lesson in ', 'บทเรียนวิชา'), SKILLS[art].name), value: 35 * tier, tier: Math.min(4, tier + 1), market: true, use: () => train(art) };
 
 // What each region tends to give
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -111,10 +111,10 @@ const worth = id => Object.values(INV[id]?.bonus || {}).reduce((a, v) => a + v, 
 // A random find that fits where you are
 export function findLoot(S = G.S, tierBoost = 0) {
   const t = Math.min(5, placeTier(S) + tierBoost);
-  // in the far, dangerous places there is a sliver of a chance of something impossible
-  if (t >= 4 && Math.random() < 0.015) return gain(pick(Object.keys(INV).filter(k => INV[k].tier === 6)));
-  const pool = Object.keys(INV).filter(k => !INV[k].market && INV[k].tier <= t && INV[k].tier >= t - 2);
-  const weighted = pool.flatMap(k => Array(INV[k].kind === 'treasure' ? 3 : INV[k].kind === 'potion' ? 3 : 1).fill(k));
+  // the higher the rarity, the rarer the find: each step up is about four times less likely.
+  // Myth and impossible things are never found lying around: only the hardest bosses and deeds give them.
+  const pool = Object.keys(INV).filter(k => !INV[k].market && INV[k].tier <= Math.min(t, 4) && INV[k].tier >= t - 2);
+  const weighted = pool.flatMap(k => Array(Math.max(1, Math.round((INV[k].kind === 'gear' ? 8 : 24) / Math.pow(4, INV[k].tier - 1) * 4))).fill(k));
   return gain(pick(weighted));
 }
 
