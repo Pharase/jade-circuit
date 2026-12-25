@@ -71,6 +71,11 @@ export const INV = {
   rattanShield: E('Rattan shield', 'โล่หวาย', 'left', { body: 1 }, 18, 1),
   ironFan: E('Iron fan', 'พัดเหล็ก', 'left', { charm: 2 }, 55, 2),
   bronzeMirror: E('Bronze demon mirror', 'กระจกทองแดงส่องมาร', 'left', { qi: 2, mind: 1 }, 120, 3),
+  // impossible: almost never found
+  heavenCrown: E('Crown Above the Heavens', 'มงกุฎเหนือฟ้า', 'head', { qi: 5, mind: 5, charm: 3 }, 900, 6),
+  eternalRobe: E('Robe of Ten Thousand Years', 'อาภรณ์หมื่นปี', 'body', { body: 4, qi: 4, mind: 3, charm: 3 }, 900, 6),
+  timeBoots: E('Boots That Outrun Time', 'รองเท้าวิ่งแซงกาลเวลา', 'legs', { qi: 5, body: 4 }, 900, 6),
+  allMirror: E('Mirror of Every Path', 'กระจกส่องทุกมรรคา', 'left', { mind: 5, qi: 5 }, 900, 6),
   // treasures
   pearl: T('Sea pearl', 'ไข่มุกทะเล', 15, 1),
   oldCoin: T('Ancient coin', 'เหรียญโบราณ', 12, 1),
@@ -106,6 +111,8 @@ const worth = id => Object.values(INV[id]?.bonus || {}).reduce((a, v) => a + v, 
 // A random find that fits where you are
 export function findLoot(S = G.S, tierBoost = 0) {
   const t = Math.min(5, placeTier(S) + tierBoost);
+  // in the far, dangerous places there is a sliver of a chance of something impossible
+  if (t >= 4 && Math.random() < 0.015) return gain(pick(Object.keys(INV).filter(k => INV[k].tier === 6)));
   const pool = Object.keys(INV).filter(k => !INV[k].market && INV[k].tier <= t && INV[k].tier >= t - 2);
   const weighted = pool.flatMap(k => Array(INV[k].kind === 'treasure' ? 3 : INV[k].kind === 'potion' ? 3 : 1).fill(k));
   return gain(pick(weighted));

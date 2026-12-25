@@ -4,6 +4,10 @@
 // (see PALETTE in sprites.js: h/H hat, n hat band, r/R robe, g trim, d/D sash, s/S skin, c/C arm, p/P trousers, o hair).
 // To dress a new job or path: add an entry to JOB_WEAR or PATH_WEAR.
 import { kinds } from './species.js';
+import { artOf } from './icons.js';
+const dark = (c, f = 0.4) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f)).toString(16).padStart(2, '0')).join('');
+const gearColor = id => artOf(id)?.[1];
+const HEAD_OF = { helm: 'helmet', crown: 'crown', visor: 'goggles', mask: 'hood', pin: 'topknot' };
 
 const W = (robe, dark, trim, sash, sashD, extra = {}) => ({ r: robe, R: dark, g: trim, d: sash, D: sashD, ...extra });
 const HAIR = { h: '#2a1d1d', H: '#1a1010', n: '#2a1d1d' };   // no hat: a topknot of hair
@@ -46,6 +50,10 @@ const CHROME_SKIN = ['#c9d2e3', '#7d879c'];
 const PATH_HEAD = { cultivator: 'topknot', wizard: 'wizard', scientist: 'goggles', demonic: 'hood' };
 const JOB_HEAD = { guard: 'helmet', official: 'official', merchant: 'cap', innkeeper: 'cap', teacher: 'cap', courier: 'cap', hacker: 'hood', thief: 'hood', assassin: 'hood', engineer: 'goggles', doctor: 'goggles', smith: 'topknot', performer: 'topknot' };
 export function heroHead(S) {
+  // what you wear on your head shows first
+  const hid = S.gear?.head, hs = hid && artOf(hid)?.[0];
+  if (hs && hs !== 'hat') return HEAD_OF[hs] || null;
+  if (hs === 'hat') return null;
   if (S.path === 'cultivator' && S.rank >= 4) return 'crown';
   return PATH_HEAD[S.path] || JOB_HEAD[S.job] || null;
 }
@@ -59,6 +67,11 @@ export function heroWear(S) {
   if (skin) { pal.s = skin[0]; pal.S = skin[1]; }
   // the right arm: bare unless you have cyber parts (or your path built you one)
   if (!(S.cyber > 0) && !(S.path === 'scientist' && S.rank >= 2)) { pal.c = pal.s || '#e9c9a8'; pal.C = pal.S || '#b98d6c'; }
+  // worn gear colours the clothes: body gear the robe, head gear the hat, leg gear the trousers and boots
+  const g = S.gear || {};
+  if (g.body && gearColor(g.body)) { const c = gearColor(g.body); pal.r = c; pal.R = dark(c); }
+  if (g.head && gearColor(g.head)) { const c = gearColor(g.head); pal.h = c; pal.H = dark(c); }
+  if (g.legs && gearColor(g.legs)) { const c = gearColor(g.legs); pal.p = c; pal.P = dark(c); }
   const key = JSON.stringify(pal);
   return { pal, key };
 }

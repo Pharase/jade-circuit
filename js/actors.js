@@ -100,3 +100,18 @@ export function drawEntity(cx, e, t) {
   shadow(cx, x, Math.max(10, w - 2));
   drawSprite(cx, e.sprite, x, GY - float, { alpha, white: A.foeHit > 0 && Math.floor(t * 30) % 2 === 1 });
 }
+
+// The hero standing still, for the equipment screen: same clothes, blood marks and weapon as in the game
+export function drawDoll(cx, S, x, y, t = 0) {
+  const look = heroLook(S);
+  let name = look + '_run1';
+  if (!hasSprite(name)) name = look + '_run0';
+  if (look === 'adult' || look === 'elder') name = withHead(name, heroHead(S));
+  const [, h] = spriteSize(name);
+  const wear = ['lich', 'digital', 'immortal', 'demon', 'chrome'].includes(look) ? null : heroWear(S);
+  shadow(cx, x, 12);
+  drawSprite(cx, name, x, y, { pal: wear?.pal, palKey: wear?.key || '' });
+  if (look !== 'digital') wearOverlay(cx, S, x, y - h, h, t);
+  if (look !== 'lich' && look !== 'digital') for (const k of kinds(S)) for (const mark of [SPECIES[k]?.mark, ...(SPECIES[k]?.marks || [])]) if (mark && MARKS[mark]) MARKS[mark](cx, x, y - h, t, h);
+  if (S.age >= 10 && look !== 'digital') weaponArt(cx, S.weapon, x, y, t);
+}

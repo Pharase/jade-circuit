@@ -12,7 +12,7 @@ import { b, cat } from '../i18n.js';
 const region = S => PLACE[S.place]?.region;
 const CITY = ['plains', 'neon', 'coast', 'sects'];
 const MONSTERS = [b('a horned ogre', 'ยักษ์มีเขา'), b('a nine-headed serpent', 'งูเก้าหัว'), b('a pack of ghost wolves', 'ฝูงหมาป่าผี'), b('a rogue war drone', 'โดรนสงครามคลั่ง'), b('a giant centipede', 'ตะขาบยักษ์'), b('a stone golem', 'โกเลมหิน')];
-const AUCTION = ['dragonScale', 'starSeal', 'cloudRobe', 'longPill', 'heartLantern', 'memoryLocket', 'book_xianArt', 'book_nineDragons', 'dragonPearl'];
+const AUCTION = ['heavenCrown', 'dragonScale', 'starSeal', 'cloudRobe', 'longPill', 'heartLantern', 'memoryLocket', 'book_xianArt', 'book_nineDragons', 'dragonPearl'];
 
 export default [
   {
