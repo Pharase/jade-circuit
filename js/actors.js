@@ -6,6 +6,7 @@ import { lifeStage } from './status.js';
 import { SPECIES, kinds } from './species.js';
 import { heroWear, wearOverlay, heroHead } from './outfit.js';
 import { WEAPONS } from './weapons.js';
+import { MONSTERS } from './monsters.js';
 
 function shadow(cx, x, w) {
   cx.fillStyle = 'rgba(0,0,0,.45)';
@@ -95,12 +96,12 @@ export function drawHero(cx, t, walking) {
 export function drawEntity(cx, e, t) {
   const A = G.anim;
   const dx = Math.round(A.foeHit * 4 + (A.ex || 0));
-  const float = e.sprite === 'orb' ? 10 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'drone' ? 9 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'jiangshi' ? Math.round(Math.abs(Math.sin(t * 4)) * 4) : 0;
+  const float = e.sprite === 'orb' ? 10 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'drone' ? 9 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'jiangshi' ? Math.round(Math.abs(Math.sin(t * 4)) * 4) : MONSTERS[e.sprite]?.float ? 6 + Math.round(Math.sin(t * 3) * 2) : 0;
   const [w] = spriteSize(e.sprite);
   const x = e.x + dx;
   const alpha = e.leaving ? Math.max(0, e.fade ?? 1) : 1;
   shadow(cx, x, Math.max(10, w - 2));
-  drawSprite(cx, e.sprite, x, GY - float, { alpha, white: A.foeHit > 0 && Math.floor(t * 30) % 2 === 1 });
+  drawSprite(cx, e.sprite, x, GY - float, { flip: !!MONSTERS[e.sprite], alpha, white: A.foeHit > 0 && Math.floor(t * 30) % 2 === 1 });
 }
 
 // The hero standing still, for the equipment screen: same clothes, blood marks and weapon as in the game

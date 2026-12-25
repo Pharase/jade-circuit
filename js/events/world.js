@@ -11,7 +11,7 @@ import { b, cat } from '../i18n.js';
 
 const region = S => PLACE[S.place]?.region;
 const CITY = ['plains', 'neon', 'coast', 'sects'];
-const MONSTERS = [b('a horned ogre', 'ยักษ์มีเขา'), b('a nine-headed serpent', 'งูเก้าหัว'), b('a pack of ghost wolves', 'ฝูงหมาป่าผี'), b('a rogue war drone', 'โดรนสงครามคลั่ง'), b('a giant centipede', 'ตะขาบยักษ์'), b('a stone golem', 'โกเลมหิน')];
+import { meetMonster, monName } from '../monsters.js';
 const fmt = n => Math.round(n).toLocaleString('en-US');
 // Myth and impossible things only ever change hands here, for a fortune
 const auctionPrice = id => { const I = INV[id]; return I.tier >= 6 ? 1e12 + Math.round(Math.random() * 9) * 1e11 : I.tier === 5 ? 5e9 + Math.round(Math.random() * 5) * 1e9 : Math.round(I.value * 0.8 * (I.tier >= 4 ? 3 : 1)); };
@@ -19,10 +19,10 @@ const AUCTION = ['heavenCrown', 'dragonScale', 'starSeal', 'cloudRobe', 'longPil
 
 export default [
   {
-    id: 'monster_sighting', age: [14, 99999], repeat: true, gap: 6, weight: 1.6, lure: true, sprite: 'boss', scene: 'bamboo',
+    id: 'monster_sighting', age: [14, 99999], repeat: true, gap: 6, weight: 1.6, lure: true, sprite: S => meetMonster(S, region(S)), scene: 'bamboo',
     when: S => CITY.includes(region(S)),
-    title: S => (S.flags.monster = Math.floor(Math.random() * MONSTERS.length), b('A monster near the city', 'ปีศาจใกล้เมือง')),
-    text: S => cat(b('Travellers say ', 'นักเดินทางเล่าว่า'), MONSTERS[S.flags.monster || 0], b(' has been seen on the road outside the walls. The magistrate offers a bounty.', ' ปรากฏตัวบนถนนนอกกำแพงเมือง ขุนนางประกาศค่าหัว')),
+    title: b('A monster near the city', 'ปีศาจใกล้เมือง'),
+    text: S => cat(b('Travellers say ', 'นักเดินทางเล่าว่า'), monName(S.flags.mon), b(' has been seen on the road outside the walls. The magistrate offers a bounty.', ' ปรากฏตัวบนถนนนอกกำแพงเมือง ขุนนางประกาศค่าหัว')),
     choices: [
       { label: b('Hunt it down', 'ออกล่ามัน'), check: { stat: 'body', dc: 'hard' }, fight: true, ai: 1.2, risk: 1.4,
         win: () => { jade(70); add('body', 2); loot(); say(b('You bring back its head and the bounty.', 'คุณนำหัวของมันกลับมาพร้อมค่าหัว')); }, lose: () => health(-25, b('It nearly tears you apart.', 'มันเกือบฉีกคุณเป็นชิ้น ๆ')) },
@@ -30,10 +30,10 @@ export default [
     ],
   },
   {
-    id: 'village_raid', age: [12, 99999], repeat: true, gap: 10, weight: 1.3, lure: true, sprite: 'boss', scene: 'village',
+    id: 'village_raid', age: [12, 99999], repeat: true, gap: 10, weight: 1.3, lure: true, sprite: S => meetMonster(S, region(S)), scene: 'village',
     when: S => ['plains', 'forest', 'coast', 'west'].includes(region(S)) || Math.random() < 0.15,
-    title: S => (S.flags.monster = Math.floor(Math.random() * MONSTERS.length), b('The village is attacked!', 'หมู่บ้านถูกโจมตี!')),
-    text: S => cat(b('Bells ring in the night. ', 'ระฆังดังกลางดึก '), MONSTERS[S.flags.monster || 0], b(' is breaking down the gate, and people are screaming.', ' กำลังพังประตูหมู่บ้าน และผู้คนกรีดร้อง')),
+    title: b('The village is attacked!', 'หมู่บ้านถูกโจมตี!'),
+    text: S => cat(b('Bells ring in the night. ', 'ระฆังดังกลางดึก '), monName(S.flags.mon), b(' is breaking down the gate, and people are screaming.', ' กำลังพังประตูหมู่บ้าน และผู้คนกรีดร้อง')),
     choices: [
       { label: b('Stand at the gate and fight', 'ยืนหยัดที่ประตูและสู้'), check: { stat: 'body', dc: 'heroic' }, fight: true, ai: 1, risk: 1.8,
         win: () => { jade(40); spirit(15); add('charm', 3); remember(b('You held the gate. The village will tell the story for a hundred years.', 'คุณรักษาประตูไว้ได้ หมู่บ้านจะเล่าเรื่องนี้ไปอีกร้อยปี')); },

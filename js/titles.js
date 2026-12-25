@@ -42,6 +42,7 @@ export const TITLES = {
   nightBlood: t('Child of the Night', 'บุตรแห่งรัตติกาล', S => kinds(S).includes('vampire'), { charm: 3, body: 2 }),
   manyBloods: t('Blood of Many Peoples', 'สายเลือดหลายเผ่า', S => kinds(S).length >= 3, { qi: 3, charm: 2 }),
   bossSlayer: t('Slayer of Great Beasts', 'ผู้สังหารอสูรใหญ่', S => (S.bossKills || 0) >= 5, { body: 4, qi: 2 }),
+  beastScholar: t('Keeper of the Bestiary', 'ผู้บันทึกสัตว์ประหลาด', S => (S.seenMon || []).length >= 40, { lore: 5, mind: 2 }),
   sectMaster: t('Master of a Whole Sect', 'ผู้สำเร็จวิชาทั้งสำนัก', S => Object.values(LADDER).some(l => l.every(id => (S.skills[id] || 0) >= 1)), { body: 2, qi: 2, mind: 2 }),
   sectHeir: t('Heir to a Secret Art', 'ทายาทวิชาลับ', S => Object.values(SECT_SECRET).some(id => S.skills[id] > 0), { qi: 3, charm: 2 }),
   immortalSage: t('Sage of the Immortal Way', 'ปราชญ์แห่งวิถีอมตะ', S => IMMORTAL_ARTS.some(id => (S.skills[id] || 0) >= 3), { qi: 5, mind: 3 }),

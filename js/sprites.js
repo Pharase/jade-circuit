@@ -3,6 +3,7 @@
 // Sprites stand on their bottom-centre pixel. Faces: hero looks right, foes look left.
 // To add a sprite: add an entry to SPRITES, then use its name in foes.js or events.js.
 
+import { MONSTERS } from './monsters.js';
 export const PALETTE = {
   k: '#0b0d17', // outline
   h: '#c9a46a', H: '#8f6f3e', // straw hat
@@ -194,6 +195,7 @@ export const SPRITES = {
 
 // NPCs made from the shapes above with new colours
 const look = (base, pal, edit) => ({ pal: { ...(SPRITES[base].pal || {}), ...pal }, rows: edit ? edit(SPRITES[base].rows) : SPRITES[base].rows });
+for (const [id, m] of Object.entries(MONSTERS)) SPRITES[id] = { pal: m.pal, rows: m.rows };
 Object.assign(SPRITES, {
   guard: look('bandit', { b: '#7d879c', o: '#2b3b5c', O: '#141c30', e: '#c9d2e3', D: '#3fe0a8' }),
   merchant: look('villager', { o: '#1a1010', u: '#b8243e', U: '#7a1428' }),
