@@ -13,6 +13,7 @@ import { drawBackdrop, drawWeather } from './scenery.js';
 import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
+import { updateStory, drawStory, drawStoryText, setAct, endAct } from './story.js';
 import { save, clearSave } from './save.js';
 import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
 import { bossArrives, updateCombat, fightResult, isFight, drawVs, drawVsText } from './combat.js';
@@ -28,9 +29,10 @@ export function choose(c, it, byHand = false) {
   if (G.mode !== 'decide' || !G.event) return;
   if (c.need && !c.need(S)) return;
   if (byHand) learnFrom(S, c);
-  if (c.T <= 0) { c.win(0); finish(c); return; }
+  if (c.T <= 0) { setAct(c); endAct(true); c.win(0); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
+  setAct(c);
   const n = DICE[rollDie(S)], bonus = scaleB(statBonus(c.stat), S), res = rollDice(n, it), total = res.v + bonus;
   G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false };
   G.mode = 'rolling';
@@ -91,7 +93,7 @@ function update(dt) {
     e.x -= ARRIVE_SPEED * dt;
     if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; bossArrives(G.event); G.hooks.ui(); }
   }
-  if (e && e.leaving) {
+  if (e && e.leaving && !(G.act && G.act.after < 0.9)) {
     e.fade = (e.fade ?? 1) - dt * 1.5; e.x -= RUN_SPEED * dt;
     if (e.x < -30 || e.fade <= 0) G.ent = null;
   }
@@ -106,7 +108,7 @@ function update(dt) {
     R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
-      afterRoll(R.win);
+      afterRoll(R.win); endAct(R.win);
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (isFight(G.event, R.a)) fightResult(R.win);
       if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
@@ -121,10 +123,12 @@ let T = 0;
 function render(dt, realDt) {
   const title = G.mode === 'title', scene = title ? 'city' : currentScene();
   lx.setTransform(RES, 0, 0, RES, 0, 0); lx.imageSmoothingEnabled = false;
+  updateStory(realDt, dt);
   drawBackdrop(lx, G.S.walked, T, scene, realDt);
   if (!title && !G.cut) {
     if (G.ent) drawEntity(lx, G.ent, T);
     drawHero(lx, T, G.mode === 'live');
+    drawStory(lx, T);
     drawSparks(lx, dt);
   }
   drawWeather(lx, realDt, T, scene);
@@ -136,6 +140,7 @@ function render(dt, realDt) {
   sx.drawImage(low, ox, oy, W * ZOOM, H * ZOOM);
   drawFloats(sx, dt);
   drawCutText(sx);
+  drawStoryText(sx);
   drawVsText(sx);
   drawRollText(sx);
   G.hooks.roll?.(rollWords());

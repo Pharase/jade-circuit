@@ -7,6 +7,7 @@ import { SPECIES, kinds } from './species.js';
 import { heroWear, wearOverlay, heroHead } from './outfit.js';
 import { WEAPONS } from './weapons.js';
 import { MONSTERS } from './monsters.js';
+import { heroDx, heroDy, heroFlip, entOffset } from './story.js';
 
 function shadow(cx, x, w) {
   cx.fillStyle = 'rgba(0,0,0,.45)';
@@ -108,14 +109,14 @@ export function drawHero(cx, t, walking) {
   if (look === 'adult' || look === 'elder') name = withHead(name, heroHead(S));
   const floaty = look === 'lich' || look === 'digital';
   const bob = floaty ? 3 + Math.round(Math.sin(t * 3) * 1.5) : look === 'baby' ? (walking && f === 1 ? 1 : 0) : walking && f === 1 ? -1 : 0;
-  const x = HX + lx, y = GY - (floaty ? bob : -bob);
+  const x = HX + lx + heroDx(), y = GY - (floaty ? bob : -bob) + heroDy();
   const [w, h] = spriteSize(name);
   shadow(cx, x, Math.max(8, w - 2));
   const auraColor = look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : look === 'immortal' || A.glow > 0 ? C.gold : S.corruption >= 70 || look === 'demon' ? '#ff4d6d' : null;
   if (auraColor) aura(cx, x, y - h / 2, auraColor, t);
   if (S.curses?.length) curseAura(cx, S, x, y, h, t);
   const wear = ['lich', 'digital', 'immortal', 'demon', 'chrome'].includes(look) ? null : heroWear(S);
-  drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1, pal: wear?.pal, palKey: wear?.key || '' });
+  drawSprite(cx, name, x, y, { flip: heroFlip(), white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1, pal: wear?.pal, palKey: wear?.key || '' });
   if (look !== 'digital') wearOverlay(cx, S, x, y - h, h, t);
   if (look !== 'lich' && look !== 'digital') for (const k of kinds(S)) for (const mark of [SPECIES[k]?.mark, ...(SPECIES[k]?.marks || [])]) if (mark && MARKS[mark]) MARKS[mark](cx, x, y - h, t, h);
   if (S.age >= 10 && look !== 'digital') weaponArt(cx, S.weapon, x, y, t);
@@ -127,10 +128,10 @@ export function drawEntity(cx, e, t) {
   const dx = Math.round(A.foeHit * 4 + (A.ex || 0));
   const float = e.sprite === 'orb' ? 10 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'drone' ? 9 + Math.round(Math.sin(t * 3) * 2) : e.sprite === 'jiangshi' ? Math.round(Math.abs(Math.sin(t * 4)) * 4) : MONSTERS[e.sprite]?.float ? 6 + Math.round(Math.sin(t * 3) * 2) : 0;
   const [w] = spriteSize(e.sprite);
-  const x = e.x + dx;
+  const [ox, oy] = entOffset(t), x = e.x + dx + ox;
   const alpha = e.leaving ? Math.max(0, e.fade ?? 1) : 1;
   shadow(cx, x, Math.max(10, w - 2));
-  drawSprite(cx, e.sprite, x, GY - float, { flip: !!MONSTERS[e.sprite], alpha, white: A.foeHit > 0 && Math.floor(t * 30) % 2 === 1 });
+  drawSprite(cx, e.sprite, x, GY - float + oy, { flip: !!MONSTERS[e.sprite], alpha, white: A.foeHit > 0 && Math.floor(t * 30) % 2 === 1 });
 }
 
 // The hero standing still, for the equipment screen: same clothes, blood marks and weapon as in the game
