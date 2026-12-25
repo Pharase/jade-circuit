@@ -60,7 +60,7 @@ export const GUIDE = b(
 `<h4>How a life works</h4>
 <p>You are born and a year passes every few seconds. Events come to you on the road. Each choice shows the stat it uses, the number you need and your chance.</p>
 <h4>Rolls</h4>
-<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die: d6, d8, d10, d12, d20, d40, d60, d80 and d100. A bigger die rolls higher, but the targets grow with it, more slowly than the die: a check that needs 5 on a d6 needs about 13 on a d20 and 47 on a d100. Your stat bonus grows with the die in the same way, so stats matter on every die. Some curses shrink the die you roll, down to a d4. Tap an item before a choice to use it on that roll.</p>
+<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die: d6, d8, d10, d12, d20, d40, d60, d80 and d100. A bigger die rolls higher, but the targets grow with it, more slowly than the die: a check that needs 5 on a d6 needs about 14 on a d20 and 55 on a d100. Your stat bonus grows with the die in the same way, so stats matter on every die. Some curses shrink the die you roll, down to a d4. Tap an item before a choice to use it on that roll.</p>
 <h4>Lifespan</h4>
 <p>A strong, healthy human can reach 120. Sickness takes years away, and old age wears down your health. Some species live longer.</p>
 <h4>Paths</h4>
@@ -104,7 +104,7 @@ export const GUIDE = b(
 `<h4>ชีวิตดำเนินไปอย่างไร</h4>
 <p>คุณถือกำเนิด และหนึ่งปีผ่านไปทุกไม่กี่วินาที เหตุการณ์จะเข้ามาหาคุณระหว่างทาง แต่ละตัวเลือกจะบอกค่าสถานะที่ใช้ แต้มที่ต้องได้ และโอกาสสำเร็จ</p>
 <h4>การทอย</h4>
-<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋า: d6, d8, d10, d12, d20, d40, d60, d80 และ d100 ลูกเต๋าที่ใหญ่ขึ้นทอยได้สูงขึ้น แต่เป้าหมายก็เพิ่มตาม โดยเพิ่มช้ากว่าขนาดลูกเต๋า: การทดสอบที่ต้องได้ 5 บน d6 จะต้องได้ราว 13 บน d20 และ 47 บน d100 แต้มเสริมจากค่าสถานะก็เพิ่มตามลูกเต๋าแบบเดียวกัน ค่าสถานะจึงสำคัญกับลูกเต๋าทุกขนาด คำสาปบางอย่างทำให้ลูกเต๋าที่ทอยเล็กลง จนถึง d4 แตะไอเทมก่อนเลือกเพื่อใช้กับการทอยนั้น</p>
+<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋า: d6, d8, d10, d12, d20, d40, d60, d80 และ d100 ลูกเต๋าที่ใหญ่ขึ้นทอยได้สูงขึ้น แต่เป้าหมายก็เพิ่มตาม โดยเพิ่มช้ากว่าขนาดลูกเต๋า: การทดสอบที่ต้องได้ 5 บน d6 จะต้องได้ราว 14 บน d20 และ 55 บน d100 แต้มเสริมจากค่าสถานะก็เพิ่มตามลูกเต๋าแบบเดียวกัน ค่าสถานะจึงสำคัญกับลูกเต๋าทุกขนาด คำสาปบางอย่างทำให้ลูกเต๋าที่ทอยเล็กลง จนถึง d4 แตะไอเทมก่อนเลือกเพื่อใช้กับการทอยนั้น</p>
 <h4>อายุขัย</h4>
 <p>มนุษย์ที่แข็งแรงอยู่ได้ถึง 120 ปี โรคภัยจะลดอายุขัย และความชราจะกัดกร่อนสุขภาพ บางเผ่าพันธุ์มีอายุยืนกว่า</p>
 <h4>เส้นทาง</h4>
