@@ -42,7 +42,7 @@ export default [
     title: b('A jade crown in the dust', 'มงกุฎหยกในฝุ่น'),
     text: b('A crown of green jade lies among old bones, worth a fortune. The bones around it all point away from it, as if they died running.', 'มงกุฎหยกเขียวราคามหาศาลวางอยู่ท่ามกลางกระดูกเก่า กระดูกรอบ ๆ ล้วนชี้ออกห่างจากมัน ราวกับตายขณะกำลังวิ่งหนี'),
     choices: [
-      { label: b('Read the signs first', 'อ่านลางก่อน'), info: b('Mind roll · take it safely, or be cursed', 'ทอยปัญญา · หยิบได้อย่างปลอดภัย หรือต้องคำสาป'), check: { stat: 'mind', dc: 'hard' }, ai: 1.3, risk: 1,
+      { label: b('Read the signs first', 'อ่านลางก่อน'), info: b('Analysis roll · take it safely, or be cursed', 'ทอยการวิเคราะห์ · หยิบได้อย่างปลอดภัย หรือต้องคำสาป'), check: { stat: 'mind', dc: 'hard' }, ai: 1.3, risk: 1,
         win: () => { jade(120); say(b('You wrap it in salt and red string. The curse stays in the bones.', 'คุณห่อมันด้วยเกลือและด้ายแดง คำสาปจึงคงอยู่กับกระดูก')); }, lose: () => { jade(120); hex(['hungry_ghost', 'black_cat', 'outcast', 'wasting_body'], b('The crown is cold in your hands.', 'มงกุฎเย็นเฉียบในมือคุณ'))(); } },
       { label: b('Grab it and run', 'คว้าแล้ววิ่ง'), info: b('+150 jade and a curse', '+150 หยกพร้อมคำสาป'), ai: 0.6, win: () => { jade(150); hex(['hungry_ghost', 'withering', 'black_cat', 'beast_lure', 'shrunken_fate'], b('Behind you, the bones turn to watch.', 'ข้างหลังคุณ กระดูกหันมามอง'))(); } },
       { label: b('Leave it with the dead', 'ทิ้งไว้กับคนตาย'), info: b('Safe', 'ปลอดภัย'), ai: 1, win: () => add('mind', 1) },

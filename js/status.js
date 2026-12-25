@@ -25,7 +25,8 @@ import { pick } from './util.js';
 import { b, cat, L, UI } from './i18n.js';
 
 const clamp = (v, a, c) => Math.max(a, Math.min(c, v));
-export const STAT_NAMES = { body: b('Body', 'กาย'), mind: b('Mind', 'ปัญญา'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
+// Six stats. 'mind' is kept as the key for Analysis so older events and saves still work.
+export const STAT_NAMES = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
 export const STAGE_NAMES = { baby: b('Baby', 'ทารก'), child: b('Child', 'เด็ก'), teen: b('Youth', 'วัยรุ่น'), adult: b('Adult', 'ผู้ใหญ่'), elder: b('Elder', 'ผู้เฒ่า') };
 
 // ---- reading the life ----

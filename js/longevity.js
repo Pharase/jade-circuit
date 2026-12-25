@@ -31,7 +31,7 @@ export const WAYS = {
       if (l >= CYBER.length) return [leave];
       const [yrs, dc] = CYBER[l], cost = 80 * (l + 1);
       return [{
-        label: cat(b('Undergo surgery: ', 'เข้ารับการผ่าตัด: '), CYBER_NAME[l]), info: cat(String(cost), b(' jade · Mind roll · +', ' หยก · ทอยปัญญา · +'), String(yrs), b(' years', ' ปี')),
+        label: cat(b('Undergo surgery: ', 'เข้ารับการผ่าตัด: '), CYBER_NAME[l]), info: cat(String(cost), b(' jade · Analysis roll · +', ' หยก · ทอยการวิเคราะห์ · +'), String(yrs), b(' years', ' ปี')),
         check: { stat: 'mind', dc }, need: s => s.jade >= cost, ai: 1.6, risk: 1.5,
         win: () => { jade(-cost); S.cyber = l + 1; if (S.cyber >= CYBER.length) steelBody(); moreYears(yrs); add('body', 2); add('charm', -1); corrupt(3); cutscene('form', CYBER_NAME[l], cat('+', String(yrs), b(' years of life', ' ปีแห่งชีวิต'))); remember(cat(b('You get ', 'คุณได้รับ'), CYBER_NAME[l], b('. Lifespan: ', ' อายุขัย: '), lifeText())); },
         lose: () => { jade(-Math.floor(cost / 2)); health(-18, b('Your body rejects the part.', 'ร่างกายของคุณปฏิเสธชิ้นส่วนนั้น')); },

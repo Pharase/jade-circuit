@@ -128,10 +128,10 @@ function services(p, S, ev) {
     win: () => jade(15 * t), lose: () => health(-12, b('The outlaw gets away and leaves you bleeding.', 'คนร้ายหนีไปได้ และทิ้งบาดแผลไว้ให้คุณ')),
   }]);
   if (n.role === 'elder') out.push(['story', {
-    label: b('Listen to their stories', 'ฟังเรื่องเล่า'), info: b('+Mind', '+ปัญญา'), ai: 0.8, win: () => add('mind', 2),
+    label: b('Listen to their stories', 'ฟังเรื่องเล่า'), info: b('+Analysis', '+การวิเคราะห์'), ai: 0.8, win: () => add('mind', 2),
   }]);
   if (n.role === 'spirit') out.push(['riddle', {
-    label: b('Answer a riddle', 'ไขปริศนา'), info: b('Mind roll · win: +5 years', 'ทอยปัญญา · ชนะ: +5 ปี'),
+    label: b('Answer a riddle', 'ไขปริศนา'), info: b('Analysis roll · win: +5 years', 'ทอยการวิเคราะห์ · ชนะ: +5 ปี'),
     check: { stat: 'mind', dc: 'heroic' }, ai: 1.5, risk: 0.5,
     win: () => moreYears(5, cat(n.name, b(' laughs and grants you five more years.', ' หัวเราะและมอบอายุเพิ่มให้ห้าปี'))), lose: () => health(-5, b('The wrong answer stings.', 'คำตอบที่ผิดทำให้เจ็บแสบ')),
   }]);

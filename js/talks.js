@@ -24,14 +24,14 @@ export const TALKS = {
         N('I will deal with the man', 'ข้าจะจัดการชายคนนั้นเอง', 'Careful. He keeps two big guards.', 'ระวังนะ เขามีองครักษ์ตัวใหญ่สองคน', [
           E('Scare him off', 'ขู่ให้หนีไป', 'Body roll · a fight', 'ทอยกาย · ต่อสู้', 'He ran! He even dropped his purse. Take it, you earned it.', 'เขาวิ่งหนีไปแล้ว! ทำกระเป๋าเงินหล่นด้วย เอาไปเถอะ เจ้าสมควรได้', c => { c.friend(15); c.jade(20); c.add('body', 1); },
             { check: { stat: 'body', dc: 'hard' }, fight: true, bad: c => { c.health(-15); c.friend(5); }, badSay: b('You are hurt! Sit down, let me bind that.', 'เจ้าบาดเจ็บ! นั่งลงก่อน ข้าจะพันแผลให้') }),
-          E('Find out his secrets', 'สืบหาความลับของเขา', 'Mind roll', 'ทอยปัญญา', 'He has a second wife he hides from the first. He tore up my debt at once.', 'เขามีเมียน้อยที่ซ่อนไว้จากเมียหลวง เขาฉีกหนี้ข้าทิ้งทันที', c => { c.friend(12); c.add('mind', 2); },
+          E('Find out his secrets', 'สืบหาความลับของเขา', 'Analysis roll', 'ทอยการวิเคราะห์', 'He has a second wife he hides from the first. He tore up my debt at once.', 'เขามีเมียน้อยที่ซ่อนไว้จากเมียหลวง เขาฉีกหนี้ข้าทิ้งทันที', c => { c.friend(12); c.add('mind', 2); },
             { check: { stat: 'mind', dc: 'medium' }, bad: c => c.friend(-3), badSay: b('He found out you were asking. Now he is angrier.', 'เขารู้ว่าเจ้าสืบเรื่องเขา ตอนนี้เขายิ่งโกรธ') }),
         ]),
       ]),
       N('It is not my concern', 'ไม่ใช่เรื่องของข้า', 'No… no, of course not.', 'ไม่… ไม่ใช่สินะ แน่นอน', [
         N('Wait, I can give advice', 'เดี๋ยว ข้าให้คำแนะนำได้', 'Advice? Go on, then.', 'คำแนะนำหรือ ว่ามาสิ', [
           E('Teach them to bargain', 'สอนวิธีต่อรอง', '+Charm, some friendship', '+เสน่ห์ มิตรภาพเล็กน้อย', 'Start high, smile, never blink. I will try it.', 'เริ่มสูง ยิ้มไว้ อย่ากะพริบตา ข้าจะลองดู', c => { c.add('charm', 1); c.friend(5); }),
-          E('Tell them to sell the house first', 'บอกให้ขายบ้านเสียก่อน', '+Mind, they are hurt', '+ปัญญา เขาเสียใจ', 'Sell my home… you may be right. That is the worst part.', 'ขายบ้านข้า… เจ้าอาจพูดถูก นั่นแหละที่เจ็บที่สุด', c => { c.add('mind', 1); c.friend(-2); }),
+          E('Tell them to sell the house first', 'บอกให้ขายบ้านเสียก่อน', '+Analysis, they are hurt', '+การวิเคราะห์ เขาเสียใจ', 'Sell my home… you may be right. That is the worst part.', 'ขายบ้านข้า… เจ้าอาจพูดถูก นั่นแหละที่เจ็บที่สุด', c => { c.add('mind', 1); c.friend(-2); }),
         ]),
         N('Walk away', 'เดินจากไป', 'Then go.', 'งั้นก็ไปเถอะ', [
           E('Leave quietly', 'จากไปเงียบ ๆ', '−friendship, −spirit', '−มิตรภาพ −จิตใจ', '…', '…', c => { c.friend(-5); c.spirit(-2); }),
@@ -53,7 +53,7 @@ export const TALKS = {
         N('Who cursed it?', 'ใครเป็นคนสาป', 'A sword maiden whose love never came back. She still guards it.', 'นักดาบหญิงที่คนรักไม่เคยกลับมา นางยังเฝ้ามันอยู่', [
           E('Find her ghost and comfort her', 'ตามหาวิญญาณนางและปลอบโยน', 'Charm roll · she may teach you', 'ทอยเสน่ห์ · นางอาจสอนวิชา', 'She smiled, they say, and showed you a sword form before she faded.', 'ว่ากันว่านางยิ้ม แล้วสอนท่าดาบให้เจ้าก่อนจะเลือนหายไป', c => { c.learn('swordHeart'); c.spirit(10); },
             { check: { stat: 'charm', dc: 'hard' }, bad: c => c.spirit(-8), badSay: b('She wept, and her grief went into you. You look so tired.', 'นางร่ำไห้ และความเศร้าของนางไหลเข้าสู่เจ้า เจ้าดูเหนื่อยเหลือเกิน') }),
-          E('Write her story down', 'เขียนเรื่องของนางไว้', 'Mind roll · +spirit', 'ทอยปัญญา · +จิตใจ', 'A story kept is a ghost at rest. Thank you.', 'เรื่องที่ถูกบันทึกคือวิญญาณที่ได้พัก ขอบใจนะ', c => { c.add('mind', 2); c.spirit(6); c.friend(4); },
+          E('Write her story down', 'เขียนเรื่องของนางไว้', 'Analysis roll · +spirit', 'ทอยการวิเคราะห์ · +จิตใจ', 'A story kept is a ghost at rest. Thank you.', 'เรื่องที่ถูกบันทึกคือวิญญาณที่ได้พัก ขอบใจนะ', c => { c.add('mind', 2); c.spirit(6); c.friend(4); },
             { check: { stat: 'mind', dc: 'medium' }, bad: c => c.add('mind', 1), badSay: b('The words would not come. Try again someday.', 'ถ้อยคำไม่ยอมไหลออกมา ไว้ลองใหม่สักวัน') }),
         ]),
       ]),
@@ -75,7 +75,7 @@ export const TALKS = {
     next: [
       N('To see what comes next', 'เพื่อดูว่าจะมีอะไรต่อไป', 'Curiosity. That keeps a heart young.', 'ความอยากรู้ นั่นแหละที่ทำให้ใจไม่แก่', [
         N('The world changes so fast', 'โลกเปลี่ยนเร็วเหลือเกิน', 'The neon city was rice fields when I was a child.', 'มหานครนีออนเคยเป็นทุ่งนาตอนข้ายังเด็ก', [
-          E('Ask them to teach you the old breathing', 'ขอเรียนวิธีหายใจแบบโบราณ', 'Mind roll · Turtle Breathing (+years)', 'ทอยปัญญา · ลมหายใจเต่า (+อายุ)', 'In for four, hold for four, out for eight. Slowly, like a turtle.', 'หายใจเข้าสี่ กลั้นสี่ ออกแปด ช้า ๆ เหมือนเต่า', c => { c.learn('turtleBreath'); c.friend(5); },
+          E('Ask them to teach you the old breathing', 'ขอเรียนวิธีหายใจแบบโบราณ', 'Analysis roll · Turtle Breathing (+years)', 'ทอยการวิเคราะห์ · ลมหายใจเต่า (+อายุ)', 'In for four, hold for four, out for eight. Slowly, like a turtle.', 'หายใจเข้าสี่ กลั้นสี่ ออกแปด ช้า ๆ เหมือนเต่า', c => { c.learn('turtleBreath'); c.friend(5); },
             { check: { stat: 'mind', dc: 'medium' }, bad: c => c.add('mind', 1), badSay: b('You keep breathing too fast. Practise.', 'เจ้ายังหายใจเร็วไป ไปฝึกมาก่อน') }),
           E('Tell them about the city now', 'เล่าเรื่องมหานครวันนี้ให้ฟัง', 'Charm roll · +spirit for you both', 'ทอยเสน่ห์ · +จิตใจทั้งสองฝ่าย', 'Flying carts! Glowing tea! Tell me more next time.', 'รถบินได้! ชาเรืองแสง! คราวหน้าเล่าอีกนะ', c => { c.friend(8); c.spirit(5); },
             { check: { stat: 'charm', dc: 'easy' }, bad: c => c.friend(2), badSay: b('I do not understand half of that.', 'ข้าไม่เข้าใจครึ่งหนึ่งเลย') }),
@@ -91,7 +91,7 @@ export const TALKS = {
           E('Ask for their secret tea', 'ขอชาลับของเขา', '+3 years, +health', '+3 ปี +สุขภาพ', 'Chrysanthemum, goji, and a little patience.', 'เก๊กฮวย โกจิ และความอดทนเล็กน้อย', c => { c.years(3); c.health(10); }),
         ]),
         N('I will cheat death', 'ข้าจะโกงความตาย', 'Many tried. Some even did. All of them paid.', 'หลายคนพยายาม บางคนก็ทำได้ แต่ทุกคนต้องจ่าย', [
-          E('Ask what they paid', 'ถามว่าพวกเขาจ่ายอะไร', 'Mind roll', 'ทอยปัญญา', 'Their friends, their names, their warmth. Choose your price carefully.', 'เพื่อน ชื่อ และความอบอุ่นของพวกเขา เลือกราคาของเจ้าให้ดี', c => { c.add('mind', 2); c.spirit(4); },
+          E('Ask what they paid', 'ถามว่าพวกเขาจ่ายอะไร', 'Analysis roll', 'ทอยการวิเคราะห์', 'Their friends, their names, their warmth. Choose your price carefully.', 'เพื่อน ชื่อ และความอบอุ่นของพวกเขา เลือกราคาของเจ้าให้ดี', c => { c.add('mind', 2); c.spirit(4); },
             { check: { stat: 'mind', dc: 'medium' }, bad: c => c.spirit(-4), badSay: b('I would rather not say. It frightens me.', 'ข้าไม่อยากพูด มันทำให้ข้ากลัว') }),
           E('Swear to pay anything', 'สาบานว่าจะจ่ายทุกอย่าง', '+4 years, darkens the heart', '+4 ปี ใจมืดลง', 'Something in the dark heard you. I felt it.', 'บางสิ่งในความมืดได้ยินเจ้า ข้ารู้สึกได้', c => { c.years(4); c.corrupt(8); c.spirit(3); }),
         ]),

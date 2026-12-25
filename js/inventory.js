@@ -28,7 +28,7 @@ export const INV = {
   // potions
   ginseng: P('Mountain ginseng', 'โสมภูเขา', '+15 health, +1 Body', '+15 สุขภาพ +1 กาย', 12, 1, () => { health(15); add('body', 1); }),
   calmTea: P('Calm-heart tea', 'ชาสงบใจ', 'Lightens the heart: −12 corruption', 'ใจเบาลง: −12 ความมืด', 14, 1, () => corrupt(-12)),
-  sagePill: P('Sage pill', 'ยาปราชญ์', '+3 Mind', '+3 ปัญญา', 25, 2, () => add('mind', 3)),
+  sagePill: P('Sage pill', 'ยาปราชญ์', '+3 Analysis', '+3 การวิเคราะห์', 25, 2, () => add('mind', 3)),
   spiritPill: P('Spirit gathering pill', 'ยารวมปราณ', '+3 Qi', '+3 ปราณ', 25, 2, () => add('qi', 3)),
   tigerBone: P('Tiger bone wine', 'เหล้ากระดูกเสือ', '+3 Body', '+3 กาย', 25, 2, () => add('body', 3)),
   roseDew: P('Rose dew', 'น้ำค้างกุหลาบ', '+3 Charm', '+3 เสน่ห์', 25, 2, () => add('charm', 3)),

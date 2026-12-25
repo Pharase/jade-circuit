@@ -12,21 +12,25 @@ const arts = S => Object.values(S.skills || {});
 export const TITLES = {
   ironFist: t('Iron Fist', 'หมัดเหล็ก', S => st(S, 'body') >= 40, { body: 3 }),
   mountainBody: t('Body Like a Mountain', 'กายดุจขุนเขา', S => st(S, 'body') >= 90, { body: 6 }),
-  clearMind: t('Clear Mind', 'จิตกระจ่าง', S => st(S, 'mind') >= 40, { mind: 3 }),
-  thousandBooks: t('Reader of a Thousand Books', 'ผู้อ่านพันคัมภีร์', S => st(S, 'mind') >= 90, { mind: 6 }),
+  clearMind: t('Sharp Eye', 'ตาคมกริบ', S => st(S, 'mind') >= 40, { mind: 3 }),
+  thousandBooks: t('Reader of a Thousand Books', 'ผู้อ่านพันคัมภีร์', S => st(S, 'lore') >= 90, { lore: 6 }),
+  quickHands: t('Quick Hands', 'มือไว', S => st(S, 'agi') >= 40, { agi: 3 }),
+  shadowStep: t('Shadow Step', 'ก้าวเงา', S => st(S, 'agi') >= 90, { agi: 6 }),
+  bookworm: t('Bookworm', 'หนอนหนังสือ', S => st(S, 'lore') >= 40, { lore: 3 }),
+  strategist: t('Grand Strategist', 'ยอดกุนซือ', S => st(S, 'mind') >= 90, { mind: 6 }),
   flowingQi: t('Flowing Qi', 'ปราณไหลเวียน', S => st(S, 'qi') >= 40, { qi: 3 }),
   heavenQi: t('Sea of Qi', 'มหาสมุทรปราณ', S => st(S, 'qi') >= 90, { qi: 6 }),
   silverVoice: t('Silver Voice', 'วาจาเงิน', S => st(S, 'charm') >= 40, { charm: 3 }),
   cityBeauty: t('Beauty Who Topples Cities', 'งามล่มเมือง', S => st(S, 'charm') >= 90, { charm: 6 }),
   hundredWins: t('Victor of a Hundred Rolls', 'ผู้ชนะร้อยครา', S => (S.wins || 0) >= 100, { body: 2, qi: 2 }),
   helper: t('Friend of the Common Folk', 'มิตรของชาวบ้าน', S => (S.npcTasks || 0) >= 10, { charm: 3, mind: 1 }),
-  wanderer: t('Wanderer of the Realm', 'ผู้ท่องยุทธภพ', S => Object.keys(S.visited || {}).length >= 25, { mind: 2, body: 2 }),
+  wanderer: t('Wanderer of the Realm', 'ผู้ท่องยุทธภพ', S => Object.keys(S.visited || {}).length >= 25, { lore: 2, agi: 2 }),
   grandmaster: t('Grandmaster', 'ปรมาจารย์', S => arts(S).some(l => l >= 5), { qi: 3, body: 2 }),
   manyArts: t('Master of Many Arts', 'ผู้รอบรู้หลายวิชา', S => arts(S).filter(l => l >= 3).length >= 4, { mind: 3, qi: 2 }),
   richHand: t('Golden Hand', 'มือทอง', S => (S.jade || 0) + (S.bank || 0) >= 2000, { charm: 2, mind: 2 }),
   dreamer: t('Keeper of Dreams', 'ผู้รักษาความฝัน', S => (S.dreamsDone || []).length >= 3, { charm: 2, qi: 2 }),
-  centenarian: t('Elder of a Hundred Years', 'ผู้เฒ่าร้อยปี', S => S.age >= 100, { mind: 3 }),
-  ancient: t('The Ancient One', 'ผู้โบราณ', S => S.age >= 500, { mind: 4, qi: 4 }),
+  centenarian: t('Elder of a Hundred Years', 'ผู้เฒ่าร้อยปี', S => S.age >= 100, { lore: 3 }),
+  ancient: t('The Ancient One', 'ผู้โบราณ', S => S.age >= 500, { lore: 4, qi: 4 }),
   ageless: t('Older Than Kingdoms', 'เก่าแก่กว่าแผ่นดิน', S => S.age >= 2000, { mind: 6, qi: 6, body: 4, charm: 4 }),
   cursedOne: t('The Cursed Who Endures', 'ผู้ทนคำสาป', S => (S.curses || []).length >= 2, { body: 3 }),
   heartDemon: t('Heart Demon', 'มารในใจ', S => S.path === 'demonic', { body: 4, qi: 2 }),
@@ -61,7 +65,7 @@ export function breakthrough(S = G.S) {
   S.capUp ||= {}; S.capUp[k] = (S.capUp[k] || 0) + 25;
   say(b('You push past what you thought was your limit. You can grow further now.', 'คุณก้าวข้ามสิ่งที่เคยคิดว่าเป็นขีดจำกัด ตอนนี้คุณเติบโตได้อีก'));
 }
-const NAMES = { body: b('Body', 'กาย'), mind: b('Mind', 'ปัญญา'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
+const NAMES = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
 export const bonusText = T => cat(...Object.entries(T.bonus).flatMap(([k, v], i) => [i ? ' ' : '', '+' + v + ' ', NAMES[k]]));
 // The title shown next to your name: the newest one
 export const epithet = S => (S.titles?.length ? TITLES[S.titles[S.titles.length - 1]]?.name : null);

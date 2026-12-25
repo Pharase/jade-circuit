@@ -14,6 +14,7 @@ import { SCHOOLS, comprehension, grade } from './skills.js';
 import { CURSES } from './curses.js';
 import { DREAMS } from './dreams.js';
 import { KINDS, TRAITS, persona } from './habits.js';
+import { TYPES, personalityOf } from './personality.js';
 import { hasMarket, hasBlack, marketStock, blackStock, buy } from './market.js';
 import { power, RIVAL_PATH } from './rivals.js';
 import { WEAPONS } from './weapons.js';
@@ -28,6 +29,7 @@ import { asking, typedAnswer } from './dialogue.js';
 import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
+import { QI_TYPES, qiTypes } from './skills.js';
 import { iconBox, rareName, rarityOf } from './icons.js';
 import { drawDoll } from './actors.js';
 import { gearBonus } from './inventory.js';
@@ -103,8 +105,9 @@ export function refresh() {
   $('qhudTxt').textContent = q ? L(q.goal) + (steps ? ' · ' + $('questStep').textContent : '') + (S.npcQ.length ? ' · +' + S.npcQ.length : '') : '';
   $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
+  for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
-    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + scaleB(statBonus(k), S) + ' ' + T(UI.toRolls) + '</small></div>').join('');
+    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + scaleB(statBonus(k), S) + '</small></div>').join('');
   $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>').join('');
   $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0);
     return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: +' + tot + ' = ' + fromS + ' ' + T(UI.fromStat) + ' + ' + fromG + ' ' + T(UI.fromGear) + ' + ' + (tot - fromS - fromG) + ' ' + T(UI.fromArts) + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = +' + scaleB(tot, S) : '') + '</p>'; }).join('');
@@ -149,11 +152,13 @@ export function refresh() {
   $('lastLog').textContent = G.queue?.length ? L(UI.queued) + ': ' + G.queue.map(q => L(q.what)).join(', ') : (S.log[0] ? L(S.log[0]) : '');
   setList('habitBox', Object.keys(KINDS).map(k => { const on = S.auto || (S.habits || {})[k] === 'auto'; return '<div class="hab"><span>' + T(KINDS[k]) + '</span><button data-hab="' + k + '" class="' + (on ? 'on' : '') + '"' + (S.auto ? ' disabled' : '') + '>' + T(on ? UI.autoW : UI.manual) + '</button></div>'; }));
   const P = persona(S);
-  $('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ');
+  $('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + personalityOf(S).map(id => '<span class="ptype">' + T(TYPES[id].name) + '</span>').join(' ') + ' <small>' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ') + '</small>';
   $('sptxt').textContent = Math.round(S.spirit ?? 70); $('spbar').style.width = (S.spirit ?? 70) + '%';
   $('spbar').parentElement?.classList?.toggle?.('danger', pastNatural(S) && (S.spirit ?? 70) < 50);
   $('dreamTxt').textContent = S.dream && DREAMS[S.dream.id] ? L(DREAMS[S.dream.id].name) + ' (' + L(DREAMS[S.dream.id].desc) + ')' : L(UI.noDream);
 
+  const qt = qiTypes(S);
+  $('qiTags').innerHTML = Object.keys(QI_TYPES).filter(k => qt[k]).map(k => '<span class="tag qi-' + k + '">' + T(QI_TYPES[k]) + ' ' + qt[k] + '</span>').join('') || '<span class="tag">' + T(UI.noQi) + '</span>';
   $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
   const cmp = id => { const c = comprehension(S, id); return T(grade(c)) + ' ×' + c.toFixed(1); };

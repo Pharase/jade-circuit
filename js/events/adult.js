@@ -64,7 +64,7 @@ export default [
     text: b('A crane-masked assassin from the Zaibatsu has come for your research.', 'มือสังหารหน้ากากกระเรียนจากไซบัตสึมาเพื่อชิงงานวิจัยของคุณ'),
     choices: [
       { label: b('Fight', 'สู้'), info: b('Body roll', 'ทอยกาย'), check: { stat: 'body', dc: 'hard' }, win: () => { jade(30); loot(); }, lose: () => health(-35, b('The blade finds you.', 'ใบมีดหาคุณจนเจอ')), ai: 2, risk: 3 },
-      { label: b('Hack their visor', 'แฮกหน้ากาก'), info: b('Mind roll', 'ทอยปัญญา'), check: { stat: 'mind', dc: 'hard' }, win: () => { add('mind', 3); jade(20); }, lose: () => health(-30, b('Your hack fails.', 'การแฮกล้มเหลว')), ai: 2, risk: 3 },
+      { label: b('Hack their visor', 'แฮกหน้ากาก'), info: b('Analysis roll', 'ทอยการวิเคราะห์'), check: { stat: 'mind', dc: 'hard' }, win: () => { add('mind', 3); jade(20); }, lose: () => health(-30, b('Your hack fails.', 'การแฮกล้มเหลว')), ai: 2, risk: 3 },
     ],
   },
   {

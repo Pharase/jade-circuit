@@ -31,7 +31,7 @@ export default [
     title: b('Grey days', 'วันสีเทา'),
     text: b('For weeks nothing tastes of anything. The days look the same.', 'หลายสัปดาห์แล้วที่ทุกอย่างจืดชืด ทุกวันดูเหมือนกันไปหมด'),
     choices: [
-      { label: b('Take up something new', 'ลองทำสิ่งใหม่'), info: b('Mind roll · +Spirit', 'ทอยปัญญา · +จิตใจ'), check: { stat: 'mind', dc: 'medium' }, ai: 1.5, risk: 0.5, win: () => { add('mind', 2); spirit(18); }, lose: () => spirit(-6) },
+      { label: b('Take up something new', 'ลองทำสิ่งใหม่'), info: b('Analysis roll · +Spirit', 'ทอยการวิเคราะห์ · +จิตใจ'), check: { stat: 'mind', dc: 'medium' }, ai: 1.5, risk: 0.5, win: () => { add('mind', 2); spirit(18); }, lose: () => spirit(-6) },
       { label: b('Seek out people', 'ออกไปหาผู้คน'), info: b('Charm roll · +Spirit', 'ทอยเสน่ห์ · +จิตใจ'), check: { stat: 'charm', dc: 'medium' }, ai: 1.4, risk: 0.5, win: () => { add('charm', 2); spirit(18); }, lose: () => spirit(-6) },
       { label: b('Drown it in wine', 'จมอยู่กับสุรา'), info: b('+5 spirit now, hurts health', '+5 จิตใจตอนนี้ แต่เสียสุขภาพ'), ai: 0.3, win: () => { spirit(5); health(-10); corrupt(4); } },
     ],

@@ -38,7 +38,7 @@ export default [
     text: b('A Taoist priest has hung mirrors on every door and scattered sticky rice in the street. He knows what you are.', 'นักพรตแขวนกระจกไว้ทุกประตูและโปรยข้าวเหนียวไว้ทั่วถนน เขารู้ว่าคุณคืออะไร'),
     choices: [
       { label: b('Fight the priest', 'สู้กับนักพรต'), info: b('Body roll', 'ทอยกาย'), check: { stat: 'body', dc: 'hard' }, fight: true, ai: 1, risk: 1.5, win: () => { add('body', 2); corrupt(5); }, lose: () => health(-30, b('The rice burns like coals.', 'ข้าวเหนียวแผดเผาดั่งถ่านไฟ')) },
-      { label: b('Hold your breath and slip past', 'กลั้นหายใจแล้วแอบผ่านไป'), info: b('Mind roll', 'ทอยปัญญา'), check: { stat: 'mind', dc: 'medium' }, ai: 1.2, risk: 0.8, win: () => say(b('Jiangshi find living breath. Holding yours, you pass like a shadow.', 'ผีดิบหาคนจากลมหายใจ เมื่อคุณกลั้นไว้ก็ผ่านไปดั่งเงา')), lose: () => health(-15, b('A mirror catches you and you stagger back.', 'กระจกจับภาพคุณได้ คุณเซถอยหลัง')) },
+      { label: b('Hold your breath and slip past', 'กลั้นหายใจแล้วแอบผ่านไป'), info: b('Analysis roll', 'ทอยการวิเคราะห์'), check: { stat: 'mind', dc: 'medium' }, ai: 1.2, risk: 0.8, win: () => say(b('Jiangshi find living breath. Holding yours, you pass like a shadow.', 'ผีดิบหาคนจากลมหายใจ เมื่อคุณกลั้นไว้ก็ผ่านไปดั่งเงา')), lose: () => health(-15, b('A mirror catches you and you stagger back.', 'กระจกจับภาพคุณได้ คุณเซถอยหลัง')) },
     ],
   },
   {

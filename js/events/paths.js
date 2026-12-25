@@ -64,7 +64,7 @@ export default [
     title: b('The forbidden library', 'หอสมุดต้องห้าม'),
     text: b('Glowing glyphs crawl across the pages of a book chained to the wall.', 'อักษรเรืองแสงคลานไปทั่วหน้าหนังสือที่ถูกล่ามโซ่ไว้กับผนัง'),
     choices: [
-      { label: b('Read it', 'อ่าน'), info: b('+Mind, or spell burn', '+ปัญญา หรือเวทเผาไหม้'), check: { stat: 'mind', dc: 'medium' }, win: () => add('mind', 4), lose: () => sicken(b('spell burn', 'แผลเวทเผาไหม้'), 3), ai: 2 },
+      { label: b('Read it', 'อ่าน'), info: b('+Analysis, or spell burn', '+การวิเคราะห์ หรือเวทเผาไหม้'), check: { stat: 'mind', dc: 'medium' }, win: () => add('mind', 4), lose: () => sicken(b('spell burn', 'แผลเวทเผาไหม้'), 3), ai: 2 },
       { label: b('Practise simple spells', 'ฝึกเวทง่าย ๆ'), info: b('+Qi', '+ปราณ'), win: () => add('qi', 2) },
     ],
   },
@@ -75,7 +75,7 @@ export default [
     text: S => cat(b('The archmages will test you for ', 'เหล่าอัครจอมเวทจะทดสอบคุณสู่ '), nextRank(S), '.'),
     choices: [
       { label: b('Take the trial', 'เข้ารับการทดสอบ'), info: b('Fail: injury', 'พลาด: บาดเจ็บ'), check: S => ({ stat: 'mind', dc: TIER[S.rank] }), win: () => { advance(); add('qi', 3); if (G.S.rank >= 4) gainWeapon('runeStaff'); }, lose: () => { corrupt(8); health(-15, b('Your spell rebounds.', 'เวทของคุณสะท้อนกลับ')); }, ai: 6, risk: 2 },
-      { label: b('Study more first', 'ศึกษาเพิ่มก่อน'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 2) },
+      { label: b('Study more first', 'ศึกษาเพิ่มก่อน'), info: b('+Analysis', '+การวิเคราะห์'), win: () => add('mind', 2) },
     ],
   },
   {
@@ -99,8 +99,8 @@ export default [
     title: b('Midnight experiment', 'การทดลองเที่ยงคืน'),
     text: b('Sparks fly as you splice a frog with a quantum battery.', 'ประกายไฟแตกกระจายขณะคุณผสมกบเข้ากับแบตเตอรี่ควอนตัม'),
     choices: [
-      { label: b('Push the voltage', 'เพิ่มแรงดันไฟ'), info: b('+Mind, jade', '+ปัญญา ได้หยก'), check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 3); jade(10); }, lose: () => health(-8, b('It explodes.', 'มันระเบิด')), ai: 2 },
-      { label: b('Write up your notes', 'จดบันทึก'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 1) },
+      { label: b('Push the voltage', 'เพิ่มแรงดันไฟ'), info: b('+Analysis, jade', '+การวิเคราะห์ ได้หยก'), check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 3); jade(10); }, lose: () => health(-8, b('It explodes.', 'มันระเบิด')), ai: 2 },
+      { label: b('Write up your notes', 'จดบันทึก'), info: b('+Analysis', '+การวิเคราะห์'), win: () => add('mind', 1) },
     ],
   },
   {
@@ -127,7 +127,7 @@ export default [
     id: 'data_storm', age: [60, 99999], repeat: true, gap: 20, sprite: 'drone', scene: 'city', when: S => S.form === 'digital',
     title: b('Data storm', 'พายุข้อมูล'),
     text: b('A virus storm tears through the city grid where you live.', 'พายุไวรัสฉีกทะลุเครือข่ายเมืองที่คุณอาศัยอยู่'),
-    choices: [{ label: b('Firewall yourself', 'ตั้งไฟร์วอลล์'), info: b('Mind roll', 'ทอยปัญญา'), check: { stat: 'mind', dc: 'hard' }, win: () => add('mind', 3), lose: () => health(-30, b('Corruption eats part of you.', 'ไวรัสกัดกินบางส่วนของคุณ')), risk: 3 }],
+    choices: [{ label: b('Firewall yourself', 'ตั้งไฟร์วอลล์'), info: b('Analysis roll', 'ทอยการวิเคราะห์'), check: { stat: 'mind', dc: 'hard' }, win: () => add('mind', 3), lose: () => health(-30, b('Corruption eats part of you.', 'ไวรัสกัดกินบางส่วนของคุณ')), risk: 3 }],
   },
   // ---- ending for the very long-lived ----
   {

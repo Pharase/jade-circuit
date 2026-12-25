@@ -23,8 +23,8 @@ export default [
     text: b('You pull yourself up and wobble across the room. Three things catch your eye.', 'คุณพยุงตัวลุกขึ้นและเดินโซเซข้ามห้อง มีสามสิ่งที่สะดุดตา'),
     choices: [
       { label: b('Toddle to the sword rack', 'เตาะแตะไปที่ชั้นวางดาบ'), info: b('+Body', '+กาย'), check: { stat: 'body', dc: 'easy' }, win: () => add('body', 3), lose: () => health(-5, b('You bump your head on the rack.', 'คุณหัวโขกชั้นวาง')) },
-      { label: b('Toddle to the scrolls', 'เตาะแตะไปที่คัมภีร์'), info: b('+Mind', '+ปัญญา'), check: { stat: 'mind', dc: 'easy' }, win: () => add('mind', 3), lose: () => say(b('You chew on a scroll instead.', 'คุณเอาคัมภีร์เข้าปากแทน')) },
-      { label: b('Toddle to the glowing chip', 'เตาะแตะไปที่ชิปเรืองแสง'), info: b('+Mind, a strange future', '+ปัญญา อนาคตแปลกประหลาด'), check: { stat: 'mind', dc: 'easy' }, win: () => { flag('chip'); add('mind', 2); remember(b('You find a humming data chip and refuse to let go of it.', 'คุณพบชิปข้อมูลที่ส่งเสียงหึ่ง และไม่ยอมปล่อยมือ')); }, lose: () => health(-3, b('The chip gives you a tiny shock.', 'ชิปช็อตคุณเบา ๆ')) },
+      { label: b('Toddle to the scrolls', 'เตาะแตะไปที่คัมภีร์'), info: b('+Analysis', '+การวิเคราะห์'), check: { stat: 'mind', dc: 'easy' }, win: () => add('mind', 3), lose: () => say(b('You chew on a scroll instead.', 'คุณเอาคัมภีร์เข้าปากแทน')) },
+      { label: b('Toddle to the glowing chip', 'เตาะแตะไปที่ชิปเรืองแสง'), info: b('+Analysis, a strange future', '+การวิเคราะห์ อนาคตแปลกประหลาด'), check: { stat: 'mind', dc: 'easy' }, win: () => { flag('chip'); add('mind', 2); remember(b('You find a humming data chip and refuse to let go of it.', 'คุณพบชิปข้อมูลที่ส่งเสียงหึ่ง และไม่ยอมปล่อยมือ')); }, lose: () => health(-3, b('The chip gives you a tiny shock.', 'ชิปช็อตคุณเบา ๆ')) },
     ],
   },
   {
@@ -52,7 +52,7 @@ export default [
     choices: [
       { label: b('Push back', 'ผลักกลับ'), info: b('+Body or a bruise', '+กาย หรือฟกช้ำ'), check: { stat: 'body', dc: 'medium' }, win: () => { add('body', 2); add('charm', 1); }, lose: () => health(-10, b('You lose the scuffle.', 'คุณแพ้การตะลุมบอน')) },
       { label: b('Talk your way out', 'พูดเอาตัวรอด'), info: b('+Charm', '+เสน่ห์'), check: { stat: 'charm', dc: 'medium' }, win: () => add('charm', 3), lose: () => add('charm', -1) },
-      { label: b('Walk away', 'เดินหนี'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 1) },
+      { label: b('Walk away', 'เดินหนี'), info: b('+Analysis', '+การวิเคราะห์'), win: () => add('mind', 1) },
     ],
   },
   {
@@ -69,7 +69,7 @@ export default [
     title: b('The village school exam', 'สอบโรงเรียนประจำหมู่บ้าน'),
     text: b('The teacher holds up a scroll of characters and a cracked tablet of code.', 'ครูชูคัมภีร์ตัวอักษรกับแท็บเล็ตโค้ดที่แตกร้าว'),
     choices: [
-      { label: b('Sit the exam', 'เข้าสอบ'), info: b('+Mind', '+ปัญญา'), check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 5); flag('school'); remember(b('You top the village school exam.', 'คุณสอบได้ที่หนึ่งของหมู่บ้าน')); }, lose: () => add('mind', 1) },
+      { label: b('Sit the exam', 'เข้าสอบ'), info: b('+Analysis', '+การวิเคราะห์'), check: { stat: 'mind', dc: 'medium' }, win: () => { add('mind', 5); flag('school'); remember(b('You top the village school exam.', 'คุณสอบได้ที่หนึ่งของหมู่บ้าน')); }, lose: () => add('mind', 1) },
       { label: b('Skip and climb trees', 'โดดเรียนไปปีนต้นไม้'), info: b('+Body', '+กาย'), win: () => add('body', 2) },
     ],
   },
@@ -78,7 +78,7 @@ export default [
     title: b('A drone in the rice field', 'โดรนตกในนาข้าว'),
     text: b('A broken courier drone sputters in the mud, its belly full of parts.', 'โดรนส่งของพังเสียงดังแปร่งอยู่ในโคลน ท้องของมันเต็มไปด้วยชิ้นส่วน'),
     choices: [
-      { label: b('Repair it', 'ซ่อมมัน'), info: b('+Mind, jade', '+ปัญญา ได้หยก'), check: { stat: 'mind', dc: 'hard' }, win: () => { flag('chip'); add('mind', 4); jade(10); }, lose: () => health(-5, b('It zaps you.', 'มันช็อตคุณ')) },
+      { label: b('Repair it', 'ซ่อมมัน'), info: b('+Analysis, jade', '+การวิเคราะห์ ได้หยก'), check: { stat: 'mind', dc: 'hard' }, win: () => { flag('chip'); add('mind', 4); jade(10); }, lose: () => health(-5, b('It zaps you.', 'มันช็อตคุณ')) },
       { label: b('Sell it for scrap', 'ขายเป็นเศษเหล็ก'), info: b('+8 jade', '+8 หยก'), win: () => jade(8) },
     ],
   },

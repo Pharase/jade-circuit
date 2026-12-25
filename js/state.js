@@ -27,16 +27,22 @@ try { G.ach = JSON.parse(localStorage.getItem('jadecircuit.ach') || '{}'); } cat
 
 export const randomName = () => pick(NAMES.family) + ' ' + pick(NAMES.given);
 
+const rnd = n => Math.floor(Math.random() * n);
 export function fresh({ name, species = 'human' } = {}) {
   const sp = SPECIES[species] || SPECIES.human;
-  const stats = { body: 10, mind: 10, qi: 5, charm: 10 };
+  const stats = { body: 10, agi: 8, lore: 6, mind: 10, qi: 5, charm: 10 };
   for (const [k, v] of Object.entries(sp.stats)) stats[k] = Math.max(0, stats[k] + v);
+  // the two newer stats, by blood
+  const EXTRA = { foxkin: { agi: 3, lore: 1 }, elf: { agi: 2, lore: 4 }, werewolf: { agi: 4 }, spirit: { lore: 3 }, synth: { lore: 2 }, dragon: { lore: 1 }, vampire: { agi: 3 }, jiangshi: { agi: -3 }, yaoguai: { agi: 2, lore: -2 }, demonkin: { agi: 1 } };
+  for (const [k, v] of Object.entries(EXTRA[species] || {})) stats[k] = Math.max(0, stats[k] + v);
   return {
     v: 2, name: (name || '').trim().slice(0, 24) || randomName(), species, bornAs: species,
     age: 0, nextEvent: 0, walked: 0,
     health: START_HEALTH, stats,
     jade: START.jade, bank: 0, job: null,
     place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0, npcMem: {}, jobRank: 0, jobXp: 0, jobsHad: {}, inv: {}, gear: { head: null, body: null, legs: null, left: null }, belt: ['pill', 'tali', 'lotus', null, null], diceV: 2, traits: [], cyber: 0, curses: [], insight: {}, spirit: 70, dream: null, dreamsDone: [], jobLog: [],
+    // a temperament you are born with; your own choices move it from here
+    persona: { brave: 30 + rnd(40), kind: 30 + rnd(40), greedy: 30 + rnd(40), curious: 30 + rnd(40), dark: 15 + rnd(35) },
     path: 'mortal', rank: 0, quest: 0, focus: 'body',
     form: 'human', corruption: 0, failStreak: 0,
     sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],

@@ -61,7 +61,7 @@ export default [
     text: b('A surgeon in a white coat taps your chart. “Full synthetic rebuild. Grown cells, new nerves. 80 jade, or a favour.”', 'ศัลยแพทย์ในชุดกาวน์ขาวเคาะแฟ้มของคุณ "สร้างร่างสังเคราะห์ใหม่ทั้งหมด เซลล์เพาะ เส้นประสาทใหม่ 80 หยก หรือแลกด้วยการช่วยงาน"'),
     choices: [
       { label: b('Pay 80 jade', 'จ่าย 80 หยก'), info: cat(b('Safe · become ', 'ปลอดภัย · กลายเป็น'), SPECIES.synth.name, b(' (+40 years, full health)', ' (+40 ปี สุขภาพเต็ม)')), need: S => S.jade >= 80, ai: 1.5, win: () => { jade(-80); mutate('synth'); health(100); } },
-      { label: b('Be their test subject', 'เป็นหนูทดลอง'), info: b('Mind roll · free, but risky', 'ทอยปัญญา · ฟรี แต่เสี่ยง'), check: { stat: 'mind', dc: 'hard' }, ai: 1, risk: 2,
+      { label: b('Be their test subject', 'เป็นหนูทดลอง'), info: b('Analysis roll · free, but risky', 'ทอยการวิเคราะห์ · ฟรี แต่เสี่ยง'), check: { stat: 'mind', dc: 'hard' }, ai: 1, risk: 2,
         win: () => { mutate('synth'); health(60); }, lose: () => { health(-20, b('The rebuild is rejected by your body.', 'ร่างกายปฏิเสธการสร้างใหม่')); } },
       resist(b('You keep your flesh, scars and all.', 'คุณเก็บเนื้อหนังเดิมไว้ ทั้งรอยแผลเป็น')),
     ],

@@ -10,30 +10,30 @@ import { curseComp } from './curses.js';
 
 export const SKILLS = {
   ironBody: { school: 'martial', name: b('Iron Body', 'กายเหล็ก'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1 } },
-  cloudStep: { school: 'martial', name: b('Cloud Step', 'ก้าวเมฆา'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 0.5, qi: 0.5 } },
+  cloudStep: { school: 'martial', name: b('Cloud Step', 'ก้าวเมฆา'), desc: b('Agility and Qi rolls', 'การทอยความว่องไวและปราณ'), max: 5, per: { agi: 1, qi: 0.5 } },
   flowingPalm: { school: 'martial', name: b('Flowing Palm', 'ฝ่ามือสายน้ำ'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 1, qi: 1 } },
   nineDragons: { school: 'martial', name: b('Nine Dragons Fist', 'หมัดเก้ามังกร'), desc: b('Strong Body rolls', 'การทอยกายอย่างแรง'), max: 5, per: { body: 2 } },
   swordHeart: { school: 'martial', name: b('Sword Heart', 'จิตกระบี่'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1.5 } },
   turtleBreath: { school: 'immortal', name: b('Turtle Breathing', 'ลมหายใจเต่า'), desc: b('+5 years a level', 'อายุ +5 ปีต่อระดับ'), max: 5, per: {}, years: 5 },
-  arcaneSight: { school: 'arcane', name: b('Arcane Sight', 'เนตรเวท'), desc: b('Mind and Qi rolls', 'การทอยปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 0.5 } },
+  arcaneSight: { school: 'arcane', name: b('Arcane Sight', 'เนตรเวท'), desc: b('Knowledge and Qi rolls', 'การทอยความรอบรู้และปราณ'), max: 5, per: { lore: 1, qi: 0.5 } },
   necromancy: { school: 'dark', name: b('Necromancy', 'วิชาปลุกศพ'), desc: b('Qi rolls', 'การทอยปราณ'), max: 5, per: { qi: 1.5 }, corrupt: 5 },
   silverTongue: { school: 'charm', name: b('Silver Tongue', 'ลิ้นเงิน'), desc: b('Charm rolls', 'การทอยเสน่ห์'), max: 5, per: { charm: 1.5 } },
-  hackDeck: { school: 'tech', name: b('Neural Hack', 'แฮกประสาท'), desc: b('Mind rolls', 'การทอยปัญญา'), max: 5, per: { mind: 1.5 } },
-  nanoReflex: { school: 'tech', name: b('Nano Reflex', 'ปฏิกิริยานาโน'), desc: b('Every roll', 'ทุกการทอย'), max: 3, per: { body: 0.5, mind: 0.5, qi: 0.5, charm: 0.5 } },
+  hackDeck: { school: 'tech', name: b('Neural Hack', 'แฮกประสาท'), desc: b('Analysis rolls', 'การทอยการวิเคราะห์'), max: 5, per: { mind: 1.5 } },
+  nanoReflex: { school: 'tech', name: b('Nano Reflex', 'ปฏิกิริยานาโน'), desc: b('Every roll', 'ทุกการทอย'), max: 3, per: { body: 0.5, agi: 0.5, lore: 0.5, mind: 0.5, qi: 0.5, charm: 0.5 } },
   xianArt: { school: 'immortal', name: b('Immortal Arts', 'วิชาเซียน'), desc: b('+20 years a level, Qi rolls', 'อายุ +20 ปีต่อระดับ การทอยปราณ'), max: 5, per: { qi: 0.5 }, years: 20 },
   // Arts of one blood: only a teacher of your own kind can show them (events/kin.js)
   bloodMoon: { school: 'kin', kin: 'vampire', name: b('Blood Moon Scripture', 'คัมภีร์จันทร์โลหิต'), desc: b('Cultivate with blood instead of breath. Qi and Charm', 'บำเพ็ญด้วยโลหิตแทนลมหายใจ ปราณและเสน่ห์'), max: 5, per: { qi: 1, charm: 1 }, years: 15, corrupt: 3 },
   moonHowl: { school: 'kin', kin: 'werewolf', name: b('Moon-Howl Body', 'กายหอนจันทรา'), desc: b('The wolf inside, tamed. Body', 'หมาป่าในกายที่ถูกฝึกให้เชื่อง กาย'), max: 5, per: { body: 1.5, qi: 0.5 }, years: 5 },
   beastRefine: { school: 'kin', kin: 'yaoguai', name: b('Beast-Refining Furnace', 'เตาหลอมกายอสูร'), desc: b('Burn away the beast to climb toward immortality. Qi', 'เผาความเป็นอสูรทิ้งเพื่อไต่สู่ความเป็นเซียน ปราณ'), max: 5, per: { qi: 1.5 }, years: 20 },
-  circuitMeridian: { school: 'kin', kin: 'cyborg', name: b('Circuit Meridians', 'เส้นลมปราณวงจร'), desc: b('Run qi through wires and chrome. Mind and Qi', 'เดินลมปราณผ่านสายไฟและโครม ปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 1 }, years: 10 },
+  circuitMeridian: { school: 'kin', kin: 'cyborg', name: b('Circuit Meridians', 'เส้นลมปราณวงจร'), desc: b('Run qi through wires and chrome. Analysis and Qi', 'เดินลมปราณผ่านสายไฟและโครม การวิเคราะห์และปราณ'), max: 5, per: { mind: 1, qi: 1 }, years: 10 },
   nineTailCharm: { school: 'kin', kin: 'foxkin', name: b('Nine-Tail Allure', 'มนตร์เก้าหาง'), desc: b('Fox magic of mist and desire. Charm and Qi', 'เวทจิ้งจอกแห่งหมอกและความปรารถนา เสน่ห์และปราณ'), max: 5, per: { charm: 1.5, qi: 0.5 }, years: 10 },
   dragonBreath: { school: 'kin', kin: 'dragon', name: b('Dragon Breath Canon', 'คัมภีร์ลมหายใจมังกร'), desc: b('Breathe like your ancestors. Body and Qi', 'หายใจดั่งบรรพบุรุษ กายและปราณ'), max: 5, per: { body: 1, qi: 1 }, years: 15 },
   mistSutra: { school: 'kin', kin: 'spirit', name: b('Mountain Mist Sutra', 'สูตรหมอกภูผา'), desc: b('Become the mist you were born from. Qi', 'กลายเป็นหมอกที่ให้กำเนิดเจ้า ปราณ'), max: 5, per: { qi: 2 }, years: 15 },
   hellfire: { school: 'kin', kin: 'demonkin', name: b('Hellfire Meridians', 'เส้นลมปราณไฟนรก'), desc: b('Your dark blood burns as qi. Body and Qi', 'เลือดมารลุกไหม้เป็นปราณ กายและปราณ'), max: 5, per: { body: 1, qi: 1.5 }, corrupt: 4 },
-  synthLogic: { school: 'kin', kin: 'synth', name: b('Lab-Born Logic Dao', 'เต๋าตรรกะห้องแล็บ'), desc: b('Treat the Dao as code. Mind', 'มองเต๋าเป็นรหัสโปรแกรม ปัญญา'), max: 5, per: { mind: 2 } },
-  moonleafSong: { school: 'kin', kin: 'elf', name: b('Moonleaf Song', 'บทเพลงใบจันทรา'), desc: b('Elven song that talks to trees and stars. Mind, Qi and Charm', 'บทเพลงเอลฟ์ที่พูดกับต้นไม้และดวงดาว ปัญญา ปราณและเสน่ห์'), max: 5, per: { mind: 1, qi: 1, charm: 0.5 }, years: 20 },
+  synthLogic: { school: 'kin', kin: 'synth', name: b('Lab-Born Logic Dao', 'เต๋าตรรกะห้องแล็บ'), desc: b('Treat the Dao as code. Analysis', 'มองเต๋าเป็นรหัสโปรแกรม การวิเคราะห์'), max: 5, per: { mind: 2 } },
+  moonleafSong: { school: 'kin', kin: 'elf', name: b('Moonleaf Song', 'บทเพลงใบจันทรา'), desc: b('Elven song that talks to trees and stars. Analysis, Qi and Charm', 'บทเพลงเอลฟ์ที่พูดกับต้นไม้และดวงดาว การวิเคราะห์ ปราณและเสน่ห์'), max: 5, per: { mind: 1, qi: 1, charm: 0.5 }, years: 20 },
   corpseQi: { school: 'kin', kin: 'jiangshi', name: b('Corpse Qi Refinement', 'วิชากลั่นปราณศพ'), desc: b('Turn the cold of the grave into strength. Body and Qi', 'เปลี่ยนความเย็นของหลุมศพเป็นพลัง กายและปราณ'), max: 5, per: { body: 1.5, qi: 1 }, years: 10, corrupt: 2 },
-  boneSutra: { school: 'kin', kin: 'lich', name: b('Sutra of the Undying Bone', 'สูตรกระดูกอมตะ'), desc: b('A lich’s cultivation, through the phylactery. Mind and Qi', 'การบำเพ็ญของลิชผ่านโถวิญญาณ ปัญญาและปราณ'), max: 5, per: { mind: 1, qi: 1.5 }, years: 30, corrupt: 3 },
+  boneSutra: { school: 'kin', kin: 'lich', name: b('Sutra of the Undying Bone', 'สูตรกระดูกอมตะ'), desc: b('A lich’s cultivation, through the phylactery. Analysis and Qi', 'การบำเพ็ญของลิชผ่านโถวิญญาณ การวิเคราะห์และปราณ'), max: 5, per: { mind: 1, qi: 1.5 }, years: 30, corrupt: 3 },
   heartDevour: { school: 'dark', name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
 };
 
@@ -86,5 +86,20 @@ const GRADES = [[0.6, b('Dull', 'ทึบ')], [0.9, b('Slow', 'ช้า')], [1
 export const grade = c => GRADES.find(([m]) => c < m)[1];
 // Power and life from each level follow how well you understand the art
 export const mastery = (S, id) => 0.6 + 0.4 * Math.min(2, comprehension(S, id));
-export const skillBonus = (S, stat) => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.floor((SKILLS[id]?.per?.[stat] || 0) * lv * mastery(S, id)), 0);
+// Kinds of qi: you hold a kind once you train an art that runs on it. Each kind adds to Qi rolls:
+// +1 for every 4 levels of arts of that kind.
+export const QI_TYPES = {
+  internal: b('Inner qi', 'ปราณภายใน'), demonic: b('Demonic qi', 'ปราณมาร'), blood: b('Blood qi', 'ปราณโลหิต'), nature: b('Nature qi', 'ปราณธรรมชาติ'),
+};
+const QI_OF = { necromancy: 'demonic', heartDevour: 'demonic', hellfire: 'demonic', corpseQi: 'demonic', boneSutra: 'demonic',
+  bloodMoon: 'blood', moonHowl: 'blood', beastRefine: 'blood',
+  turtleBreath: 'nature', moonleafSong: 'nature', mistSutra: 'nature', nineTailCharm: 'nature', dragonBreath: 'nature' };
+export const qiTypeOf = id => SKILLS[id]?.qiType || QI_OF[id] || ((SKILLS[id]?.per?.qi || SKILLS[id]?.years) ? 'internal' : null);
+export function qiTypes(S) {
+  const out = {};
+  for (const [id, lv] of Object.entries(S.skills || {})) { const q = qiTypeOf(id); if (q && lv > 0) out[q] = (out[q] || 0) + lv; }
+  return out;
+}
+const qiBonus = S => Object.values(qiTypes(S)).reduce((a, lv) => a + Math.floor(lv / 4), 0);
+export const skillBonus = (S, stat) => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.floor((SKILLS[id]?.per?.[stat] || 0) * lv * mastery(S, id)), 0) + (stat === 'qi' ? qiBonus(S) : 0);
 export const skillYears = S => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.round((SKILLS[id]?.years || 0) * lv * mastery(S, id)), 0);

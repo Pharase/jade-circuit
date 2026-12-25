@@ -33,7 +33,7 @@ export default [
     text: b('Fighters from every sect and street gang gather under the holo banners.', 'นักสู้จากทุกสำนักและแก๊งข้างถนนมารวมตัวใต้ธงโฮโลแกรม'),
     choices: [
       { label: b('Enter the ring', 'ขึ้นเวที'), info: b('Fame and jade, or injury', 'ชื่อเสียงและหยก หรือบาดเจ็บ'), check: { stat: 'body', dc: 'heroic' }, win: () => { jade(40); add('charm', 5); remember(b('You win the Jade City tournament.', 'คุณชนะศึกประลองนครหยก')); }, lose: () => health(-15, b('You are knocked out in the third round.', 'คุณถูกน็อกในยกที่สาม')), ai: 3, risk: 2 },
-      { label: b('Watch from the stands', 'นั่งดูบนอัฒจันทร์'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 1) },
+      { label: b('Watch from the stands', 'นั่งดูบนอัฒจันทร์'), info: b('+Analysis', '+การวิเคราะห์'), win: () => add('mind', 1) },
     ],
   },
   {
@@ -79,7 +79,7 @@ export default [
     text: b('A famous storyteller offers to teach you the art of the tongue.', 'นักเล่าเรื่องชื่อดังเสนอจะสอนศิลปะแห่งวาจาให้คุณ'),
     choices: [
       { label: b('Learn from the storyteller', 'เรียนกับนักเล่าเรื่อง'), info: b('Learn Silver Tongue', 'ได้วิชาลิ้นเงิน'), check: { stat: 'charm', dc: 'hard' }, win: () => learn('silverTongue'), lose: () => add('charm', 1), ai: 2 },
-      { label: b('Just listen', 'แค่ฟัง'), info: b('+Mind', '+ปัญญา'), win: () => add('mind', 1) },
+      { label: b('Just listen', 'แค่ฟัง'), info: b('+Analysis', '+การวิเคราะห์'), win: () => add('mind', 1) },
     ],
   },
 ];

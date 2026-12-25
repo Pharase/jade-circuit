@@ -119,8 +119,20 @@ export function tradeChoice(ev, label = b('Trade', 'ซื้อขาย'), aft
     after?.();
   } };
 }
+// Since 2.0 there are six stats. Older checks on Body or Analysis move to Agility or Knowledge when the choice is about that:
+// running, climbing, dodging and sneaking use Agility; reading, studying, recalling and herb lore use Knowledge.
+const AGI = /\b(run|flee|dodge|escape|climb|leap|jump|chase|sneak|steal|slip|swift|quick|race|catch|pickpocket|tumble|balance|evade|outrun)/i;
+const LORE = /\b(read|study|book|library|manual|scholar|school|exam|history|recall|riddle|lore|teach|memoir|herb|medicine|scripture|sutra|learn|remember|map|name the)/i;
+function restat(c) {
+  if (!c?.stat) return c;
+  const t = (c.label?.en || '') + ' ' + (c.info?.en || '');
+  if ((c.stat === 'body' || c.stat === 'qi') && AGI.test(t)) return { ...c, stat: 'agi' };
+  if (c.stat === 'mind' && LORE.test(t)) return { ...c, stat: 'lore' };
+  return c;
+}
+export function choicesFor(ev = G.event) { return choicesRaw(ev).map(restat); }
 // The choices of the open event, with roll targets worked out
-export function choicesFor(ev = G.event) {
+function choicesRaw(ev = G.event) {
   if (!ev) return [];
   const S = G.S;
   if (ev.def.shop === 'weapons') {

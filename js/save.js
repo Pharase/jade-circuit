@@ -17,6 +17,7 @@ export function loadSave() {
       if (!d.diceV && d.die === 5) d.die = 8;   // old saves: d100 moved from slot 5 to slot 8
       if ((d.diceV || 0) < 3) d.die += 1;   // the d4 was added in front of the d6
       d.diceV = 3;
+      if (d.stats && d.stats.agi == null) { d.stats.agi = Math.round((d.stats.body || 0) * 0.8); d.stats.lore = Math.round((d.stats.mind || 0) * 0.8); }   // six stats since 2.0
       return fixGear(Object.assign(fresh({ species: d.species }), d));
     }
   } catch (e) {}

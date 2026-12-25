@@ -16,7 +16,7 @@ export const CURSES = {
   black_cat: { name: b('Black-cat curse', 'คำสาปแมวดำ'), desc: b('−2 on every roll', 'ทุกการทอย −2'), roll: { all: -2 } },
   withering: { name: b('Withering curse', 'คำสาปเหี่ยวเฉา'), desc: b('−25 years of life, health fades each year', 'อายุขัย −25 ปี สุขภาพลดทุกปี'), years: -25, yearly: { health: -2 } },
   hungry_ghost: { name: b('Hungry ghost curse', 'คำสาปเปรตหิวโหย'), desc: b('A tenth of your jade vanishes every year', 'หยกหายไปหนึ่งในสิบทุกปี'), yearly: { jade: 0.1 } },
-  blood_moon: { name: b('Blood moon curse', 'คำสาปจันทร์เลือด'), desc: b('Mind rolls −3, the heart darkens every year', 'การทอยปัญญา −3 ใจมืดลงทุกปี'), roll: { mind: -3 }, yearly: { corrupt: 3 } },
+  blood_moon: { name: b('Blood moon curse', 'คำสาปจันทร์เลือด'), desc: b('Analysis rolls −3, the heart darkens every year', 'การทอยการวิเคราะห์ −3 ใจมืดลงทุกปี'), roll: { mind: -3 }, yearly: { corrupt: 3 } },
   solitude: { name: b('Curse of solitude', 'คำสาปความโดดเดี่ยว'), desc: b('Charm rolls −4', 'การทอยเสน่ห์ −4'), roll: { charm: -4 } },
   sealed: { name: b('Sealed meridians', 'คำสาปผนึกเส้นลมปราณ'), desc: b('Qi rolls −3, half comprehension of every art', 'การทอยปราณ −3 ความเข้าใจในวิชาเหลือครึ่ง'), roll: { qi: -3 }, comp: 0.5 },
   shrunken_fate: { name: b('Curse of the shrunken fate', 'คำสาปชะตาหด'), desc: b('Your die rolls one size smaller', 'ลูกเต๋าของคุณทอยเล็กลงหนึ่งขนาด'), die: 1 },

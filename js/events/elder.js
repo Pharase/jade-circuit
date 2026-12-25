@@ -24,7 +24,7 @@ export default [
     title: b('Your memoir', 'บันทึกความทรงจำ'),
     text: b('A publisher in the upper city wants the story of your life.', 'สำนักพิมพ์ในนครชั้นบนอยากได้เรื่องราวชีวิตของคุณ'),
     choices: [
-      { label: b('Write it', 'เขียน'), info: b('Mind roll for jade', 'ทอยปัญญาเพื่อหยก'), check: { stat: 'mind', dc: 'medium' }, win: () => { jade(30); remember(b('Your memoir becomes a bestseller.', 'บันทึกของคุณกลายเป็นหนังสือขายดี')); }, lose: () => say(b('Nobody buys it.', 'ไม่มีใครซื้อเลย')) },
+      { label: b('Write it', 'เขียน'), info: b('Analysis roll for jade', 'ทอยการวิเคราะห์เพื่อหยก'), check: { stat: 'mind', dc: 'medium' }, win: () => { jade(30); remember(b('Your memoir becomes a bestseller.', 'บันทึกของคุณกลายเป็นหนังสือขายดี')); }, lose: () => say(b('Nobody buys it.', 'ไม่มีใครซื้อเลย')) },
       { label: b('Keep your secrets', 'เก็บความลับไว้'), info: b('Nothing', 'ไม่มีอะไร'), win: () => {} },
     ],
   },
