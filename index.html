@@ -37,6 +37,7 @@
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="recModal"><div class="mbox"><h3 data-i18n="records"></h3><p class="sub" data-i18n="recordsNote"></p><div class="achs" id="recList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><h4 data-i18n="beltTitle"></h4><div class="belt" id="beltQuick"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="titleModal"><div class="mbox"><h3 data-i18n="titlesH"></h3><p class="sub" data-i18n="titlesNote"></p><div class="inv mscroll" id="titleList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="invModal"><div class="mbox"><h3 data-i18n="inventory"></h3><p class="note" id="invCount2"></p><div class="inv" id="invAll"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="gearModal"><div class="mbox"><h3 data-i18n="equipment"></h3><div class="mscroll"><div class="inv slots" id="slotList"></div><h4 data-i18n="beltTitle"></h4><p class="sub" data-i18n="beltNote"></p><div class="belt" id="beltList"></div><h4 data-i18n="rightPick"></h4><div class="chips" id="weaponAll"></div><h4 data-i18n="gearInBag"></h4><div class="inv" id="gearAll"></div></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="shopModal"><div class="mbox"><h3 id="shopTitle"></h3><p class="note" id="shopNote"></p><div class="inv" id="shopList"></div><button class="mclose" data-i18n="close"></button></div></div>
@@ -105,6 +106,7 @@
     <div class="tab" data-tab="me">
       <div class="subnav"><button data-sub="body" class="on" data-i18n="you"></button><button data-sub="arts" data-i18n="arts"></button><button data-sub="ways" data-i18n="extendLife"></button></div>
       <div class="sub on" data-sub="body">
+      <div class="tags" id="kindTags"></div>
       <p class="sub" id="path"></p>
       <div class="meter wide"><span data-i18n="corruption"></span><b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
       <div id="stats" class="sheet"></div>
@@ -148,6 +150,7 @@
       <div class="subnav"><button data-sub="dice" class="on" data-i18n="fateDie"></button><button data-sub="habits" data-i18n="habits"></button><button data-sub="recent" data-i18n="recent"></button></div>
       <div class="sub on" data-sub="dice">
       <div class="ladder" id="ladder"></div>
+      <p class="note" id="dieReach"></p>
       <div class="row"><button id="upDie"></button></div>
       <h3 data-i18n="pace"></h3>
       <div class="toggles"><button id="auto"></button><button id="spd"></button></div>

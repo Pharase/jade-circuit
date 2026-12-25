@@ -2,6 +2,10 @@
 import { ITEMS } from './items.js';
 
 const cache = new Map();
+// A bigger die reaches further, but its reach grows more slowly than its size:
+// d6 rolls 1-6, d20 rolls 1-15, d100 rolls 1-49. Stats, arts and gear make up the rest.
+export const REACH_POWER = 0.75;
+export const faces = n => (n <= 6 ? n : Math.round(6 * Math.pow(n / 6, REACH_POWER)));
 
 // All possible final results as [value, probability]
 export function outcomes(n, it) {

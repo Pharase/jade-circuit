@@ -14,6 +14,7 @@ import { rivalYear } from './rivals.js';
 import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
+import { checkTitles, breakthrough, statCap } from './titles.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
 import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
@@ -58,7 +59,7 @@ export const has = k => !!G.S.flags[k];
 // ---- changing the life ----
 export function add(stat, n) {
   const S = G.S, before = S.stats[stat];
-  S.stats[stat] = clamp(before + n, 0, STAT_MAX);
+  S.stats[stat] = clamp(before + n, 0, statCap(S, stat));
   const d = S.stats[stat] - before;
   if (d) addFloat(HX, GY - 30, cat(d > 0 ? '+' : '', String(d), ' ', STAT_NAMES[stat]), d > 0 ? C.jade : C.red);
 }
@@ -308,11 +309,11 @@ export function checkDeath() {
 export function yearTick() {
   const S = G.S, age = Math.floor(S.age), stage = lifeStage(age);
   // growing up, and training focus
-  if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.5) S.stats[k] = clamp(S.stats[k] + 1, 0, STAT_MAX);
-  if (age >= 6 && Math.random() < (age < 60 ? 0.6 : 0.3)) S.stats[S.focus] = clamp(S.stats[S.focus] + 1, 0, STAT_MAX);
+  if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.5) S.stats[k] = clamp(S.stats[k] + 1, 0, statCap(S, k));
+  if (age >= 6 && Math.random() < (age < 60 ? 0.6 : 0.3)) S.stats[S.focus] = clamp(S.stats[S.focus] + 1, 0, statCap(S, S.focus));
   // work: experience, a little growth, and the cost to the heart of shady jobs
   const J = S.job && JOBS[S.job];
-  if (J) { S.jobXp = (S.jobXp || 0) + 1 + S.stats[J.stat] / 50; if (J.grow && Math.random() < 0.4) S.stats[J.grow] = clamp(S.stats[J.grow] + 1, 0, STAT_MAX); if (J.corrupt) S.corruption = clamp(S.corruption + J.corrupt, 0, 100); }
+  if (J) { S.jobXp = (S.jobXp || 0) + 1 + S.stats[J.stat] / 50; if (J.grow && Math.random() < 0.4) S.stats[J.grow] = clamp(S.stats[J.grow] + 1, 0, statCap(S, J.grow)); if (J.corrupt) S.corruption = clamp(S.corruption + J.corrupt, 0, 100); }
   // money
   S.jade = Math.max(0, S.jade + income(S) - upkeep(S));
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);
@@ -332,6 +333,7 @@ export function yearTick() {
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
   if (S.auto || (S.habits || {}).shop === 'auto') { autoShop(S); autoInventory(S); }
   beltGuard(S);
+  checkTitles(S); breakthrough(S);
   for (const n of rivalYear(S)) if (Math.random() < 0.6) say(n);
   checkQuest();
   checkAchievements();

@@ -3,7 +3,7 @@
 import { G, randomName, say } from './state.js';
 import { DICE, DIE_COST, VERSION } from './config.js';
 import { ITEMS } from './items.js';
-import { chance } from './dice.js';
+import { chance, faces } from './dice.js';
 import { choicesFor } from './map.js';
 import { pastNatural, lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
@@ -26,6 +26,7 @@ import { openNpc, goTo } from './map.js';
 import { asking, typedAnswer } from './dialogue.js';
 import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
+import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
@@ -82,7 +83,12 @@ export function refresh() {
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
-  $('titleTxt').textContent = [...new Set([L(title()), L(STAGE_NAMES[lifeStage()]), L(speciesName(S))])].join(' · ');
+  // next to the name: your newest title (ฉายา), or what you are; species and stage live in ตัวฉัน
+  $('titleTxt').textContent = L(epithet(S) || title());
+  const kindsNow = [S.species, ...(S.traits || [])].filter(k => SPECIES[k]);
+  const tt = (S.titles || []).filter(id => TITLES[id]);
+  $('kindTags').innerHTML = '<button class="tag tbtn" id="titlesBtn">' + T(UI.titlesH) + ' ' + tt.length + '</button>' + [...kindsNow.map(k => '<span class="tag kind">' + T(SPECIES[k].name) + '</span>'), '<span class="tag">' + T(STAGE_NAMES[lifeStage()]) + '</span>', S.form !== 'human' ? '<span class="tag dark">' + T(FORMS[S.form].name) + '</span>' : ''].join('') + tt.slice(-2).reverse().map(id => '<span class="tag title">' + T(TITLES[id].name) + '</span>').join('');
+  $('titleList').innerHTML = Object.entries(TITLES).sort(([a], [c]) => tt.includes(c) - tt.includes(a)).map(([id, X]) => '<div class="it' + (tt.includes(id) ? ' on' : ' off') + '"><p><b>' + T(X.name) + '</b><small>' + T(bonusText(X)) + '</small></p></div>').join('');
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';
@@ -93,7 +99,7 @@ export function refresh() {
   $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
-    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '</b><i style="width:' + S.stats[k] + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
+    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
@@ -191,9 +197,10 @@ export function refresh() {
   $('bankTxt').textContent = S.bank;
   $('depBtn').disabled = S.jade < 20 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
 
-  $('ladder').innerHTML = DICE.map((d, i) => '<span class="' + (i <= S.die ? 'have' : '') + '">d' + d + '</span>').join('');
+  $('ladder').innerHTML = DICE.map((d, i) => '<span class="' + (i <= S.die ? 'have' : '') + '" title="1-' + faces(d) + '">d' + d + '</span>').join('');
   const nd = S.die + 1;
-  $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
+  $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' (1-' + faces(DICE[nd]) + ') · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
+  $('dieReach').textContent = L(UI.dieNow) + ' d' + DICE[S.die] + ': 1-' + faces(DICE[S.die]);
   $('upDie').disabled = nd >= DICE.length || S.jade < DIE_COST[nd] || G.mode === 'dead';
   $('auto').textContent = L(UI.allAuto) + ': ' + L(S.auto ? UI.on : UI.off); $('auto').classList.toggle('on', S.auto);
   $('spd').textContent = L(UI.speed) + ' ' + S.speed + 'x';
@@ -405,6 +412,7 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('kindTags').addEventListener('click', ev => { if (ev.target.closest('#titlesBtn')) openModal('titleModal', ['titleList']); });
   $('marketBtn').addEventListener('click', () => openShop(false));
   $('blackBtn').addEventListener('click', () => openShop(true));
   $('shopList').addEventListener('click', ev => {

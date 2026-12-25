@@ -499,3 +499,12 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 .belt .slot.empty{opacity:.65}
 .belt .slot span{display:flex;gap:4px}
 .belt .slot button{font-size:12px;padding:3px 8px;min-height:28px}
+/* v1.10: species tags and titles in ตัวฉัน, stat limits */
+.tags{display:flex;flex-wrap:nowrap;gap:4px;overflow:hidden;margin:0 0 4px}
+.tag{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:12px;line-height:1.3;padding:2px 7px;border:1px solid var(--line,#2a3350);border-radius:10px;color:var(--ink)}
+.tag.kind{border-color:var(--jade,#3ddc97);color:var(--jade,#3ddc97)}
+.tag.dark{border-color:#a06ad8;color:#c9a2f0}
+.tag.title{border-color:var(--gold);color:var(--gold)}
+button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer;font-weight:bold;color:var(--gold);border-color:var(--gold)}
+.sheet .st b em{font-style:normal;font-weight:normal;font-size:.75em;opacity:.65}
+#titleList .it.off{opacity:.45}

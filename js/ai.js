@@ -3,13 +3,13 @@ import { G } from './state.js';
 import { DICE } from './config.js';
 import { ITEMS } from './items.js';
 import { WEAPONS } from './weapons.js';
-import { chance } from './dice.js';
+import { chance, faces } from './dice.js';
 import { choicesFor } from './map.js';
 import { statBonus, useInstant } from './status.js';
 import { likes } from './habits.js';
 
 export function aiPick() {
-  const S = G.S, n = DICE[S.die];
+  const S = G.S, n = faces(DICE[S.die]);
   if (S.bag.lotus > 0 && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
   const cs = choicesFor().filter(c => !c.need || c.need(S));
   if (G.event?.def.shop === 'weapons') {
