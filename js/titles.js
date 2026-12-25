@@ -41,6 +41,8 @@ export const TITLES = {
   nightBlood: t('Child of the Night', 'บุตรแห่งรัตติกาล', S => kinds(S).includes('vampire'), { charm: 3, body: 2 }),
   manyBloods: t('Blood of Many Peoples', 'สายเลือดหลายเผ่า', S => kinds(S).length >= 3, { qi: 3, charm: 2 }),
   bossSlayer: t('Slayer of Great Beasts', 'ผู้สังหารอสูรใหญ่', S => (S.bossKills || 0) >= 5, { body: 4, qi: 2 }),
+  eclipseSovereign: t('Sovereign of the Red Sun', 'จักรพรรดิแห่งตะวันแดง', S => !!S.flags?.eclipseSovereign, { charm: 5, mind: 3 }),
+  eclipseBane: t('Bane of the Eclipse', 'ผู้ทำลายสุริยคราส', S => S.eclipse?.done === 'broken', { body: 3, qi: 3, charm: 3 }),
   deathless: t('The One Death Forgot', 'ผู้ที่ความตายลืม', S => S.form && S.form !== 'human', { qi: 5 }),
 };
 

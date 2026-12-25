@@ -9,7 +9,7 @@ import { choicesFor, dieScale } from './map.js';
 import { pastNatural, lifespan, lifeStage, title, statBonus, STAT_NAMES, STAGE_NAMES, useInstant, equip, deposit, withdraw, quitJob } from './status.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS } from './skills.js';
-import { SPECIES, speciesName } from './species.js';
+import { SPECIES, speciesName, BIRTH, rollBirth } from './species.js';
 import { SCHOOLS, comprehension, grade } from './skills.js';
 import { CURSES } from './curses.js';
 import { DREAMS } from './dreams.js';
@@ -30,6 +30,7 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
+import { eclipse, eclipseRank, ECLIPSE } from './events/eclipse.js';
 import { iconBox, rareName, rarityOf } from './icons.js';
 import { drawDoll } from './actors.js';
 import { gearBonus } from './inventory.js';
@@ -61,11 +62,16 @@ function applyLang() {
 // ---- title page ----
 function renderTitle() {
   $('contBox').style.display = hasSave() ? '' : 'none';
-  if (!SPECIES[pickedSpecies]) pickedSpecies = 'human';
-  setList('speciesBox', Object.entries(SPECIES).filter(([, s]) => s.start !== false).map(([k, s]) =>
-    '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
+  if (!BIRTH[pickedSpecies]) pickedSpecies = 'human';
+  drawBirth();
   const box = document.querySelector('.tbox');
   if (box) fit(box, ['speciesBox']); else requestAnimationFrame?.(() => fit(document.querySelector('.tbox'), ['speciesBox']));
+}
+// the seven birth groups; some of them let chance pick your blood
+function drawBirth() {
+  setList('speciesBox', Object.entries(BIRTH).map(([k, s]) =>
+    '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + (s.roll.length > 1 ? ' 🎲' : '') + '</b><small>' + T(s.desc) + '</small></button>'), '', 8);
+  if ($('birthDesc')) $('birthDesc').textContent = L(BIRTH[pickedSpecies]?.desc || '');
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
@@ -251,6 +257,7 @@ let goSig = '';
 function refreshWorld() {
   const S = G.S, p = PLACE[S.place] || PLACE.rice_village, free = G.mode !== 'dead' && G.mode !== 'title';
   $('placeTxt').textContent = L(p.name);
+  { const E = eclipse(S); $('eclipseTxt').textContent = L(cat(ECLIPSE, ': ', E.done === 'broken' ? UI.eBroken : E.done ? UI.eRules : cat(String(Math.round(E.power)), '% ', UI.eGrip), E.stance === 'member' ? cat(' · ', UI.eYou, ' ', eclipseRank(S)) : E.stance === 'foe' ? cat(' · ', UI.eFoe) : '')); }
   $('regionTxt').textContent = L(REGIONS[p.region]);
   $('talkBtn').textContent = L(UI.talkTo) + L(p.npc.name);
   $('talkBtn').disabled = !free || S.age < 3;
@@ -402,10 +409,10 @@ export function initUI() {
     const bt = ev.target.closest('[data-sp]'); if (!bt) return;
     pickedSpecies = bt.dataset.sp;
     $('speciesBox').querySelectorAll?.('[data-sp]').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); });
-    setList('speciesBox', Object.entries(SPECIES).filter(([, s]) => s.start !== false).map(([k, s]) => '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + '</b><small>' + T(s.desc) + '</small></button>'), '', 6);
+    drawBirth();
   });
   $('randName').addEventListener('click', () => { $('nameIn').value = randomName(); });
-  $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: pickedSpecies }); });
+  $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: rollBirth(pickedSpecies) }); });
   $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
   // modals
   const closeMenu = () => $('menuModal').classList.remove('on');

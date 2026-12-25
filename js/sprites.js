@@ -205,6 +205,7 @@ Object.assign(SPRITES, {
   werewolf: look('bandit', { b: '#6a6a7a', o: '#4a4a5a', O: '#2a2a38', s: '#9a9aaa', S: '#6a6a7a', e: '#3a3a4a', D: '#f2c14e' }),
   yaoguai: look('bandit', { b: '#7a2a1a', o: '#5a3a1a', O: '#3a240e', s: '#c0703a', S: '#8a4a22', e: '#2a1a0a', D: '#ff4d6d' }),
   darklord: look('boss', { z: '#050002', x: '#4a0810', X: '#8a141c', o: '#1a0204', O: '#0a0002', a: '#ff4d6d', y: '#ff4d6d' }),
+  cultist: look('mage', { X: '#2a0610', x: '#14030a', v: '#ff2a4a', e: '#e8e8f0', s: '#d8c8c0', S: '#a89890' }),
   // field bosses, one look for each land
   boss_plains: look('boss', { z: '#3a2a14', x: '#7a5a2a', X: '#a8803e', o: '#4a3618', O: '#2a1e0c', a: '#f2c14e', y: '#c9a46a' }),
   boss_forest: look('boss', { z: '#0e2a14', x: '#2a6a32', X: '#3f8a4a', o: '#1a3a1e', O: '#0e200f', a: '#c8e870', y: '#7a5a2a' }),

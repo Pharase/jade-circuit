@@ -1,6 +1,8 @@
 // Game flow: time passing, events arriving, choosing, rolling, saving, and the frame loop.
 import { habitOn, kindOf, learnFrom } from './habits.js';
-import { G, fresh } from './state.js';
+import { G, fresh, say } from './state.js';
+import { SPECIES } from './species.js';
+import { b, cat } from './i18n.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
 import { roll as rollDice, scaleB } from './dice.js';
 import { rollDie } from './curses.js';
@@ -50,9 +52,12 @@ function finish(c) {
 
 // Start a new life from the title page
 export function newLife(opts) {
-  const keep = G.S ? { auto: G.S.auto, speed: G.S.speed, habits: G.S.habits, persona: G.S.persona } : {};
+  const keep = G.S ? { auto: G.S.auto, speed: G.S.speed, habits: G.S.habits } : {}, old = G.S?.persona;
   clearSave();
   G.S = Object.assign(fresh(opts), keep);
+  // your temperament: half from the way you played before, half new
+  if (old) for (const k of Object.keys(G.S.persona)) G.S.persona[k] = Math.round((G.S.persona[k] + (old[k] ?? 50)) / 2);
+  say(cat(b('You are born ', 'คุณถือกำเนิดเป็น'), SPECIES[G.S.species]?.name || '', b('.', '')));
   G.S.flags.recordAtBirth = G.best || 0;
   G.ent = null; G.event = null; G.roll = null; G.mode = 'live';
   clearEffects();

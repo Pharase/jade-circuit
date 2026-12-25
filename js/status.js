@@ -15,6 +15,7 @@ import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { checkTitles, breakthrough, statCap } from './titles.js';
+import { eclipseYear } from './events/eclipse.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
 import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
@@ -340,7 +341,7 @@ export function yearTick() {
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
   if (S.auto || (S.habits || {}).shop === 'auto') { autoShop(S); autoInventory(S); }
   beltGuard(S);
-  checkTitles(S); breakthrough(S);
+  checkTitles(S); breakthrough(S); eclipseYear(S);
   for (const n of rivalYear(S)) if (Math.random() < 0.6) say(n);
   checkQuest();
   checkAchievements();

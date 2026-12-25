@@ -4,6 +4,7 @@ import { G, say } from './state.js';
 import { W, DC, EVENT_GAP } from './config.js';
 import { scaleT, dieScale } from './dice.js';
 import { curseLure } from './curses.js';
+import { eclipseWeight } from './events/eclipse.js';
 import { rnd, pickWeighted } from './util.js';
 import { EVENTS } from './events/index.js';
 import { ITEMS } from './items.js';
@@ -40,7 +41,7 @@ export function pickEvent(S = G.S) {
   const forced = list.find(e => (e.weight || 1) >= 9999);
   if (forced) return forced;
   const p = here(S), local = e => e.scene && (e.scene === p.look.b || p.tags?.includes(e.scene)) ? 2 : 1;
-  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1) * (e.lure ? curseLure(G.S) : 1) * local(e)]))];
+  return EVENTS[pickWeighted(list.map(e => [EVENTS.indexOf(e), (e.weight || 1) * (e.quest ? 3 : 1) * (e.lure ? curseLure(G.S) * eclipseWeight(G.S) : 1) * local(e)]))];
 }
 
 // Where you live now, when no event sets the scene

@@ -48,6 +48,8 @@ const MARKS = {
   tusks(cx, x, top, t, h) { cx.fillStyle = '#f4f0e0'; cx.fillRect(x - 3, top + Math.round(h * 0.27), 1, 2); cx.fillRect(x + 2, top + Math.round(h * 0.27), 1, 2); cx.fillStyle = '#c0502a'; cx.fillRect(x - 4, top - 1, 1, 2); cx.fillRect(x + 3, top - 1, 1, 2); },
   elfears(cx, x, top, t, h) { const y = top + Math.round(h * 0.3); cx.fillStyle = '#ffd0b0'; cx.fillRect(x - 8, y, 3, 1); cx.fillRect(x - 10, y - 1, 2, 1); cx.fillRect(x - 11, y - 2, 1, 1); cx.fillRect(x + 6, y, 3, 1); cx.fillRect(x + 9, y - 1, 2, 1); cx.fillRect(x + 11, y - 2, 1, 1); },
   talisman(cx, x, top, t, h) { const y = top + Math.round(h * 0.12); cx.fillStyle = '#f2d24e'; cx.fillRect(x - 1, y, 3, 5); cx.fillStyle = '#d02030'; cx.fillRect(x, y + 1, 1, 3); },
+  halo(cx, x, top, t) { cx.fillStyle = '#fff2b0'; const y = top - 3 + Math.round(Math.sin(t * 2)); cx.fillRect(x - 3, y, 7, 1); cx.fillStyle = '#f2c14e'; cx.fillRect(x - 4, y + 1, 1, 1); cx.fillRect(x + 4, y + 1, 1, 1); cx.fillStyle = 'rgba(255,255,255,0.5)'; cx.fillRect(x - 9, top + 9, 2, 4); cx.fillRect(x + 8, top + 9, 2, 4); },
+  wisp(cx, x, top, t, h) { cx.fillStyle = 'rgba(180,220,255,0.55)'; const k = Math.floor(t * 6) % 3; cx.fillRect(x - 3 + k, top + h - 2, 2, 2); cx.fillRect(x + 1 - k, top + h, 2, 1); cx.fillStyle = 'rgba(200,240,255,0.35)'; cx.fillRect(x - 6, top + 4, 1, 1); cx.fillRect(x + 6, top + 7 + k, 1, 1); },
   visor(cx, x, top, t, h) { cx.fillStyle = '#6fdcff'; cx.fillRect(x - 1, top + Math.round(h * 0.26), 4, 1); },
 };
 
