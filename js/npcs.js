@@ -2,7 +2,7 @@
 //   talk, a task (quest) with a reward, and a service (shop, healing, training, bounty, pact...).
 // NPC quests: deliver a letter to another place, raise a stat, win rolls, or bring jade.
 // To add a role: add its quest kinds to KINDS, its reward to REWARD and its service to SERVICE.
-import { pairUp } from './map.js';
+import { pairUp, tradeChoice } from './map.js';
 import { G, say, remember } from './state.js';
 import { add, health, jade, cure, learn, gainWeapon, moreYears, corrupt, flag, setPath, STAT_NAMES } from './status.js';
 import { ITEMS } from './items.js';
@@ -14,7 +14,7 @@ import { b, cat } from './i18n.js';
 import { hireChoices } from './events/work.js';
 import { cutscene } from './cutscene.js';
 import { INV, gain, findLoot, invCount, INV_MAX, itemInfo } from './inventory.js';
-import { talkChoices, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
+import { talkChoices, openStory, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
 export const MAX_TASKS = 3;
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -87,7 +87,7 @@ function once(ev, id, c) {
   const mark = f => (...a) => { ev.used[id] = true; return f?.(...a); };
   return { ...c, keep: true, win: mark(c.win), lose: mark(c.lose) };
 }
-const leave = { label: b('Say goodbye', 'บอกลา'), info: b('Go on your way', 'เดินทางต่อ'), ai: 0.3, win: () => {} };
+const leave = { label: b('Say goodbye', 'ลาก่อน'), info: '', ai: 0.3, T: 0, win: () => {} };
 
 function services(p, S, ev) {
   const n = p.npc, t = tier(p.id), out = [];
@@ -151,8 +151,9 @@ function services(p, S, ev) {
       win: () => { corrupt(40); setPath('demonic'); learn('heartDevour'); },
     }]);
   }
-  return out.filter(([id]) => !ev.used[id]).map(([id, c]) => once(ev, id, c));
+  return out.filter(([id]) => !ev.used[id]).map(([id, c]) => ({ ...once(ev, id, c), sid: id }));
 }
+const isTrade = c => /^(buy_|ware_|arm_)/.test(c.sid || '');
 
 export function npcChoices(p, S, ev) {
   if (ev.talk) return talkChoices(p, S, ev);
@@ -176,12 +177,27 @@ export function npcChoices(p, S, ev) {
       win: () => { S.npcQ.push(q); say(cat(b('New task: ', 'ภารกิจใหม่: '), questText(q))); },
     }));
   }
-  out.push({
-    label: b('Talk', 'พูดคุย'), info: b('Two answers at each step, 8 or more endings', 'สองคำตอบในทุกขั้น มีตอนจบ 8 แบบขึ้นไป'), ai: ev.used.talk ? 0 : 0.7, keep: true,
-    win: () => { ev.used.talk = true; ev.talk = { node: 'root' }; },
-  });
-  // always two at a time: one thing to do, then 'something else' or goodbye
-  return pairUp(ev, [...out, ...services(p, S, ev)], leave);
+  // Two choices at every step:
+  //   meeting:  Talk · Goodbye
+  //   Talk:     Stories · Trade (a popup of what they sell)   (or Stories · Goodbye if they sell nothing)
+  //   Stories:  Hear what is on their mind (a story tree) · Ask what they need (tasks and services, two at a time)
+  const all = services(p, S, ev), trade = all.filter(isTrade), needs = [...out, ...all.filter(c => !isTrade(c))];
+  ev.trade = trade;
+  const toRoot = () => { ev.nav = null; ev.page = 0; };
+  const K = c => ({ T: 0, keep: true, info: '', ...c });
+  if (ev.nav === 'needs') return pairUp(ev, needs.map(c => ({ ...c, win: (...a) => { c.win?.(...a); toRoot(); }, lose: (...a) => { c.lose?.(...a); toRoot(); } })), K({ label: b('That is all', 'แค่นี้แหละ'), ai: 0.3, win: toRoot }));
+  if (ev.nav === 'stories') return [
+    K({ label: b('Hear what is on their mind', 'ฟังเรื่องที่เขาอยากเล่า'), ai: ev.used.talk ? 0.2 : 1.1, win: () => { ev.used.talk = true; ev.nav = null; openStory(p, ev); } }),
+    K({ label: b('Ask what they need', 'ถามว่าเขาต้องการอะไร'), ai: needs.some(c => (c.ai || 0) >= 1 && (!c.need || c.need(S))) ? 1.5 : ev.used.talk ? 0.6 : 0.3, win: () => { ev.nav = 'needs'; ev.page = 0; } }),
+  ];
+  if (ev.nav === 'talk') return [
+    K({ label: b('Stories', 'เรื่องเล่า'), ai: 1, win: () => { ev.nav = 'stories'; } }),
+    trade.length ? tradeChoice(ev, b('Trade', 'ซื้อขาย'), toRoot) : { ...leave },
+  ];
+  const can = c => !c.need || c.need(S), wants = needs.some(c => (c.ai || 0) >= 1 && can(c)) || trade.some(c => (c.ai || 0) >= 0.8 && can(c));
+  // auto mode talks while there is something worth doing, and never circles forever
+  const talkAi = (ev.rounds || 0) >= 4 ? 0 : !ev.used.talk ? 0.9 : wants ? 0.8 : 0.05;
+  return [K({ label: b('Talk', 'พูดคุย'), ai: talkAi, win: () => { ev.rounds = (ev.rounds || 0) + 1; ev.nav = 'talk'; } }), { ...leave }];
 }
 
 // An NPC visit as an event: it walks up like any other event

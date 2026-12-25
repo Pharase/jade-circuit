@@ -485,3 +485,7 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 #guideModal .mbox,#achModal .mbox{display:flex;flex-direction:column;overflow:hidden}
 #guideText,#achList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
 #guideText .pager,#achList .pager{display:none}
+/* popups sit inside the game frame, so their lists scroll (the page itself never does) */
+.modal .mbox{display:flex;flex-direction:column;overflow:hidden}
+.modal .mbox>.inv,.modal .mbox>.achs,.modal .mbox>.bag.pop,.modal .mbox>.chips,.modal .mbox>.tbox{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+.modal .pager{display:none}

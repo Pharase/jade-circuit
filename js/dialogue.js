@@ -134,6 +134,15 @@ export function talkChoices(p, S, ev) {
   return [first[0], done(ev, p)];
 }
 
+// Start a story straight away (from Talk › Stories): a tree they have not told you this visit,
+// or, once every tree is told, a few words about the place or their life
+export function openStory(p, ev) {
+  const m = mem(p.id), seen = ev.topics ||= {}, tree = nextTree(p, m, seen);
+  if (tree) { seen['tree_' + tree] = true; ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; line(ev, p, TALKS[tree].open); return; }
+  befriend(p.id, 1);
+  const o = pick(PLACES.filter(x => x.id !== p.id));
+  line(ev, p, pick([LORE[p.region], SELF[p.npc.role] || p.npc.greet, cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, b(' is looking for help.', ' กำลังหาคนช่วย'))]));
+}
 // A tree they have not told you this visit: their own kind of talk first, then the one you have heard least
 function nextTree(p, m, seen) {
   const ok = Object.entries(TALKS).filter(([id, t]) => !seen['tree_' + id] && (!t.roles || t.roles.includes(p.npc.role)));
@@ -149,7 +158,7 @@ function treeChoices(p, S, ev) {
   const tools = { S, npc: p.npc, friend: n => befriend(p.id, n), jade, add, spirit, corrupt, health, loot, curse, learn: id => SKILLS[id] && learn(id), years: n => moreYears(n), win: () => { S.wins = (S.wins || 0) + 1; } };
   return node.next.map((x, i) => {
     if (x.next) return { label: x.label, info: x.info || '', keep: true, ai: 1 + Math.random() * 0.4, win: () => { T.path.push(i); line(ev, p, x.say); } };
-    const end = then => () => { then?.(tools); ev.talk = { node: 'root' }; };
+    const end = then => () => { then?.(tools); ev.talk = null; };
     return { label: x.label, info: x.info || '', keep: true, check: x.check, fight: x.fight, need: x.need, ai: (x.check ? 1.1 : 1) + Math.random() * 0.5, risk: x.check ? 0.8 : 0,
       win: () => { end(x.fx)(); line(ev, p, x.say); }, lose: () => { end(x.bad)(); line(ev, p, x.badSay || b('That did not go well.', 'ไม่เป็นไปตามที่หวัง')); } };
   });

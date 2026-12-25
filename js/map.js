@@ -108,23 +108,33 @@ export function pairUp(ev, list, out) {
   const best = Math.max(0.3, ...rest.filter(c => !c.need || c.need(S)).map(c => c.ai ?? 0.5));
   return [here, { label: b('Something else', 'เรื่องอื่น'), info: '', keep: true, ai: best * 0.95, win: () => { ev.page = (ev.page || 0) + 1; } }];
 }
+// The choice that opens the trade popup. On auto shopping it just buys the best thing it can afford.
+export function tradeChoice(ev, label = b('Trade', 'ซื้อขาย'), after) {
+  const S = G.S, useful = (ev.trade || []).filter(c => (c.ai || 0) >= 0.8 && (!c.need || c.need(S)));
+  return { label, info: '', T: 0, keep: true, ai: useful.length ? 1.3 : 0.4, win: () => {
+    if (habitOn(S, 'shop')) { const c = useful.sort((a, x) => (x.ai || 0) - (a.ai || 0))[0]; if (c) c.win(); } else ev.wantTrade = true;
+    after?.();
+  } };
+}
 // The choices of the open event, with roll targets worked out
 export function choicesFor(ev = G.event) {
   if (!ev) return [];
   const S = G.S;
   if (ev.def.shop === 'weapons') {
-    return pairUp(ev, ev.stock.map(w => ({
+    ev.trade = ev.stock.map(w => ({
       label: cat(b('Buy ', 'ซื้อ'), WEAPONS[w].name), info: cat(String(WEAPONS[w].price), ' ', b('jade', 'หยก')), weapon: w, T: 0,
       need: s => s.jade >= WEAPONS[w].price, ai: 0.2,
-      win: () => { S.jade -= WEAPONS[w].price; gainWeapon(w); },
-    })), leave);
+      win: () => { S.jade -= WEAPONS[w].price; gainWeapon(w); }, ai: S.jade - WEAPONS[w].price >= 20 && WEAPONS[w].price > (WEAPONS[S.weapon]?.price || 0) ? 1.5 : 0,
+    }));
+    return [tradeChoice(ev, b('Look at the weapons', 'ดูอาวุธ')), { ...leave, T: 0 }];
   }
   if (ev.def.shop) {
-    return pairUp(ev, ev.stock.map(k => ({
+    ev.trade = ev.stock.map(k => ({
       label: cat(b('Buy ', 'ซื้อ'), ITEMS[k].name), info: cat(String(ITEMS[k].cost), ' ', b('jade', 'หยก'), ' · ', ITEMS[k].desc), item: k, keep: true, T: 0,
       need: s => s.jade >= ITEMS[k].cost,
-      win: () => { S.jade -= ITEMS[k].cost; S.bag[k]++; say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); },
-    })), leave);
+      win: () => { S.jade -= ITEMS[k].cost; S.bag[k]++; say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); }, ai: S.jade - ITEMS[k].cost >= 25 && S.bag[k] < 2 ? 0.9 : 0,
+    }));
+    return [tradeChoice(ev, b('Look at the wares', 'ดูสินค้า')), { ...leave, T: 0 }];
   }
   const raw = typeof ev.def.choices === 'function' ? ev.def.choices(S) : ev.def.choices;
   return raw.map(c => {

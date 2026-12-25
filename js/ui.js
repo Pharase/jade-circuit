@@ -169,7 +169,8 @@ export function refresh() {
   $('marketBtn').hidden = !hasMarket(S); $('blackBtn').hidden = !hasBlack(S);
   const you = power(S);
   setList('rivalList', (S.rivals || []).map(r => '<div class="ach' + (r.alive ? ' got' : '') + '"><b>' + esc(r.name) + ' · ' + T(SPECIES[r.species].name) + ' ' + T(RIVAL_PATH[r.path]) + '</b><small>' + (r.alive ? T(UI.alive) + ' · ' + T(r.power > you + 20 ? UI.stronger : r.power < you - 20 ? UI.weaker : UI.even) : T(UI.diedAt) + ' ' + r.died) + '</small></div>'), '<p class="sub">' + T(UI.noRivals) + '</p>');
-  if ($('shopModal').classList.contains?.('on')) drawShop();
+  if (G.event?.wantTrade) { G.event.wantTrade = false; openTrade(G.event); }
+  if ($('shopModal').classList.contains?.('on')) (tradeEv ? drawTrade : drawShop)();
   setList('jobList', (S.jobLog || []).slice().reverse().map(j => '<div class="ach got"><b>' + T(JOBS[j.job].name) + ' · ' + T(JOBS[j.job].ranks[Math.min(j.rank, 3)]) + '</b><small>' + T(UI.ageWord) + ' ' + j.from + '–' + (j.to ?? T(UI.now)) + '</small></div>'), '<p class="sub">' + T(UI.noJobsYet) + '</p>');
   $('jobTxt').textContent = S.job ? L(jobRank(S)) : L(UI.noJob);
   $('jobRankTxt').textContent = S.job ? L(JOBS[S.job].name) + ' · ' + (S.jobRank + 1) + '/4 · ' + jobPay(S) + ' ' + L(UI.jade) : '';
@@ -268,15 +269,25 @@ function drawShop() {
   $('shopNote').textContent = L(shopBlack ? UI.blackNote : UI.marketNote) + ' ' + L(UI.yourJade) + ': ' + S.jade;
   setList('shopList', stock.map(x => '<div class="it"><p><b>' + T(INV[x.id].name) + '</b><small>' + T(itemInfo(x.id)) + '</small></p><span><button data-buy="' + x.id + '" data-price="' + x.price + '"' + (S.jade < x.price || G.mode === 'dead' ? ' disabled' : '') + '>' + T(UI.buy) + ' ' + x.price + '</button></span></div>'));
 }
-function openShop(black) { shopBlack = black; drawShop(); MODAL_LISTS.shopModal = ['shopList']; $('shopModal').classList.add('on'); fit($('shopModal').querySelector?.('.mbox'), ['shopList']); }
+function openShop(black) { shopBlack = black; tradeEv = null; drawShop(); $('shopModal').classList.add('on'); }
+// An NPC's or a stall's goods: the same popup, filled from the event's trade list
+let tradeEv = null;
+function drawTrade() {
+  const S = G.S, ev = tradeEv;
+  $('shopTitle').textContent = L(UI.trade); $('shopNote').textContent = L(UI.yourJade) + ': ' + S.jade;
+  const list = (ev?.trade || []).filter(c => !c.sid || !ev.used?.[c.sid]);
+  setList('shopList', list.map((c, i) => '<div class="it"><p><b>' + T(c.label) + '</b><small>' + T(c.info || '') + '</small></p><span><button data-trade="' + i + '"' + (c.need && !c.need(S) ? ' disabled' : '') + '>' + T(UI.buy) + '</button></span></div>'), '<p class="sub">' + T(UI.soldOut) + '</p>');
+  ev && (ev.tradeShown = list);
+}
+function openTrade(ev) { tradeEv = ev; drawTrade(); $('shopModal').classList.add('on'); }
 // A popup pauses the game (see game.js) and fits its list into pages
 const MODAL_LISTS = {};
-function openModal(id, lists) { MODAL_LISTS[id] = lists; refresh(); $(id).classList.add('on'); fit($(id).querySelector?.('.mbox'), lists); }
-function refitModals() { for (const [id, lists] of Object.entries(MODAL_LISTS)) if ($(id).classList.contains?.('on')) fit($(id).querySelector?.('.mbox'), lists); }
+// lists inside a popup scroll (the popup sits inside the game frame), so they are not cut into pages
+function openModal(id, lists) { MODAL_LISTS[id] = lists; refresh(); $(id).classList.add('on'); }
+function refitModals() {}
 function showRecords() {
   setList('recList', (G.records || []).map((r, i) => '<div class="ach got"><b>' + (i + 1) + '. ' + esc(r.name) + ' · ' + r.age + ' ' + T(UI.years) + '</b><small>' + T(r.who) + ' · ' + T(r.cause) + '</small></div>'), '<p class="sub">' + T(UI.noRecords) + '</p>');
   $('recModal').classList.add('on');
-  fit($('recModal').querySelector('.mbox'), ['recList']);
 }
 function showAchievements() {
   const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
@@ -384,7 +395,11 @@ export function initUI() {
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
   $('marketBtn').addEventListener('click', () => openShop(false));
   $('blackBtn').addEventListener('click', () => openShop(true));
-  $('shopList').addEventListener('click', ev => { const bt = ev.target.closest('[data-buy]'); if (!bt) return; buy(bt.dataset.buy, +bt.dataset.price, shopBlack); drawShop(); refresh(); });
+  $('shopList').addEventListener('click', ev => {
+    const tb = ev.target.closest('[data-trade]');
+    if (tb && tradeEv) { const c = tradeEv.tradeShown?.[+tb.dataset.trade]; if (c && (!c.need || c.need(G.S))) c.win(); drawTrade(); refresh(); return; }
+    const bt = ev.target.closest('[data-buy]'); if (!bt) return; buy(bt.dataset.buy, +bt.dataset.price, shopBlack); drawShop(); refresh();
+  });
   $('seeGearBtn').addEventListener('click', () => openModal('gearModal', ['weaponAll', 'gearAll']));
   $('jobHistBtn').addEventListener('click', () => openModal('jobModal', ['jobList']));
   $('weaponAll').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) { equip(bt.dataset.w); refresh(); } });
