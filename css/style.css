@@ -489,3 +489,13 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 .modal .mbox{display:flex;flex-direction:column;overflow:hidden}
 .modal .mbox>.inv,.modal .mbox>.achs,.modal .mbox>.bag.pop,.modal .mbox>.chips,.modal .mbox>.tbox{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
 .modal .pager{display:none}
+/* v1.9.1: small buttons for the bag and equipment, equipment slots and the potion belt */
+.app .tab .row.small button{min-height:30px;padding:3px 6px;font-size:13px !important;line-height:1.2;text-align:center}
+.modal .mbox>.mscroll{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+.modal .mbox h4{margin:10px 0 4px;font-size:13px;color:var(--gold)}
+.slots .it b i,.belt i{color:var(--dim,#8a8fa8);font-style:normal}
+.belt{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.belt .slot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line,#2a3350);border-radius:6px;font-size:13px}
+.belt .slot.empty{opacity:.65}
+.belt .slot span{display:flex;gap:4px}
+.belt .slot button{font-size:12px;padding:3px 8px;min-height:28px}

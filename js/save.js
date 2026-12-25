@@ -1,6 +1,7 @@
 // Saving: the life saves itself to this browser every year and after each event.
 const KEY = 'jadecircuit.save.v2';
 import { G, fresh } from './state.js';
+import { fixGear } from './inventory.js';
 
 export function save() {
   if (!G.S || G.mode === 'title') return;
@@ -15,7 +16,7 @@ export function loadSave() {
     if (d && d.v === 2) {
       if (!d.diceV && d.die === 5) d.die = 8;   // old saves: d100 moved from slot 5 to slot 8
       d.diceV = 2;
-      return Object.assign(fresh({ species: d.species }), d);
+      return fixGear(Object.assign(fresh({ species: d.species }), d));
     }
   } catch (e) {}
   return null;

@@ -14,7 +14,7 @@ import { rivalYear } from './rivals.js';
 import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
-import { INV, gearBonus, gearCorrupt, findLoot, autoInventory } from './inventory.js';
+import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
 import { cutscene } from './cutscene.js';
 import { QUESTS, currentQuest } from './quests.js';
 import { ACHIEVEMENTS, useLifespan } from './achievements.js';
@@ -97,7 +97,9 @@ export const pastNatural = (S = G.S) => S.age >= naturalSpan(S, speciesYears);
 function despairCheck() {
   const S = G.S, p = despairChance(S.spirit ?? 70);
   if (!p || Math.random() >= p) return;
-  if (S.gear?.charm && INV[S.gear.charm]?.anchor) { S.gear.charm = null; spirit(25); say(b('Your will to live gives out, but the memory locket opens on a face you loved. You keep going. The locket is spent.', 'ความต้องการมีชีวิตของคุณหมดลง แต่ล็อกเก็ตความทรงจำเปิดออกเผยใบหน้าที่คุณเคยรัก คุณจึงก้าวต่อไป ล็อกเก็ตหมดพลังแล้ว')); return; }
+  // a memory locket can pull you back, but each new one means less than the last
+  const slot = wornWith(S, 'anchor');
+  if (slot && Math.random() < 1 / (1 + (S.anchors || 0))) { const id = S.gear[slot]; S.gear[slot] = null; if (S.inv[id] > 0) S.inv[id]--; S.anchors = (S.anchors || 0) + 1; spirit(25); say(b('Your will to live gives out, but the memory locket opens on a face you loved. You keep going. The locket is spent.', 'ความต้องการมีชีวิตของคุณหมดลง แต่ล็อกเก็ตความทรงจำเปิดออกเผยใบหน้าที่คุณเคยรัก คุณจึงก้าวต่อไป ล็อกเก็ตหมดพลังแล้ว')); return; }
   die(b('Your will to live gave out, and after so many years you let your life go.', 'ความต้องการมีชีวิตของคุณหมดสิ้น และหลังจากผ่านมาหลายปี คุณก็ปล่อยชีวิตไป'));
 }
 export function setDream(id) {
@@ -152,7 +154,7 @@ export function curse(id, why) {
   const S = G.S, C2 = CURSES[id];
   S.curses ||= [];
   if (!C2 || S.curses.includes(id)) return false;
-  if (S.gear?.charm && INV[S.gear.charm]?.ward) { say(b('Your ward charm cracks in two, and the curse slides off you.', 'เครื่องรางกันคุณแตกเป็นสองซีก คำสาปจึงไหลผ่านตัวคุณไป')); S.gear.charm = null; return false; }
+  if (wornWith(S, 'ward')) { say(b('Your ward charm cracks in two, and the curse slides off you.', 'เครื่องรางกันคุณแตกเป็นสองซีก คำสาปจึงไหลผ่านตัวคุณไป')); S.gear[wornWith(S, 'ward')] = null; return false; }
   S.curses.push(id); S.flags.everCursed = (S.flags.everCursed || 0) + 1;
   sparks(HX, GY - 14, C.red, 18);
   cutscene('dark', C2.name, C2.desc);
@@ -329,6 +331,7 @@ export function yearTick() {
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);
   else if (S.health < 100 && stage !== 'elder') S.health = clamp(S.health + 2, 0, 100);
   if (S.auto || (S.habits || {}).shop === 'auto') { autoShop(S); autoInventory(S); }
+  beltGuard(S);
   for (const n of rivalYear(S)) if (Math.random() < 0.6) say(n);
   checkQuest();
   checkAchievements();

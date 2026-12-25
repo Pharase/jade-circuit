@@ -1,5 +1,5 @@
 // Game version: shown in the bottom left corner. Raise it with each release.
-export const VERSION = '1.9.0';
+export const VERSION = '1.9.1';
 // Global numbers for the whole game. Change balance here.
 
 // The world is drawn on a small pixel canvas, then scaled up with crisp pixels.

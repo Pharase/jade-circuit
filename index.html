@@ -36,9 +36,9 @@
 <div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="recModal"><div class="mbox"><h3 data-i18n="records"></h3><p class="sub" data-i18n="recordsNote"></p><div class="achs" id="recList"></div><button class="mclose" data-i18n="close"></button></div></div>
-<div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><h4 data-i18n="beltTitle"></h4><div class="belt" id="beltQuick"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="invModal"><div class="mbox"><h3 data-i18n="inventory"></h3><p class="note" id="invCount2"></p><div class="inv" id="invAll"></div><button class="mclose" data-i18n="close"></button></div></div>
-<div class="modal" id="gearModal"><div class="mbox"><h3 data-i18n="equipment"></h3><p class="kv"><span data-i18n="worn"></span>: <b id="gearTxt2"></b></p><h3 data-i18n="weapon"></h3><div class="chips" id="weaponAll"></div><div class="inv" id="gearAll"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="gearModal"><div class="mbox"><h3 data-i18n="equipment"></h3><div class="mscroll"><div class="inv slots" id="slotList"></div><h4 data-i18n="beltTitle"></h4><p class="sub" data-i18n="beltNote"></p><div class="belt" id="beltList"></div><h4 data-i18n="rightPick"></h4><div class="chips" id="weaponAll"></div><h4 data-i18n="gearInBag"></h4><div class="inv" id="gearAll"></div></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="shopModal"><div class="mbox"><h3 id="shopTitle"></h3><p class="note" id="shopNote"></p><div class="inv" id="shopList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="jobModal"><div class="mbox"><h3 data-i18n="jobHistory"></h3><div class="achs" id="jobList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="menuModal"><div class="mbox menu-box">
@@ -121,7 +121,7 @@
       </div>
     </div>
     <div class="tab" data-tab="bag">
-      <div class="row"><button id="seeBagBtn" data-i18n="seeAll"></button><button id="seeGearBtn" data-i18n="equipment"></button></div>
+      <div class="row small"><button id="seeBagBtn" data-i18n="seeAll"></button><button id="seeGearBtn" data-i18n="equipment"></button></div>
       <h3 data-i18n="weapon"></h3>
       <div class="chips" id="weaponBox"></div>
       <h3 data-i18n="inventory"></h3>

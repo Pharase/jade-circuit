@@ -1,6 +1,7 @@
 // The inventory: everything you carry besides the dice items.
 //   potion: used from the inventory for an effect
-//   gear: worn in a slot (armor or charm) and adds to rolls on a stat
+//   gear: worn in a slot (head, body, legs or left hand; the right hand holds your weapon) and adds to rolls on a stat
+//   potions can sit in the five belt slots: quick to use, and a belt potion is drunk on its own in an emergency
 //   treasure: worth jade; sell it from the inventory
 // You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
 // To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
@@ -14,9 +15,12 @@ import { pick } from './util.js';
 import { b, cat } from './i18n.js';
 
 export const INV_MAX = 24;
-export const SLOTS = { armor: b('Armor', 'ชุดเกราะ'), charm: b('Charm', 'เครื่องราง') };
+export const SLOTS = { head: b('Head', 'ศีรษะ'), body: b('Body', 'ลำตัว'), legs: b('Legs', 'ขา'), left: b('Left hand', 'มือซ้าย') };
+export const RIGHT = b('Right hand', 'มือขวา');
+export const BELT = 5;
 const P = (en, th, den, dth, value, tier, use) => ({ kind: 'potion', name: b(en, th), desc: b(den, dth), value, tier, use });
-const E = (en, th, slot, bonus, value, tier, opt = {}) => ({ kind: 'gear', slot, name: b(en, th), bonus, value, tier, ...opt });
+const OLD = { armor: 'body', charm: 'left' };
+const E = (en, th, slot, bonus, value, tier, opt = {}) => ({ kind: 'gear', slot: OLD[slot] || slot, name: b(en, th), bonus, value, tier, ...opt });
 const T = (en, th, value, tier) => ({ kind: 'treasure', name: b(en, th), value, tier });
 
 export const INV = {
@@ -47,10 +51,26 @@ export const INV = {
   wardCharm: E('Peach-wood ward', 'เครื่องรางไม้ท้อกันคุณ', 'charm', { qi: 1 }, 65, 3, { ward: true }),
   luckyCoin: E('Lucky copper coin', 'เหรียญทองแดงนำโชค', 'charm', { charm: 1 }, 18, 1),
   foxCharm: E('Fox-tail charm', 'เครื่องรางหางจิ้งจอก', 'charm', { charm: 2 }, 60, 2),
-  neuralCrown: E('Neural crown', 'มงกุฎประสาท', 'charm', { mind: 2 }, 70, 3),
+  neuralCrown: E('Neural crown', 'มงกุฎประสาท', 'head', { mind: 2 }, 70, 3),
   ghostLantern: E('Ghost lantern', 'โคมผี', 'charm', { qi: 2, mind: 1 }, 90, 3),
-  demonMask: E('Demon mask', 'หน้ากากมาร', 'charm', { body: 3 }, 120, 4, { corrupt: 2 }),
+  demonMask: E('Demon mask', 'หน้ากากมาร', 'head', { body: 3 }, 120, 4, { corrupt: 2 }),
   starSeal: E('Seal of the stars', 'ตราดารา', 'charm', { mind: 2, qi: 2 }, 260, 5),
+  // head
+  bambooHat: E('Bamboo hat', 'หมวกงอบไม้ไผ่', 'head', { body: 1 }, 15, 1),
+  jadeHairpin: E('Jade hairpin', 'ปิ่นหยก', 'head', { charm: 1, qi: 1 }, 45, 2),
+  ironHelm: E('Iron helm', 'หมวกเหล็ก', 'head', { body: 2 }, 50, 2),
+  cyberVisor: E('Cyber visor', 'แว่นไซเบอร์', 'head', { mind: 2, body: 1 }, 110, 3),
+  phoenixCrown: E('Phoenix crown', 'มงกุฎหงส์ไฟ', 'head', { qi: 3, charm: 1 }, 280, 5),
+  // legs
+  strawSandals: E('Straw sandals', 'รองเท้าฟาง', 'legs', { body: 1 }, 12, 1),
+  clothLeggings: E('Wrapped leggings', 'สนับแข้งผ้าพัน', 'legs', { qi: 1 }, 18, 1),
+  ironGreaves: E('Iron greaves', 'สนับแข้งเหล็ก', 'legs', { body: 2 }, 50, 2),
+  servoLegs: E('Servo leg braces', 'โครงขากลเสริมแรง', 'legs', { body: 2, mind: 1 }, 115, 3),
+  windBoots: E('Wind-walker boots', 'รองเท้าเหินลม', 'legs', { qi: 2, charm: 1 }, 200, 4),
+  // left hand
+  rattanShield: E('Rattan shield', 'โล่หวาย', 'left', { body: 1 }, 18, 1),
+  ironFan: E('Iron fan', 'พัดเหล็ก', 'left', { charm: 2 }, 55, 2),
+  bronzeMirror: E('Bronze demon mirror', 'กระจกทองแดงส่องมาร', 'left', { qi: 2, mind: 1 }, 120, 3),
   // treasures
   pearl: T('Sea pearl', 'ไข่มุกทะเล', 15, 1),
   oldCoin: T('Ancient coin', 'เหรียญโบราณ', 12, 1),
@@ -105,6 +125,35 @@ export function wear(id) {
   say(cat(b('You wear the ', 'คุณสวม'), I.name, '.'));
 }
 export function unwear(slot) { G.S.gear[slot] = null; }
+// Old saves had two slots (armor and charm); move what they wore to the new ones, and add the belt
+export function fixGear(S) {
+  const g = S.gear || {};
+  S.gear = { head: g.head || null, body: g.body || g.armor || null, legs: g.legs || null, left: g.left || null };
+  if (g.charm && INV[g.charm]) S.gear[INV[g.charm].slot] ||= g.charm;
+  S.belt = Array.from({ length: BELT }, (_, i) => S.belt?.[i] || null);
+  return S;
+}
+// The gear slot that holds something special (the memory locket's anchor, a ward)
+export const wornWith = (S, prop) => Object.keys(S.gear || {}).find(k => INV[S.gear[k]]?.[prop]);
+// The belt: five potion slots. A slot keeps its potion while you carry any.
+export function beltPut(id) {
+  const S = fixGear(G.S);
+  if (INV[id]?.kind !== 'potion' || S.belt.includes(id)) return false;
+  const i = S.belt.findIndex(x => !x || !(S.inv[x] > 0)); if (i < 0) return false;
+  S.belt[i] = id; return true;
+}
+export function beltOff(i) { fixGear(G.S).belt[i] = null; }
+export const onBelt = (S, id) => (S.belt || []).includes(id);
+// A belt potion is drunk on its own when things turn bad, even when you choose by hand
+const HEAL = ['nanoShot', 'ginseng'], JOY = ['heartLantern', 'joyPill'];
+export function beltGuard(S = G.S) {
+  if (!S.belt) return;
+  const has = id => onBelt(S, id) && S.inv[id] > 0;
+  if (S.health < 25) { const id = HEAL.find(has); if (id) use(id); }
+  if ((S.spirit ?? 70) < 45 && pastSpan(S)) { const id = JOY.find(has); if (id) use(id); }
+  if (S.corruption > 70 && S.path !== 'demonic' && has('calmTea')) use('calmTea');
+}
+const pastSpan = S => S.age > naturalSpan(S, speciesYears);
 export const sellPrice = id => Math.max(1, Math.round(INV[id].value * (INV[id].kind === 'treasure' ? 1 : 0.6)));
 export function sell(id) {
   const S = G.S, I = INV[id];
@@ -130,7 +179,9 @@ export function autoInventory(S = G.S) {
     if (id === 'joyPill' && (S.spirit ?? 70) < 55) use(id);
     if (INV[id].art && (S.skills[INV[id].art] || 0) < 5) use(id);
     if (id === 'heartLantern' && (S.spirit ?? 70) < 40) use(id);
-    if (id === 'memoryLocket' && !S.gear.charm) wear(id);
+    if (id === 'memoryLocket' && !wornWith(S, 'anchor')) wear(id);
     if (['sagePill', 'spiritPill', 'tigerBone', 'roseDew', 'peach'].includes(id)) use(id);
   }
+  // keep the belt stocked with what helps in a bad moment
+  for (const id of [...HEAL, ...JOY, 'calmTea', 'exorcism']) if (S.inv[id] > 0) beltPut(id);
 }
