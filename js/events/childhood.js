@@ -10,10 +10,10 @@ export default [
   {
     id: 'birth', age: [0, 0.6], weight: 9999, sprite: 'orb', scene: 'village',
     title: b('Born under the jade moon', 'ถือกำเนิดใต้จันทร์หยก'),
-    text: S => b(`Rain hums on neon tiles as ${S.name} takes a first breath. Fate rolls the dice for your family.`, `สายฝนกระทบกระเบื้องนีออน ขณะที่ ${S.name} สูดลมหายใจแรก ชะตาทอยลูกเต๋าเลือกครอบครัวให้คุณ`),
+    text: S => b(`Rain drums on the tiled roofs as ${S.name} takes a first breath. Fate rolls the dice for your family.`, `สายฝนกระทบหลังคากระเบื้อง ขณะที่ ${S.name} สูดลมหายใจแรก ชะตาทอยลูกเต๋าเลือกครอบครัวให้คุณ`),
     choices: [{
       label: b('Take your first breath', 'สูดลมหายใจแรก'), info: b('High rolls mean a richer house', 'แต้มสูงได้เกิดในบ้านที่ร่ำรวย'), check: { dc: 'medium' },
-      win: () => { flag('noble'); G.S.place = 'upper_spire'; jade(30); add('mind', 3); add('charm', 2); remember(b('You are born into a noble house of the upper city.', 'คุณเกิดในตระกูลขุนนางแห่งนครชั้นบน')); },
+      win: () => { flag('noble'); const lab = ['synth', 'machine'].includes(G.S.species); G.S.place = lab ? 'upper_spire' : 'jade_city'; jade(30); add('mind', 3); add('charm', 2); remember(lab ? b('You wake in a gleaming tower of the upper city, made to order for a rich house.', 'คุณตื่นขึ้นในหอคอยแวววาวแห่งนครชั้นบน ถูกสร้างตามสั่งให้ตระกูลร่ำรวย') : b('You are born into a noble house of Jade City.', 'คุณเกิดในตระกูลขุนนางแห่งนครหยก')); },
       lose: () => { flag('poor'); add('body', 3); add('qi', 1); remember(b('You are born to rice farmers under the city wall.', 'คุณเกิดในครอบครัวชาวนาใต้กำแพงเมือง')); },
     }],
   },

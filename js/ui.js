@@ -30,6 +30,10 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
+import { PERKS, perkText, perkRoll } from './species.js';
+// a species' strengths (+) and weaknesses (−), one line each
+const perkRows = (k, short) => { const P = PERKS[k]; if (!P) return ''; const row = (p, good) => '<span class="perk ' + (good ? 'up' : 'down') + '">' + (good ? '+ ' : '− ') + T(short ? p.name : perkText(p)) + '</span>';
+  return '<span class="perks">' + P.adv.map(p => row(p, true)).join('') + P.dis.map(p => row(p, false)).join('') + '</span>'; };
 import { eclipse, eclipseRank, ECLIPSE } from './events/eclipse.js';
 import { iconBox, rareName, rarityOf } from './icons.js';
 import { drawDoll } from './actors.js';
@@ -71,7 +75,7 @@ function renderTitle() {
 function drawBirth() {
   setList('speciesBox', Object.entries(BIRTH).map(([k, s]) =>
     '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + (s.roll.length > 1 ? ' 🎲' : '') + '</b><small>' + T(s.desc) + '</small></button>'), '', 8);
-  if ($('birthDesc')) $('birthDesc').textContent = L(BIRTH[pickedSpecies]?.desc || '');
+  if ($('birthDesc')) { const g = BIRTH[pickedSpecies], cnt = {}; (g?.roll || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]), one = top.length && (top.length === 1 || top[0][1] > top[1][1]) ? top[0][0] : null; $('birthDesc').innerHTML = T(g?.desc || '') + (one ? perkRows(one, true) : ''); }
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
@@ -114,9 +118,9 @@ export function refresh() {
   for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + scaleB(statBonus(k), S) + '</small></div>').join('');
-  $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>').join('');
-  $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0);
-    return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: +' + tot + ' = ' + fromS + ' ' + T(UI.fromStat) + ' + ' + fromG + ' ' + T(UI.fromGear) + ' + ' + (tot - fromS - fromG) + ' ' + T(UI.fromArts) + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = +' + scaleB(tot, S) : '') + '</p>'; }).join('');
+  $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
+  $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0), fromB = perkRoll(S, k), fromA = tot - fromS - fromG - fromB, sg = n => (n < 0 ? '− ' + -n : '+ ' + n);
+    return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: ' + sg(tot) + ' = ' + fromS + ' ' + T(UI.fromStat) + ' ' + sg(fromG) + ' ' + T(UI.fromGear) + ' ' + sg(fromA) + ' ' + T(UI.fromArts) + (fromB ? ' ' + sg(fromB) + ' ' + T(UI.fromBlood) : '') + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = ' + sg(scaleB(tot, S)) : '') + '</p>'; }).join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
@@ -173,8 +177,8 @@ export function refresh() {
   setList('artsBox', [...curseRows, schools, ...arts.map(([id, lv]) => '<div class="art"><b>' + T(SKILLS[id].name) + '</b> <span>Lv ' + lv + '/' + SKILLS[id].max + '</span><small>' + T(SKILLS[id].desc) + ' · ' + T(UI.comprehension) + ' ' + cmp(id) + ((S.insight?.[id] || 0) > 0.05 ? ' · ' + Math.round(S.insight[id] * 100) + '%' : '') + '</small></div>')]);
   const free = G.mode !== 'dead' && G.mode !== 'title';
   setList('waysBox', Object.entries(WAYS).filter(([, w]) => w.open(S) || w.where(S)).map(([k, w]) => {
-    const here = w.where(S), ok = here && w.open(S) && free;
-    return '<div class="way"><p><b>' + T(w.name) + '</b><small>' + T(w.info(S)) + (here ? '' : ' · ' + T(UI.goTo) + ' ' + T(w.whereText)) + '</small></p><button data-way="' + k + '"' + (ok ? '' : ' disabled') + '>' + T(UI.begin2) + '</button></div>';
+    const here = w.where(S), queued = G.queue?.some(q => q.key === 'way:' + k), ok = (here && w.open(S) && free) || queued;
+    return '<div class="way"><p><b>' + T(w.name) + '</b><small>' + T(w.info(S)) + (here ? '' : ' · ' + T(UI.goTo) + ' ' + T(w.whereText)) + '</small></p><button data-way="' + k + '"' + (queued ? ' class="queued"' : '') + (ok ? '' : ' disabled') + '>' + T(queued ? UI.inQueue : UI.begin2) + '</button></div>';
   }), '<p class="sub">—</p>');
   if ($('weaponBox')) setList('weaponBox', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
     (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
@@ -314,15 +318,17 @@ function showDeath(text) {
 
 // ---- the queue: what you tap while a decision is open waits and runs once you are free ----
 const busyNow = () => G.mode !== 'live' || !!G.event;
-function later(what, fn) {
+function later(what, fn, key) {
   if (!busyNow()) { fn(); return; }
-  (G.queue ||= []).push({ what, fn });
+  // the same thing tapped again while it waits takes it back out of the queue
+  if (key && G.queue?.some(q => q.key === key)) { G.queue = G.queue.filter(q => q.key !== key); say(cat(b('Taken out of the queue: ', 'นำออกจากคิวแล้ว: '), what)); refresh(); return; }
+  (G.queue ||= []).push({ what, fn, key });
   say(cat(b('Queued for after this decision: ', 'รอทำหลังการตัดสินใจนี้: '), what));
   refresh();
 }
 export function runQueue() {
   if (busyNow() || !G.queue?.length) return;
-  const q = G.queue.shift(); q.fn();
+  const q = G.queue.shift(); q.fn(); refresh();
 }
 // ---- markets: a popup listing what is for sale here ----
 let shopBlack = false;
@@ -452,7 +458,7 @@ export function initUI() {
   for (const id of ['slotInfo', 'beltQuick']) $(id).addEventListener('click', beltAct);
   $('slotInfo').addEventListener('click', invAct);
   for (const id of ['dollL', 'dollR', 'beltRow']) $(id).addEventListener('click', ev => { const s = ev.target.closest('[data-slot]'); if (s) { gearSel = gearSel === s.dataset.slot ? null : s.dataset.slot; refresh(); } });
-  $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt) { const w = bt.dataset.way; later(UI.qWay, () => { if (startWay(w, openEvent)) showTab('play'); }); } });
+  $('waysBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-way]'); if (bt) { const w = bt.dataset.way; later(cat(UI.qWay, ': ', WAYS[w].name), () => { if (startWay(w, openEvent)) showTab('play'); }, 'way:' + w); } });
   $('quitBtn').addEventListener('click', () => later(UI.qQuit, () => { if (G.S.job) { quitJob(); refresh(); } }));
   $('askBox').addEventListener('submit', ev => {
     ev?.preventDefault?.();

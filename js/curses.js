@@ -11,6 +11,7 @@
 // Curses come from events (events/curses.js). Monks, the pure spring and the lotus rebirth break them.
 // To add a curse: add an entry here and give it out with curse('id') in an event.
 import { b } from './i18n.js';
+import { perkRoll, perkPay, perkPrice, perkLure } from './species.js';
 
 export const CURSES = {
   black_cat: { name: b('Black-cat curse', 'คำสาปแมวดำ'), desc: b('−2 on every roll', 'ทุกการทอย −2'), roll: { all: -2 } },
@@ -31,13 +32,13 @@ export const CURSES = {
 
 const list = S => (S.curses || []).filter(id => CURSES[id]);
 export const cursed = (S, id) => list(S).includes(id);
-export const curseRoll = (S, stat) => list(S).reduce((s, id) => s + (CURSES[id].roll?.all || 0) + (CURSES[id].roll?.[stat] || 0), 0);
+export const curseRoll = (S, stat) => list(S).reduce((s, id) => s + (CURSES[id].roll?.all || 0) + (CURSES[id].roll?.[stat] || 0), 0) + perkRoll(S, stat); // curses and the strengths and weaknesses of your blood
 export const curseYears = S => list(S).reduce((s, id) => s + (CURSES[id].years || 0), 0);
 export const curseComp = S => list(S).reduce((s, id) => s * (CURSES[id].comp || 1), 1);
 export const mortalBound = S => list(S).some(id => CURSES[id].mortal);
 export const curseDie = S => list(S).reduce((s, id) => s + (CURSES[id].die || 0), 0);
-export const cursePay = S => list(S).reduce((s, id) => s * (CURSES[id].pay || 1), 1);
-export const cursePrice = S => list(S).reduce((s, id) => s * (CURSES[id].price || 1), 1);
-export const curseLure = S => list(S).reduce((s, id) => s * (CURSES[id].lure || 1), 1);
+export const cursePay = S => list(S).reduce((s, id) => s * (CURSES[id].pay || 1), 1) * perkPay(S);
+export const cursePrice = S => list(S).reduce((s, id) => s * (CURSES[id].price || 1), 1) * perkPrice(S);
+export const curseLure = S => list(S).reduce((s, id) => s * (CURSES[id].lure || 1), 1) * perkLure(S);
 // The die you actually roll: a curse can shrink it, down to the d4
 export const rollDie = S => Math.max(0, (S.die ?? 1) - curseDie(S));

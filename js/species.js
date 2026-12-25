@@ -72,3 +72,62 @@ export function speciesName(S) {
   if (S.cyber) parts.push(b('Cyborg ' + S.cyber + '/5', 'ไซบอร์ก ' + S.cyber + '/5'));
   return parts.reduce((a, p, i) => (i ? { en: a.en + ' · ' + p.en, th: a.th + ' · ' + (p.th || p.en) } : { en: p.en, th: p.th || p.en }), { en: '', th: '' });
 }
+
+// ---- strengths and weaknesses ----
+// Every blood has two of each, and each one really works in play:
+//   roll: added to rolls of that stat   heal: health each year (minus = loses health)
+//   where: the lands where heal applies (none = everywhere)   sick: years lost to sickness ×
+//   lure: monsters find you ×           price: what you pay in shops ×    pay: what you earn ×
+const LAND = { plains: b('the Central Plains', 'ที่ราบภาคกลาง'), sects: b('the Sect Mountains', 'ภูเขาแห่งสำนัก'), forest: b('the deep forests', 'ป่าลึก'), neon: b('the Neon City', 'มหานครนีออน'),
+  heaven: b('heaven', 'สวรรค์'), dark: b('the dark lands', 'ดินแดนมืด'), haunt: b('the haunted lands', 'ดินแดนผีสิง'), west: b('the western desert', 'ทะเลทรายตะวันตก'), peaks: b('the high peaks', 'ยอดเขาสูง'), coast: b('the coast', 'ชายฝั่ง') };
+const P = (en, th, fx) => ({ name: b(en, th), ...fx });
+export const PERKS = {
+  human: { adv: [P('Quick to learn any trade', 'เรียนรู้งานได้ไว', { pay: 1.15 }), P('Welcome in every town', 'เป็นที่ต้อนรับทุกเมือง', { price: 0.9 })],
+    dis: [P('No gift for qi', 'ไม่มีพรสวรรค์ด้านปราณ', { roll: { qi: -1 } }), P('A short mortal life', 'ชีวิตมนุษย์ที่สั้น', { sick: 1.15 })] },
+  foxkin: { adv: [P('Bewitching', 'มีเสน่ห์ชวนหลงใหล', { roll: { charm: 2 } }), P('Fox cunning', 'ไหวพริบจิ้งจอก', { roll: { mind: 1 } })],
+    dis: [P('Frail', 'ร่างบอบบาง', { roll: { body: -2 } }), P('Hunted by exorcists', 'ถูกนักปราบผีตามล่า', { lure: 1.3 })] },
+  dragon: { adv: [P('Dragon might', 'พลังมังกร', { roll: { body: 3 } }), P('Beasts fear you', 'สัตว์ร้ายเกรงกลัว', { lure: 0.7 })],
+    dis: [P('Hot temper', 'อารมณ์ร้อน', { roll: { charm: -2 } }), P('Eats like ten men', 'กินจุเท่าคนสิบคน', { price: 1.2 })] },
+  spirit: { adv: [P('One with the mist', 'หนึ่งเดียวกับหมอก', { roll: { qi: 2 } }), P('Heals among the mountains', 'ฟื้นตัวเมื่ออยู่บนภูเขา', { heal: 3, where: ['sects', 'peaks', 'forest'] })],
+    dis: [P('Fades in the city', 'จางหายในเมืองใหญ่', { heal: -3, where: ['neon'] }), P('A fragile body', 'ร่างเปราะบาง', { sick: 1.3 })] },
+  demonkin: { adv: [P('Demon strength', 'พละกำลังมาร', { roll: { body: 2 } }), P('Monsters keep away', 'อสูรไม่กล้าเข้าใกล้', { lure: 0.8 })],
+    dis: [P('People fear you', 'ผู้คนหวาดกลัว', { price: 1.2, roll: { charm: -1 } }), P('Burns on holy ground', 'แสบร้อนในดินแดนศักดิ์สิทธิ์', { heal: -3, where: ['heaven'] })] },
+  vampire: { adv: [P('A deathly allure', 'เสน่ห์แห่งความตาย', { roll: { charm: 2 } }), P('Blood mends you', 'โลหิตเยียวยาร่าง', { heal: 3 })],
+    dis: [P('Sunlight burns', 'แสงอาทิตย์แผดเผา', { heal: -4, where: ['heaven', 'west', 'plains'] }), P('Distrusted for the pale skin', 'ผิวซีดจนไม่มีใครไว้ใจ', { price: 1.15 })] },
+  werewolf: { adv: [P('The wolf’s strength', 'พละกำลังหมาป่า', { roll: { body: 3 } }), P('Wounds close fast', 'แผลหายเร็ว', { heal: 2 })],
+    dis: [P('A beast’s mind', 'จิตใจของสัตว์ร้าย', { roll: { mind: -2 } }), P('Hunters follow the scent', 'นักล่าตามกลิ่น', { lure: 1.3 })] },
+  yaoguai: { adv: [P('Thousand-year body', 'ร่างพันปี', { roll: { body: 2, qi: 1 } }), P('Lesser beasts bow', 'สัตว์ที่อ่อนกว่ายอมก้มหัว', { lure: 0.8 })],
+    dis: [P('Feared by all', 'ทุกคนหวาดกลัว', { price: 1.25 }), P('A beast’s manners', 'กิริยาแบบสัตว์ป่า', { roll: { charm: -2 } })] },
+  elf: { adv: [P('Ancient learning', 'ปัญญาโบราณ', { roll: { lore: 2 } }), P('The forest heals you', 'ป่าเยียวยาเจ้า', { heal: 3, where: ['forest'] })],
+    dis: [P('A light body', 'ร่างเบา', { roll: { body: -2 } }), P('Sickens among machines', 'ป่วยไข้ท่ามกลางเครื่องจักร', { heal: -3, where: ['neon'] })] },
+  jiangshi: { adv: [P('A body that cannot rot', 'ร่างที่ไม่เน่าเปื่อย', { sick: 0.3 }), P('Iron grip', 'มือเหล็ก', { roll: { body: 2 } })],
+    dis: [P('Stiff joints', 'ข้อต่อแข็งทื่อ', { roll: { agi: -3 } }), P('The smell of the grave', 'กลิ่นหลุมศพ', { roll: { charm: -2 } })] },
+  synth: { adv: [P('Built to think', 'ถูกสร้างมาเพื่อคิด', { roll: { mind: 2 } }), P('Valued by the guilds', 'เป็นที่ต้องการของสมาคม', { pay: 1.15 })],
+    dis: [P('Weak qi', 'ลมปราณอ่อน', { roll: { qi: -2 } }), P('A lab-grown body', 'ร่างเพาะเลี้ยง', { sick: 1.3 })] },
+  angel: { adv: [P('Heavenly grace', 'สง่างามแห่งสวรรค์', { roll: { charm: 2, qi: 1 } }), P('Blessed health', 'สุขภาพที่ได้รับพร', { sick: 0.6 })],
+    dis: [P('Frail in a fight', 'อ่อนแอเมื่อต่อสู้', { roll: { body: -2 } }), P('Burns in the dark', 'แสบไหม้ในความมืด', { heal: -4, where: ['dark', 'haunt'] })] },
+  ghost: { adv: [P('Pure soul-qi', 'ปราณวิญญาณบริสุทธิ์', { roll: { qi: 3 } }), P('No body to sicken', 'ไม่มีร่างให้เจ็บป่วย', { sick: 0.2 })],
+    dis: [P('Barely there', 'แทบไม่มีตัวตน', { roll: { body: -3 } }), P('Holy places hurt', 'สถานที่ศักดิ์สิทธิ์ทำร้ายเจ้า', { heal: -3, where: ['sects', 'heaven'] })] },
+  machine: { adv: [P('Perfect logic', 'ตรรกะสมบูรณ์', { roll: { mind: 2, body: 1 } }), P('Cannot catch a sickness', 'ไม่ติดโรค', { sick: 0.1 })],
+    dis: [P('Almost no qi', 'แทบไม่มีปราณ', { roll: { qi: -3 } }), P('Needs repairs', 'ต้องซ่อมบำรุง', { price: 1.15, heal: -1 })] },
+};
+const ST = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
+// What a perk does, in words
+export function perkText(p) {
+  const en = [], th = [], pct = f => Math.round(Math.abs(f - 1) * 100) + '%';
+  for (const [k, v] of Object.entries(p.roll || {})) { en.push(ST[k].en + ' rolls ' + (v > 0 ? '+' : '') + v); th.push('การทอย' + ST[k].th + ' ' + (v > 0 ? '+' : '') + v); }
+  if (p.heal) { const w = p.where ? p.where.map(r => LAND[r]) : null;
+    en.push((p.heal > 0 ? '+' : '') + p.heal + ' health a year' + (w ? ' in ' + w.map(x => x.en).join(', ') : ''));
+    th.push('สุขภาพ ' + (p.heal > 0 ? '+' : '') + p.heal + ' ต่อปี' + (w ? 'เมื่ออยู่ใน' + w.map(x => x.th).join(' ') : '')); }
+  if (p.sick) { en.push('sickness takes ' + pct(p.sick) + (p.sick < 1 ? ' fewer' : ' more') + ' years'); th.push('โรคภัยพรากอายุ' + (p.sick < 1 ? 'น้อยลง ' : 'มากขึ้น ') + pct(p.sick)); }
+  if (p.lure) { en.push('monsters find you ' + (p.lure < 1 ? 'less' : 'more') + ' often'); th.push('อสูรพบเจ้า' + (p.lure < 1 ? 'น้อยลง' : 'บ่อยขึ้น')); }
+  if (p.price) { en.push('shop prices ' + (p.price < 1 ? '−' : '+') + pct(p.price)); th.push('ราคาในร้าน ' + (p.price < 1 ? '−' : '+') + pct(p.price)); }
+  if (p.pay) { en.push('pay ' + (p.pay > 1 ? '+' : '−') + pct(p.pay)); th.push('รายได้ ' + (p.pay > 1 ? '+' : '−') + pct(p.pay)); }
+  return b(p.name.en + ': ' + en.join(', '), p.name.th + ': ' + th.join(' '));
+}
+const perksOf = S => kinds(S).flatMap(k => [...(PERKS[k]?.adv || []), ...(PERKS[k]?.dis || [])]);
+export const perkRoll = (S, stat) => perksOf(S).reduce((s, p) => s + (p.roll?.[stat] || 0), 0);
+const mult = (S, key) => perksOf(S).reduce((s, p) => s * (p[key] || 1), 1);
+export const perkSick = S => mult(S, 'sick'), perkLure = S => mult(S, 'lure'), perkPrice = S => mult(S, 'price'), perkPay = S => mult(S, 'pay');
+// health each year from the perks that work where you are
+export const perkHeal = (S, region) => perksOf(S).reduce((s, p) => s + (p.heal && (!p.where || p.where.includes(region)) ? p.heal : 0), 0);

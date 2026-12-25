@@ -4,6 +4,7 @@ import { add, health, jade, sicken, flag, loot, learn, corrupt, mutate } from '.
 import { blocked } from '../species.js';
 import { b } from '../i18n.js';
 import { cutscene } from '../cutscene.js';
+import { PLACE } from '../world.js';
 
 export default [
   {
@@ -11,7 +12,7 @@ export default [
     title: b('Red lanterns', 'โคมแดง'),
     text: b('Your love asks you to light the wedding lanterns together.', 'คนรักชวนคุณจุดโคมวิวาห์ด้วยกัน'),
     choices: [
-      { label: b('Marry', 'แต่งงาน'), info: b('+Charm, a family', '+เสน่ห์ มีครอบครัว'), win: () => { flag('married'); cutscene('love', b('Married', 'แต่งงาน'), b('Under red lanterns', 'ใต้โคมแดง')); add('charm', 5); health(10); remember(b('You marry under red lanterns and neon rain.', 'คุณแต่งงานใต้โคมแดงท่ามกลางฝนนีออน')); }, ai: 3 },
+      { label: b('Marry', 'แต่งงาน'), info: b('+Charm, a family', '+เสน่ห์ มีครอบครัว'), win: () => { flag('married'); cutscene('love', b('Married', 'แต่งงาน'), b('Under red lanterns', 'ใต้โคมแดง')); add('charm', 5); health(10); remember(b('You marry under red lanterns and falling petals.', 'คุณแต่งงานใต้โคมแดงและกลีบดอกไม้ที่ร่วงโปรย')); }, ai: 3 },
       { label: b('Not yet', 'ยังก่อน'), info: b('Keep your freedom', 'รักษาอิสรภาพ'), win: () => add('qi', 1) },
     ],
   },
@@ -85,14 +86,15 @@ export default [
   {
     id: 'dice_den', age: [18, 9999], repeat: true, gap: 8, sprite: 'market', scene: 'market',
     title: b('The dice den', 'บ่อนลูกเต๋า'),
-    text: b('Down a neon alley, a crowd shouts over a table of tumbling dice.', 'ในซอยนีออน ฝูงชนตะโกนรอบโต๊ะลูกเต๋าที่กลิ้งไปมา'),
+    text: b('In a lantern-lit gambling den, a crowd shouts over a table of tumbling dice.', 'ในบ่อนพนันใต้แสงโคม ฝูงชนตะโกนรอบโต๊ะลูกเต๋าที่กลิ้งไปมา'),
     choices: [
       { label: b('Bet 10 jade', 'เดิมพัน 10 หยก'), info: b('Pure luck: double or lose', 'ดวงล้วน ๆ ได้สองเท่าหรือเสีย'), need: S => S.jade >= 10, check: { dc: 'medium' }, win: () => jade(10), lose: () => jade(-10), ai: 1, risk: 1 },
       { label: b('Walk away', 'เดินจากไป'), info: b('Nothing', 'ไม่มีอะไร'), win: () => {} },
     ],
   },
   {
-    id: 'drone_raid', age: [20, 9999], repeat: true, gap: 11, sprite: 'drone', scene: 'city',
+    id: 'drone_raid', age: [20, 9999], repeat: true, gap: 11, sprite: 'drone', scene: 'neoncity',
+    when: S => PLACE[S.place]?.region === 'neon' || Math.random() < 0.15,
     title: b('Drone raid', 'โดรนบุก'),
     text: b('Temple security drones sweep your street, scanning faces.', 'โดรนรักษาความปลอดภัยของวิหารกวาดไปทั่วถนน สแกนใบหน้าทุกคน'),
     choices: [
@@ -123,8 +125,8 @@ export default [
   },
   {
     id: 'smithy', age: [12, 9999], repeat: true, gap: 6, sprite: 'master', scene: 'market',
-    title: b('The neon smithy', 'โรงตีเหล็กนีออน'),
-    text: b('A one-eyed smith hammers jade into steel under a flickering sign.', 'ช่างตีเหล็กตาเดียวตีหยกผสมเหล็กใต้ป้ายไฟที่กะพริบ'),
+    title: b('The mountain smithy', 'โรงตีเหล็กบนเขา'),
+    text: b('A one-eyed smith hammers jade into steel beside a roaring forge.', 'ช่างตีเหล็กตาเดียวตีหยกผสมเหล็กข้างเตาหลอมที่ลุกโชน'),
     shop: 'weapons',
   },
 ];

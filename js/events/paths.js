@@ -124,7 +124,7 @@ export default [
     ],
   },
   {
-    id: 'data_storm', age: [60, 99999], repeat: true, gap: 20, sprite: 'drone', scene: 'city', when: S => S.form === 'digital',
+    id: 'data_storm', age: [60, 99999], repeat: true, gap: 20, sprite: 'drone', scene: 'neoncity', when: S => S.form === 'digital',
     title: b('Data storm', 'พายุข้อมูล'),
     text: b('A virus storm tears through the city grid where you live.', 'พายุไวรัสฉีกทะลุเครือข่ายเมืองที่คุณอาศัยอยู่'),
     choices: [{ label: b('Firewall yourself', 'ตั้งไฟร์วอลล์'), info: b('Analysis roll', 'ทอยการวิเคราะห์'), check: { stat: 'mind', dc: 'hard' }, win: () => add('mind', 3), lose: () => health(-30, b('Corruption eats part of you.', 'ไวรัสกัดกินบางส่วนของคุณ')), risk: 3 }],
@@ -133,7 +133,7 @@ export default [
   {
     id: 'ascension', age: [300, 99999], sprite: 'orb', scene: 'heaven', when: S => lifespan(S) >= 1000 && S.path !== 'demonic',
     title: b('The gate of heaven', 'ประตูสวรรค์'),
-    text: b('After centuries, a gate of light opens above the neon clouds.', 'หลังผ่านไปหลายศตวรรษ ประตูแห่งแสงเปิดออกเหนือเมฆนีออน'),
+    text: b('After centuries, a gate of light opens above the clouds.', 'หลังผ่านไปหลายศตวรรษ ประตูแห่งแสงเปิดออกเหนือหมู่เมฆ'),
     choices: [
       { label: b('Ascend', 'ขึ้นสู่สวรรค์'), info: b('End this life in glory', 'จบชีวิตนี้อย่างรุ่งโรจน์'), win: () => end(b('You ascended beyond the world.', 'คุณขึ้นสู่สวรรค์เหนือโลกนี้')), ai: 0.5 },
       { label: b('Stay among mortals', 'อยู่กับมนุษย์ต่อ'), info: b('Keep living', 'มีชีวิตต่อไป'), win: () => remember(b('You turn away from heaven to stay in the world.', 'คุณหันหลังให้สวรรค์เพื่ออยู่ในโลกนี้')) },

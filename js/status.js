@@ -6,7 +6,7 @@ import { sparks, addFloat } from './effects.js';
 import { ITEMS } from './items.js';
 import { PATHS, FORMS } from './paths.js';
 import { SKILLS, skillBonus, skillYears, comprehension, grade } from './skills.js';
-import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, speciesName, BLOOD } from './species.js';
+import { SPECIES, kinds, blocked, speciesYears, speciesCorrupt, speciesName, BLOOD, perkSick, perkHeal } from './species.js';
 import { WEAPONS } from './weapons.js';
 import { CURSES, curseRoll, curseYears, mortalBound } from './curses.js';
 import { DREAMS, snapshot, spiritWear, naturalSpan, despairChance } from './dreams.js';
@@ -80,7 +80,7 @@ export function jade(n) {
 }
 export function sicken(name, years) {
   if (G.mode === 'dead') return;
-  G.S.sick.push({ name, years }); G.S.flags.wasSick = true;
+  years = Math.max(1, Math.round(years * perkSick(G.S))); G.S.sick.push({ name, years }); G.S.flags.wasSick = true;
   remember(cat(b('You fall ill with ', 'คุณล้มป่วยด้วย'), name, b('. It takes ', ' ซึ่งพรากอายุไป '), String(years), b(' years from your life.', ' ปี')));
   checkDeath();
 }
@@ -335,6 +335,8 @@ export function yearTick() {
     if (y.spirit) S.spirit = clamp((S.spirit ?? 70) - y.spirit, 0, 100);
     if (y.forget && Math.random() < y.forget) { const arts = Object.keys(S.skills).filter(a => S.skills[a] > 1); if (arts.length) { const a = pick(arts); S.skills[a]--; say(cat(b('The curse eats at your memory. Your ', 'คำสาปกัดกินความทรงจำ วิชา'), SKILLS[a].name, b(' slips a level.', ' ของคุณถดถอยไปหนึ่งขั้น'))); } }
   }
+  // your blood heals or hurts you where you are
+  { const h = perkHeal(S, PLACE[S.place]?.region || 'plains'); if (h) S.health = clamp(S.health + h, 0, 100); }
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay() * HARD.wear;
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);

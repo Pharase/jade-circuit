@@ -640,3 +640,8 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .birthdesc{font-size:13px;min-height:2.6em;margin:4px 0 6px;color:var(--ink)}
 .app .tasks{font-size:12px;line-height:1.45}.app .tasks li{padding:4px 0}
 .app .tab[data-tab="world"] .subnav button{font-size:12px}
+.way button.queued{background:#3a3010;color:var(--gold,#f2c14e);border-color:#f2c14e}
+.perks{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px}
+.perk{display:block;font-size:12px;line-height:1.35}
+.perk.up{color:var(--jade)}.perk.down{color:#ff8a9a}
+.birthdesc .perks{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin-top:4px}

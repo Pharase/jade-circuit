@@ -10,9 +10,11 @@ export const SCENES = {
   sect: { sky: ['#0e1a2c', '#16263c', '#21344e', '#2e4562', '#3e5a78', '#5a7690', '#7f96a8'], moon: ['#f4f8ff', '#c9d8e8'], stars: 0.3, far: '#1c2c40', near: '#22364a', mid: 'pagodas', neon: ['#ff4d6d', '#f2c14e'], trees: 'pine', tree: '#14302a', ground: ['#3a4250', '#4a5466', '#8a94a8', '#2a303c'], weather: 'mist', amp: 1.6 },
   mountain: { sky: ['#0a1424', '#101e32', '#18293f', '#22364e', '#2e4660', '#3e5872', '#4e6a84'], moon: ['#dcfff2', '#9fe8cf'], stars: 0.6, far: '#16243a', near: '#1c2e44', mid: 'none', neon: ['#3fe0a8'], trees: 'pine', tree: '#12281f', ground: ['#2e3644', '#3a4456', '#6b7a8e', '#222834'], weather: 'mist', amp: 2 },
   academy: { sky: ['#0a0618', '#140a2a', '#1e0f3c', '#2a1650', '#381e62', '#46286e', '#563278'], moon: ['#efe0ff', '#c084ff'], stars: 1, far: '#1a1030', near: '#22163e', mid: 'spires', neon: ['#c084ff', '#6fa8ff', '#f2c14e'], trees: 'none', tree: '#000', ground: ['#2a2240', '#382e54', '#8a7ab8', '#1e1830'], weather: 'stars' },
-  city: { sky: ['#070b1a', '#0b1226', '#111a35', '#182244', '#21234a', '#2c1f4c', '#3a1b4a'], moon: ['#dcfff2', '#9fe8cf'], stars: 0.4, far: '#101a32', near: '#15223c', mid: 'neon', neon: ['#3fe0a8', '#ff4d6d', '#f2c14e', '#6fa8ff'], trees: 'bamboo', tree: '#0c2a25', ground: ['#141b2e', '#1e2846', '#3fe0a8', '#0e1424'], weather: 'rain' },
-  lab: { sky: ['#03101a', '#061826', '#0a2232', '#0e2c3e', '#12364a', '#164054', '#1a4a5e'], moon: ['#c8f6ff', '#6fdcff'], stars: 0.2, far: '#0a1e2a', near: '#0e2634', mid: 'neon', neon: ['#6fdcff', '#3fe0a8', '#ffffff'], trees: 'none', tree: '#000', ground: ['#0e1a24', '#16283a', '#6fdcff', '#0a141c'], weather: 'rain' },
-  market: { sky: ['#0e0816', '#1a0c22', '#28102c', '#361434', '#46183a', '#561c3e', '#662040'], moon: ['#ffe0d0', '#ff9a7a'], stars: 0.2, far: '#200c1e', near: '#2a1024', mid: 'neon', neon: ['#ff4d6d', '#f2c14e', '#ff9a4d'], trees: 'lanterns', tree: '#000', ground: ['#2a1420', '#3a1c2c', '#f2c14e', '#1e0e16'], weather: 'rain' },
+  city: { sky: ['#070b1a', '#0b1226', '#111a35', '#182244', '#21234a', '#2c1f4c', '#3a1b4a'], moon: ['#ffe9c0', '#f2c14e'], stars: 0.4, far: '#101a32', near: '#15223c', mid: 'town', neon: ['#e84a3a', '#f2c14e', '#ff9a4d'], trees: 'willow', tree: '#0c2a25', ground: ['#2a2430', '#3a3240', '#8a7a62', '#1a1620'], weather: 'rain' },
+  neoncity: { cyber: true, sky: ['#070b1a', '#0b1226', '#111a35', '#182244', '#21234a', '#2c1f4c', '#3a1b4a'], moon: ['#dcfff2', '#9fe8cf'], stars: 0.4, far: '#101a32', near: '#15223c', mid: 'neon', neon: ['#3fe0a8', '#ff4d6d', '#f2c14e', '#6fa8ff'], trees: 'bamboo', tree: '#0c2a25', ground: ['#141b2e', '#1e2846', '#3fe0a8', '#0e1424'], weather: 'rain' },
+  lab: { cyber: true, sky: ['#03101a', '#061826', '#0a2232', '#0e2c3e', '#12364a', '#164054', '#1a4a5e'], moon: ['#c8f6ff', '#6fdcff'], stars: 0.2, far: '#0a1e2a', near: '#0e2634', mid: 'neon', neon: ['#6fdcff', '#3fe0a8', '#ffffff'], trees: 'none', tree: '#000', ground: ['#0e1a24', '#16283a', '#6fdcff', '#0a141c'], weather: 'rain' },
+  market: { sky: ['#0e0816', '#1a0c22', '#28102c', '#361434', '#46183a', '#561c3e', '#662040'], moon: ['#ffe0d0', '#ff9a7a'], stars: 0.2, far: '#200c1e', near: '#2a1024', mid: 'town', neon: ['#ff4d6d', '#f2c14e', '#ff9a4d'], trees: 'lanterns', tree: '#000', ground: ['#2a1420', '#3a1c2c', '#f2c14e', '#1e0e16'], weather: 'rain' },
+  neonmarket: { cyber: true, sky: ['#0e0816', '#1a0c22', '#28102c', '#361434', '#46183a', '#561c3e', '#662040'], moon: ['#ffe0d0', '#ff9a7a'], stars: 0.2, far: '#200c1e', near: '#2a1024', mid: 'neon', neon: ['#ff4d6d', '#f2c14e', '#ff9a4d'], trees: 'lanterns', tree: '#000', ground: ['#2a1420', '#3a1c2c', '#f2c14e', '#1e0e16'], weather: 'rain' },
   bamboo: { sky: ['#06140e', '#0a1c14', '#0e241a', '#122c20', '#163426', '#1a3c2c', '#1e4432'], moon: ['#eaffe0', '#b8f0a0'], stars: 0.5, far: '#0e2418', near: '#12301e', mid: 'none', neon: ['#3fe0a8'], trees: 'grove', tree: '#0e3a22', ground: ['#1a2a1a', '#243a22', '#4a7a3a', '#121e12'], weather: 'fireflies' },
   cemetery: { sky: ['#0a0e0c', '#101612', '#161e18', '#1c261e', '#222e24', '#28362a', '#2e3e30'], moon: ['#e0ffe8', '#8affb8'], stars: 0.2, far: '#141c18', near: '#1a241e', mid: 'tombs', neon: ['#8affb8', '#3fe0a8'], trees: 'dead', tree: '#141814', ground: ['#1c221e', '#262e28', '#4a5a4e', '#141814'], weather: 'wisps' },
   demon: { sky: ['#0e0204', '#1a0408', '#2a060c', '#3e0810', '#560a14', '#700e18', '#8a141c'], moon: ['#ffb0a0', '#ff4d6d'], stars: 0, far: '#200408', near: '#2a060a', mid: 'ruins', neon: ['#ff4d6d', '#ff8a3d'], trees: 'dead', tree: '#140204', ground: ['#1e0a0c', '#2e0e12', '#ff4d6d', '#140608'], weather: 'embers' },
@@ -24,12 +26,13 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, c, f) => '#' + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * f).toString(16).padStart(2, '0')).join('');
 export function addPlaceScenes(places) {
   for (const p of places) {
-    const L = p.look, base = SCENES[L.b] || SCENES.city, sc = { ...base };
+    const L = p.look, cyb = p.region === 'neon', base = SCENES[cyb && L.b === 'city' ? 'neoncity' : cyb && L.b === 'market' ? 'neonmarket' : L.b] || SCENES.city, sc = { ...base };
     if (L.s) sc.sky = Array.from({ length: 7 }, (_, i) => mix(L.s[0], L.s[1], i / 6));
     if (L.s) { sc.far = mix(L.s[0], '#000000', 0.35); sc.near = mix(L.s[0], '#000000', 0.15); }
     if (L.m) sc.mid = L.m;
     if (L.t) sc.trees = L.t;
     if (L.w) sc.weather = L.w;
+    if (L.cy) sc.mixNeon = ['#3fe0a8', '#ff4d6d', '#6fa8ff'];
     if (L.g) sc.ground = [L.g, mix(L.g, '#ffffff', 0.15), mix(L.g, '#ffffff', 0.4), mix(L.g, '#000000', 0.3)];
     SCENES[p.id] = sc;
   }
@@ -90,6 +93,27 @@ const MID = {
       if (b.roof) { cx.fillStyle = '#16223f'; cx.fillRect(x - 3, top - 1, b.w + 6, 2); cx.fillRect(x - 1, top - 3, b.w + 2, 2); cx.fillRect(x + 2, top - 5, b.w - 4, 2); }
       b.win.forEach((on, i) => { if (!on) return; cx.fillStyle = Math.sin(t * 2 + i * 1.7 + b.x) > -0.6 ? col : '#1a2540'; cx.fillRect(x + 3 + (i % 2) * Math.max(4, b.w - 8), top + 5 + Math.floor(i / 2) * 7, 2, 3); });
       if (b.sign) { cx.fillStyle = Math.sin(t * 3 + b.x) > -0.8 ? col : '#1a2540'; cx.fillRect(x + b.w - 5, top + 6, 4, 16); cx.fillStyle = '#0b0d17'; for (let j = 0; j < 3; j++) cx.fillRect(x + b.w - 4, top + 8 + j * 5, 2, 2); }
+    }
+  },
+  // a wuxia town: wooden houses, curved tile roofs with upturned ends, paper lanterns, a watch tower now and then
+  town(cx, sc, off, t) {
+    const o = wrap(off, SPAN_C);
+    for (const b of lots) for (const k of [0, SPAN_C]) {
+      const x = b.x - o + k, w = Math.max(14, b.w), h = 12 + (b.h % 14) + (b.c === 3 ? 14 : 0); if (x > W + 6 || x + w < -6) continue;
+      const top = GY - 6 - h;
+      cx.fillStyle = '#2a1c18'; cx.fillRect(x, top, w, h + 6);
+      cx.fillStyle = '#3a2620'; for (let j = 4; j < h; j += 6) cx.fillRect(x, top + j, w, 1);
+      cx.fillStyle = '#20141a'; cx.fillRect(x + 2, top + 2, 1, h + 4); cx.fillRect(x + w - 3, top + 2, 1, h + 4);
+      b.win.slice(0, 3).forEach((on, i) => { if (!on) return; cx.fillStyle = Math.sin(t * 1.2 + i + b.x) > -0.7 ? '#e8b060' : '#5a3a20'; cx.fillRect(x + 4 + i * Math.max(4, Math.floor((w - 8) / 3)), top + h - 6, 3, 3); });
+      // roof: two tiers of dark tiles, ends turned up
+      const roof = b.c % 2 ? '#1e2a3a' : '#2a1e2e', rim = b.c % 2 ? '#3a4a5e' : '#4a3448';
+      cx.fillStyle = roof; for (let j = 0; j < 4; j++) cx.fillRect(x - 4 + j, top - j, w + 8 - j * 2, 1);
+      cx.fillStyle = rim; cx.fillRect(x - 5, top, 2, 1); cx.fillRect(x + w + 3, top, 2, 1); cx.fillRect(x - 6, top - 1, 1, 1); cx.fillRect(x + w + 5, top - 1, 1, 1);
+      if (b.roof) { const rw = Math.max(6, w - 8); cx.fillStyle = roof; for (let j = 0; j < 3; j++) cx.fillRect(x + (w - rw) / 2 - 2 + j, top - 6 - j, rw + 4 - j * 2, 1); cx.fillStyle = rim; cx.fillRect(x + (w - rw) / 2 - 3, top - 6, 1, 1); cx.fillRect(x + (w + rw) / 2 + 2, top - 6, 1, 1); cx.fillStyle = '#2a1c18'; cx.fillRect(x + (w - rw) / 2, top - 4, rw, 4); }
+      if (b.sign && sc.mixNeon && b.c % 2) { cx.fillStyle = Math.sin(t * 3 + b.x) > -0.8 ? sc.mixNeon[b.c % sc.mixNeon.length] : '#1a2540'; cx.fillRect(x + w - 4, top + 3, 3, 12); cx.fillStyle = '#0b0d17'; for (let j = 0; j < 3; j++) cx.fillRect(x + w - 3, top + 5 + j * 4, 1, 2); }
+      else if (b.sign) { const ly = top + 2 + Math.round(Math.sin(t * 1.5 + b.x) * 0.6), col = sc.neon[b.c % sc.neon.length];
+        cx.fillStyle = '#20141a'; cx.fillRect(x + 1, top + 1, 1, 2); cx.fillStyle = col; cx.fillRect(x, ly + 2, 3, 4); cx.fillStyle = '#5a1a14'; cx.fillRect(x, ly + 3, 3, 1);
+        cx.fillStyle = 'rgba(255,190,110,.12)'; cx.fillRect(x - 2, ly, 7, 8); }
     }
   },
   huts(cx, sc, off, t) {
@@ -185,7 +209,7 @@ const MID = {
     MID.huts(cx, sc, off, t);
   },
   stalls(cx, sc, off, t) {
-    MID.neon(cx, sc, off, t);
+    MID[sc.cyber ? 'neon' : 'town'](cx, sc, off, t);
     const o = wrap(off * 1.5, 60);
     for (let x = -o; x < W + 60; x += 60) {
       cx.fillStyle = sc.neon[(x / 60 | 0) & 1 ? 0 : 1 % sc.neon.length]; cx.fillRect(x, GY - 16, 26, 3);
@@ -203,7 +227,7 @@ const MID = {
     }
   },
   docks(cx, sc, off, t) {
-    MID.huts(cx, sc, off, t);
+    MID[sc.mixNeon ? 'town' : 'huts'](cx, sc, off, t);
     cx.fillStyle = 'rgba(80,160,220,.25)'; cx.fillRect(0, GY - 8, W, 8);
     cx.fillStyle = 'rgba(200,230,255,.3)'; for (let x = -(wrap(off, 12)); x < W; x += 12) cx.fillRect(x + Math.round(Math.sin(t * 2 + x) * 2), GY - 5, 4, 1);
     const o = wrap(off * 0.5, 300);
