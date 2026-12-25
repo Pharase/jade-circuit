@@ -337,7 +337,8 @@ let gearSel = null;
 function drawDollCv() {
   const cv = $('dollCv'), cx = cv?.getContext?.('2d');
   if (!cx || !$('gearModal').classList.contains?.('on')) return;
-  cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = false;
+  if (cv.width < 80) { cv.width *= 2; cv.height *= 2; }
+  cx.setTransform(2, 0, 0, 2, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = false;
   try { drawDoll(cx, G.S, 20, 41, performance.now() / 1000); } catch (e) {}
 }
 function openShop(black) { shopBlack = black; tradeEv = null; drawShop(); $('shopModal').classList.add('on'); }

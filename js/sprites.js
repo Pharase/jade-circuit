@@ -3,6 +3,7 @@
 // Sprites stand on their bottom-centre pixel. Faces: hero looks right, foes look left.
 // To add a sprite: add an entry to SPRITES, then use its name in foes.js or events.js.
 
+import { RES } from './config.js';
 import { MONSTERS } from './monsters.js';
 export const PALETTE = {
   k: '#0b0d17', // outline
@@ -195,7 +196,7 @@ export const SPRITES = {
 
 // NPCs made from the shapes above with new colours
 const look = (base, pal, edit) => ({ pal: { ...(SPRITES[base].pal || {}), ...pal }, rows: edit ? edit(SPRITES[base].rows) : SPRITES[base].rows });
-for (const [id, m] of Object.entries(MONSTERS)) SPRITES[id] = { pal: m.pal, rows: m.rows };
+for (const [id, m] of Object.entries(MONSTERS)) SPRITES[id] = { pal: m.pal, rows: m.rows, flat: true };
 Object.assign(SPRITES, {
   guard: look('bandit', { b: '#7d879c', o: '#2b3b5c', O: '#141c30', e: '#c9d2e3', D: '#3fe0a8' }),
   merchant: look('villager', { o: '#1a1010', u: '#b8243e', U: '#7a1428' }),
@@ -243,13 +244,50 @@ export function withHead(name, head) {
   if (!SPRITES[key]) SPRITES[key] = { ...SPRITES[name], rows: [...HEADS[head], ...SPRITES[name].rows.slice(5)] };
   return key;
 }
+// Shade a colour: amt > 0 toward white, amt < 0 toward black
+const GLOW = new Set(['e', 'E', 'Y', 'g', 'n', 'c', 'b', 'v', 'd']);
+function tint(hex, amt) {
+  if (hex[0] !== '#' || hex.length !== 7) return hex;
+  const n = parseInt(hex.slice(1), 16), f = v => Math.round(amt > 0 ? v + (255 - v) * amt : v * (1 + amt));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('');
+}
+// Scale2x: doubles a letter grid and rounds off its stair-step diagonals, so every sprite has
+// twice the pixels in each direction and smoother curves, drawn at the same size in the world
+function scale2x(rows) {
+  const h = rows.length, w = Math.max(...rows.map(r => r.length)), at = (i, j) => (rows[j] && rows[j][i]) || '.';
+  const out = Array.from({ length: h * 2 }, () => Array(w * 2).fill('.'));
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), C = at(i - 1, j), D = at(i, j + 1);
+    // only the edge of the silhouette is rounded, so eyes, belts and fingers keep their shape
+    const ok = v => P === '.' ? v === 'k' : v === '.' && P === 'k';
+    out[2 * j][2 * i] = C === A && C !== D && A !== B && ok(A) ? A : P;
+    out[2 * j][2 * i + 1] = A === B && A !== C && B !== D && ok(B) ? B : P;
+    out[2 * j + 1][2 * i] = D === C && D !== B && C !== A && ok(C) ? C : P;
+    out[2 * j + 1][2 * i + 1] = B === D && B !== A && D !== C && ok(D) ? D : P;
+  }
+  return out.map(r => r.join(''));
+}
 function build(name, white, over) {
-  const sp = SPRITES[name], rows = sp.rows, w = Math.max(...rows.map(r => r.length)), h = rows.length;
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const sp = SPRITES[name], gw = Math.max(...sp.rows.map(r => r.length)), gh = sp.rows.length;
+  const rows = RES === 2 ? scale2x(sp.rows) : sp.rows, w = gw * RES, h = gh * RES;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.gw = gw; c.gh = gh;
   const x = c.getContext('2d'), pal = { ...PALETTE, ...(sp.pal || {}), ...(over || {}) };
+  const at = (i, j) => (rows[j] && rows[j][i]) || '.', empty = ch => ch === '.' || ch === ' ';
+  // the outer outline counts as open air for shading; inner dark lines (eyes, seams) do not
+  const rim = (i, j) => at(i, j) === 'k' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => empty(at(i + a, j + b)));
+  const openAt = (i, j) => empty(at(i, j)) || rim(i, j);
   rows.forEach((row, j) => [...row].forEach((ch, i) => {
     if (ch === '.' || ch === ' ') return;
-    x.fillStyle = white ? (ch === 'k' ? '#ffffff' : '#ffe9f0') : (pal[ch] || '#ff00ff');
+    let col = white ? (ch === 'k' ? '#ffffff' : '#ffe9f0') : (pal[ch] || '#ff00ff');
+    // light from the upper left: a lit top edge, a shaded lower and right edge
+    if (!white && !sp.flat && ch !== 'k' && !GLOW.has(ch)) {
+      if (openAt(i, j - 1)) col = tint(col, 0.18);
+      else if (openAt(i, j + 1) || openAt(i + 1, j)) col = tint(col, -0.24);
+      else if (openAt(i - 1, j)) col = tint(col, 0.1);
+      else if (openAt(i, j + 2) || openAt(i + 2, j)) col = tint(col, -0.1);
+      else if (openAt(i, j - 2)) col = tint(col, 0.07);
+    }
+    x.fillStyle = col;
     x.fillRect(i, j, 1, 1);
   }));
   return c;
@@ -264,11 +302,11 @@ export function spriteCanvas(name, white = false, over = null, overKey = '') {
 // pal: colours that replace letters for this drawing (the hero's clothes and skin); palKey names it for the cache
 export function drawSprite(cx, name, x, y, { flip = false, white = false, alpha = 1, pal = null, palKey = '' } = {}) {
   const c = spriteCanvas(name, white, pal, palKey);
-  const left = Math.round(x - c.width / 2), top = Math.round(y - c.height);
+  const left = Math.round(x - c.gw / 2), top = Math.round(y - c.gh);
   cx.save(); cx.globalAlpha = alpha;
-  if (flip) { cx.translate(left + c.width, top); cx.scale(-1, 1); cx.drawImage(c, 0, 0); }
-  else cx.drawImage(c, left, top);
+  if (flip) { cx.translate(left + c.gw, top); cx.scale(-1, 1); cx.drawImage(c, 0, 0, c.gw, c.gh); }
+  else cx.drawImage(c, left, top, c.gw, c.gh);
   cx.restore();
 }
 export const hasSprite = name => !!SPRITES[name];
-export const spriteSize = name => { const c = spriteCanvas(name); return [c.width, c.height]; };
+export const spriteSize = name => { const c = spriteCanvas(name); return [c.gw, c.gh]; };

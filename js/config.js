@@ -1,9 +1,10 @@
 // Game version: shown in the bottom left corner. Raise it with each release.
-export const VERSION = '2.3.0';
+export const VERSION = '2.4.0';
 // Global numbers for the whole game. Change balance here.
 
 // The world is drawn on a small pixel canvas, then scaled up with crisp pixels.
 export const W = 240, H = 135;      // world size in game pixels
+export const RES = 2;               // sprites carry this many pixels per game pixel, for finer detail
 export const ZOOM = 4;              // screen pixels per game pixel (canvas is 960 x 540)
 export const GY = 108;              // ground line
 export const HX = 64;               // hero x position

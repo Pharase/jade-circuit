@@ -3,7 +3,7 @@ import { habitOn, kindOf, learnFrom } from './habits.js';
 import { G, fresh, say } from './state.js';
 import { SPECIES } from './species.js';
 import { b, cat } from './i18n.js';
-import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE } from './config.js';
+import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE, RES } from './config.js';
 import { roll as rollDice, scaleB } from './dice.js';
 import { rollDie } from './curses.js';
 import { nextHappening, scheduleNext, yearScale, currentScene } from './map.js';
@@ -19,8 +19,8 @@ import { bossArrives, updateCombat, fightResult, isFight, drawVs, drawVsText } f
 
 const ROLL_TIME = 0.9, RESULT_TIME = 1.1, AUTO_DELAY = 1.0, ARRIVE_SPEED = RUN_SPEED * 3;
 
-const low = document.createElement('canvas'); low.width = W; low.height = H;
-const lx = low.getContext('2d');
+const low = document.createElement('canvas'); low.width = W * RES; low.height = H * RES;
+const lx = low.getContext('2d'); lx.setTransform(RES, 0, 0, RES, 0, 0); lx.imageSmoothingEnabled = false;
 let sx = null;
 
 export function choose(c, it, byHand = false) {
@@ -120,6 +120,7 @@ function update(dt) {
 let T = 0;
 function render(dt, realDt) {
   const title = G.mode === 'title', scene = title ? 'city' : currentScene();
+  lx.setTransform(RES, 0, 0, RES, 0, 0); lx.imageSmoothingEnabled = false;
   drawBackdrop(lx, G.S.walked, T, scene, realDt);
   if (!title && !G.cut) {
     if (G.ent) drawEntity(lx, G.ent, T);
