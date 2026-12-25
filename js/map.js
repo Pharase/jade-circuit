@@ -27,11 +27,34 @@ export function scheduleNext(S = G.S) {
   S.nextEvent = S.age + rnd(EVENT_GAP[0], EVENT_GAP[1]) * yearScale(S.age);
 }
 
+// An event happens once in a life. It can come again only from someone new: another place's
+// person brings it, and the story opens differently (see retell). The steady rhythms of a life
+// (work, training, hunger of the blood, rivals, bosses, the Eclipse) keep their own timing.
+const ALWAYS = new Set(['vampire_thirst', 'full_moon', 'beast_hunger', 'work_day', 'job_board', 'promotion', 'practice', 'seclusion', 'breakthrough', 'circle',
+  'eclipse_task', 'eclipse_plot', 'eclipse_hunt', 'field_boss', 'heart_shatters', 'devour', 'rival_meet', 'rival_funeral', 'midnight_experiment', 'implant',
+  'forbidden_library', 'kin_art', 'new_dream', 'aching_bones', 'grey_days', 'age_tribulation', 'endless_years', 'tribulation', 'redemption', 'hunters', 'data_storm', 'corpse_qi', 'sticky_rice']);
+export const isRetold = (e, S = G.S) => S.seen[e.id] !== undefined && !ALWAYS.has(e.id);
 function eligible(e, S) {
   if (S.age < e.age[0] || S.age > e.age[1]) return false;
   const last = S.seen[e.id];
-  if (last !== undefined && (!e.repeat || S.age - last < (e.gap || 1))) return false;
+  if (last !== undefined) {
+    if (!e.repeat || S.age - last < (e.gap || 1)) return false;
+    if (!ALWAYS.has(e.id) && (S.seenWith?.[e.id] || []).includes(S.place)) return false;
+  }
   return !e.when || e.when(S);
+}
+// The same thing again, from someone else: a new opening names who brings it this time
+const RETELL = [
+  [(n, p) => n + ' of ' + p + ' brings it to you this time.', (n, p) => 'ครั้งนี้ ' + n + ' แห่ง' + p + ' เป็นผู้นำเรื่องนี้มาหาคุณ'],
+  [(n, p) => 'This time it is ' + n + ' who comes to you, worried.', (n, p) => 'ครั้งนี้ ' + n + ' มาหาคุณด้วยสีหน้ากังวล'],
+  [(n, p) => 'In ' + p + ', ' + n + ' pulls you aside. It is happening again.', (n, p) => 'ที่' + p + ' ' + n + ' ดึงคุณไปคุยส่วนตัว เรื่องเดิมกำลังเกิดขึ้นอีก'],
+  [(n, p) => 'You have seen this before, but never with ' + n + ' beside you.', (n, p) => 'คุณเคยเจอเรื่องนี้มาก่อน แต่ไม่เคยมี ' + n + ' อยู่ข้าง ๆ'],
+  [(n, p) => n + ' tells it differently from the last time you heard it.', (n, p) => n + ' เล่าเรื่องนี้ต่างจากครั้งก่อนที่คุณได้ยิน'],
+];
+function retell(S, text) {
+  const p = PLACE[S.place]; if (!p || !text) return text;
+  const r = RETELL[Math.floor(Math.random() * RETELL.length)], n = p.npc.name, nm = p.name;
+  return cat(b(r[0](n.en, nm.en), r[1](n.th, nm.th)), ' ', text);
 }
 
 // Pick the next event, or null for a quiet year. Events that move your main quest come more often.
@@ -59,11 +82,12 @@ export const currentScene = () => G.event?.def.scene || homeScene();
 export function openEvent(def) {
   const S = G.S;
   if (typeof def.sprite === 'function' || typeof def.scene === 'function') def = { ...def, sprite: typeof def.sprite === 'function' ? def.sprite(S) : def.sprite, scene: typeof def.scene === 'function' ? def.scene(S) : def.scene };
-  S.seen[def.id] = S.age;
+  const again = !def.npc && !def.id.startsWith('way_') && isRetold(def, S);
+  S.seen[def.id] = S.age; ((S.seenWith ||= {})[def.id] ||= []).includes(S.place) || S.seenWith[def.id].push(S.place);
   const shop = def.shop === 'weapons'
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)
     : def.shop ? Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 3) : null;
-  G.event = { def, id: def.id, title: typeof def.title === 'function' ? def.title(S) : def.title, text: typeof def.text === 'function' ? def.text(S) : def.text, stock: shop, used: {} };
+  G.event = { def, id: def.id, title: typeof def.title === 'function' ? def.title(S) : def.title, text: (t => again ? retell(S, t) : t)(typeof def.text === 'function' ? def.text(S) : def.text), stock: shop, used: {} };
   G.ent = { sprite: def.sprite || 'orb', x: W + 20 };
   return G.event;
 }

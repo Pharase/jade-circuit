@@ -28,6 +28,34 @@ function aura(cx, x, y, color, t) {
   }
 }
 
+// Curses show as a dark aura: smoke that curls up from the feet, and cursed runes that circle the body.
+// Each curse has its own colour, so two curses look different from one.
+const CURSE_COL = { black_cat: '#6a5a8a', withering: '#8a9a4a', hungry_ghost: '#7ad8c0', blood_moon: '#c8243e', solitude: '#5a7aa8', sealed: '#a0a0b8',
+  shrunken_fate: '#d87a2a', beggar_luck: '#a88a4a', outcast: '#8a4a6a', wasting_body: '#6a8a3a', fading_arts: '#8a8ad8', beast_lure: '#c86a2a', hollow_heart: '#4a4a6a', setting_sun: '#e05a2a' };
+function curseAura(cx, S, x, y, h, t) {
+  const list = (S.curses || []).slice(0, 3);
+  list.forEach((id, n) => {
+    const col = CURSE_COL[id] || '#7a3a8a';
+    // a dark halo hugging the body
+    cx.globalAlpha = 0.22 + 0.08 * Math.sin(t * 3 + n); cx.fillStyle = col;
+    for (let j = 0; j < h + 4; j++) { const wv = Math.round(7 + Math.sin(j / 3 + t * 4 + n) * 1.5 - Math.abs(j - h * 0.55) / 5); cx.fillRect(x - wv, y - j, wv * 2, 1); }
+    cx.globalAlpha = 1; aura(cx, x, y - h / 2, col, t + n);
+    // smoke: wisps that rise from the feet and fade above the head
+    for (let i = 0; i < 7; i++) {
+      const ph = (t * 0.55 + i / 7 + n * 0.13) % 1, wx = x - 7 + ((i * 5 + n * 3) % 14) + Math.round(Math.sin(t * 2 + i + n) * 2), wy = y - ph * (h + 8);
+      cx.globalAlpha = 0.8 * (1 - ph); cx.fillStyle = col; cx.fillRect(Math.round(wx), Math.round(wy), 2, 3);
+      cx.globalAlpha = 0.3 * (1 - ph); cx.fillStyle = '#05030a'; cx.fillRect(Math.round(wx) + 1, Math.round(wy) - 1, 1, 1);
+    }
+    // runes: small marks orbiting the body, tilted, one ring for each curse
+    for (let r = 0; r < 4; r++) {
+      const a = t * (1.3 + n * 0.4) + r * Math.PI / 2 + n, rx = x + Math.cos(a) * (10 + n * 2), ry = y - h * (0.35 + n * 0.18) + Math.sin(a) * 3;
+      if (Math.sin(a) < -0.2) continue; // the back half hides behind the body
+      cx.globalAlpha = 0.85; cx.fillStyle = col; cx.fillRect(Math.round(rx), Math.round(ry), 1, 3); cx.fillRect(Math.round(rx) - 1, Math.round(ry) + 1, 3, 1);
+    }
+  });
+  cx.globalAlpha = 1;
+}
+
 // Species details drawn on top of the sprite
 // A tail behind the hero (who faces right), at the waist
 function tail(cx, x, top, h, t, main, tip, len = 6) {
@@ -85,6 +113,7 @@ export function drawHero(cx, t, walking) {
   shadow(cx, x, Math.max(8, w - 2));
   const auraColor = look === 'lich' ? C.violet : look === 'digital' ? '#7ff0ff' : look === 'immortal' || A.glow > 0 ? C.gold : S.corruption >= 70 || look === 'demon' ? '#ff4d6d' : null;
   if (auraColor) aura(cx, x, y - h / 2, auraColor, t);
+  if (S.curses?.length) curseAura(cx, S, x, y, h, t);
   const wear = ['lich', 'digital', 'immortal', 'demon', 'chrome'].includes(look) ? null : heroWear(S);
   drawSprite(cx, name, x, y, { white: A.hurt > 0 && Math.floor(t * 30) % 2 === 1, alpha: look === 'digital' && Math.floor(t * 12) % 9 === 0 ? 0.5 : 1, pal: wear?.pal, palKey: wear?.key || '' });
   if (look !== 'digital') wearOverlay(cx, S, x, y - h, h, t);

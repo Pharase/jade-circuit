@@ -97,7 +97,7 @@ const RIDDLE_ROLES = ['spirit', 'elder', 'hermit', 'master', 'monk', 'mage'];
 // ---- the dialogue ----
 export function line(ev, p, t) { ev.text = cat(p.npc.name, ': “', t, '”'); }
 const back = ev => ({ label: b('Talk about something else', 'คุยเรื่องอื่น'), info: '', ai: 0.2, keep: true, win: () => { ev.talk = { node: 'root' }; } });
-const done = (ev, p) => ({ label: b('That is all', 'แค่นี้แหละ'), info: b('End the talk', 'จบการสนทนา'), ai: 0.3, keep: true, win: () => { ev.talk = null; line(ev, p, b('Come and see me again.', 'แวะมาหาข้าอีกนะ')); } });
+const done = (ev, p) => ({ label: b('That is all', 'แค่นี้แหละ'), info: b('End the talk', 'จบการสนทนา'), ai: 0.3, keep: true, win: () => { ev.talk = null; ev.afterTalk = true; } });
 
 export function talkChoices(p, S, ev) {
   const n = p.npc, m = mem(p.id), T = ev.talk, seen = ev.topics ||= {};
@@ -139,7 +139,7 @@ export function talkChoices(p, S, ev) {
 export function openStory(p, ev) {
   const m = mem(p.id), seen = ev.topics ||= {}, tree = nextTree(p, m, seen);
   if (tree) { seen['tree_' + tree] = true; ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; line(ev, p, TALKS[tree].open); return; }
-  befriend(p.id, 1);
+  befriend(p.id, 1); ev.afterTalk = true;
   const o = pick(PLACES.filter(x => x.id !== p.id));
   line(ev, p, pick([LORE[p.region], SELF[p.npc.role] || p.npc.greet, cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, b(' is looking for help.', ' กำลังหาคนช่วย'))]));
 }
@@ -158,7 +158,7 @@ function treeChoices(p, S, ev) {
   const tools = { S, npc: p.npc, friend: n => befriend(p.id, n), jade, add, spirit, corrupt, health, loot, curse, learn: id => SKILLS[id] && learn(id), years: n => moreYears(n), win: () => { S.wins = (S.wins || 0) + 1; } };
   return node.next.map((x, i) => {
     if (x.next) return { label: x.label, info: x.info || '', keep: true, ai: 1 + Math.random() * 0.4, win: () => { T.path.push(i); line(ev, p, x.say); } };
-    const end = then => () => { then?.(tools); ev.talk = null; };
+    const end = then => () => { then?.(tools); ev.talk = null; ev.afterTalk = true; };
     return { label: x.label, info: x.info || '', keep: true, check: x.check, fight: x.fight, need: x.need, ai: (x.check ? 1.1 : 1) + Math.random() * 0.5, risk: x.check ? 0.8 : 0,
       win: () => { end(x.fx)(); line(ev, p, x.say); }, lose: () => { end(x.bad)(); line(ev, p, x.badSay || b('That did not go well.', 'ไม่เป็นไปตามที่หวัง')); } };
   });

@@ -195,22 +195,32 @@ export function npcChoices(p, S, ev) {
       win: () => { S.npcQ.push(q); say(cat(b('New task: ', 'ภารกิจใหม่: '), questText(q))); },
     }));
   }
-  // Two choices at every step:
-  //   meeting:  Talk · Goodbye
-  //   Talk:     Hear their stories (a story tree) · Ask (what they sell and what they need)
-  //   Ask:      trade (a popup of what they sell), their tasks and services, two at a time, then That is all
+  // Two choices at every step, and the talk only goes forward:
+  //   meeting:   Talk · Goodbye
+  //   Talk:      Hear their stories (a story tree) · Ask (what they sell and what they need)
+  //   Ask:       trade (a popup of what they sell), their tasks and services, two at a time, then That is all
+  //   after any of these the NPC asks "Anything else?":  There is more · Goodbye
+  // A path you have taken is not offered again in this visit.
   const all = services(p, S, ev), trade = all.filter(isTrade), needs = [...out, ...all.filter(c => !isTrade(c))];
   ev.trade = trade;
-  const toRoot = () => { ev.nav = null; ev.page = 0; };
+  const can = c => !c.need || c.need(S);
+  const toRoot = () => { ev.nav = 'more'; ev.page = 0; ev.askMore = true; };
+  if (ev.afterTalk) { ev.afterTalk = false; toRoot(); }
+  if (ev.askMore) { ev.askMore = false; if (ev.text === ev.lastMore) ev.text = ev.moreBase; ev.moreBase = ev.text; ev.text = ev.lastMore = cat(ev.text || '', '\n', n.name, b(': “Is there anything else?”', ': “มีอะไรอีกไหม”')); }
   const K = c => ({ T: 0, keep: true, info: '', ...c });
-  const asks = [...(trade.length ? [tradeChoice(ev, b('Trade', 'ซื้อขาย'), toRoot)] : []), ...needs.map(c => ({ ...c, win: (...a) => { c.win?.(...a); toRoot(); }, lose: (...a) => { c.lose?.(...a); toRoot(); } }))];
+  const asks = [...(trade.length && !ev.used.trade ? [tradeChoice(ev, b('Trade', 'ซื้อขาย'), () => { ev.used.trade = true; toRoot(); })] : []), ...needs.map(c => ({ ...c, win: (...a) => { c.win?.(...a); toRoot(); }, lose: (...a) => { c.lose?.(...a); toRoot(); } }))];
+  const left = () => !ev.used.talk || asks.some(can);
   if (ev.nav === 'ask') return pairUp(ev, asks, K({ label: b('That is all', 'แค่นี้แหละ'), ai: 0.3, win: toRoot }));
   if (ev.nav === 'talk') return [
-    K({ label: b('Hear their stories', 'ฟังเรื่องเล่า'), ai: ev.used.talk ? 0.2 : 1.1, win: () => { ev.used.talk = true; ev.nav = null; openStory(p, ev); } }),
-    K({ label: b('Ask', 'ถาม'), ai: asks.some(c => (c.ai || 0) >= 0.8 && (!c.need || c.need(S))) ? 1.5 : ev.used.talk ? 0.6 : 0.3,
-      win: () => { if (asks.length) { ev.nav = 'ask'; ev.page = 0; } else { toRoot(); line(ev, p, b('I need nothing from you today, friend.', 'วันนี้ข้าไม่ต้องการอะไรจากเจ้าหรอกสหาย')); } } }),
+    K({ label: b('Hear their stories', 'ฟังเรื่องเล่า'), info: ev.used.talk ? b('Already heard this visit', 'ฟังไปแล้วในครั้งนี้') : '', need: () => !ev.used.talk, ai: 1.1, win: () => { ev.used.talk = true; ev.nav = null; openStory(p, ev); } }),
+    K({ label: b('Ask', 'ถาม'), info: asks.length ? '' : b('Nothing left to ask', 'ไม่มีอะไรให้ถามแล้ว'), need: () => asks.length > 0, ai: asks.some(c => (c.ai || 0) >= 0.8 && can(c)) ? 1.5 : 0.6,
+      win: () => { ev.nav = 'ask'; ev.page = 0; } }),
   ];
-  const can = c => !c.need || c.need(S), wants = needs.some(c => (c.ai || 0) >= 1 && can(c)) || trade.some(c => (c.ai || 0) >= 0.8 && can(c));
+  const wants = needs.some(c => (c.ai || 0) >= 1 && can(c)) || trade.some(c => (c.ai || 0) >= 0.8 && can(c));
+  if (ev.nav === 'more') return [
+    K({ label: b('There is more', 'มีอีก'), info: left() ? '' : b('Nothing left to talk about', 'ไม่มีเรื่องให้คุยแล้ว'), need: left, ai: (ev.rounds || 0) >= 4 ? 0 : wants ? 0.9 : !ev.used.talk ? 0.6 : 0.05,
+      win: () => { ev.rounds = (ev.rounds || 0) + 1; ev.nav = 'talk'; } }),
+    { ...leave }];
   // auto mode talks while there is something worth doing, and never circles forever
   const talkAi = (ev.rounds || 0) >= 4 ? 0 : !ev.used.talk ? 0.9 : wants ? 0.8 : 0.05;
   return [K({ label: b('Talk', 'พูดคุย'), ai: talkAi, win: () => { ev.rounds = (ev.rounds || 0) + 1; ev.nav = 'talk'; } }), { ...leave }];
