@@ -481,3 +481,7 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 .row.bank input{flex:1 1 70px;min-width:60px;min-height:38px;background:#141c30;color:var(--ink,#e6f0ff);border:1px solid #3a4870;font:inherit;font-size:15px;padding:2px 6px}
 .bar.sp.danger i{background:#ff4d6d;animation:blink 1.2s steps(2) infinite}
 .persona{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.persona .st{padding:2px 4px}.persona .st span{font-size:12px}
+/* the guide and achievements scroll up and down instead of turning pages */
+#guideModal .mbox,#achModal .mbox{display:flex;flex-direction:column;overflow:hidden}
+#guideText,#achList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+#guideText .pager,#achList .pager{display:none}

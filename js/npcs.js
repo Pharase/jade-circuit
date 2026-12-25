@@ -2,6 +2,7 @@
 //   talk, a task (quest) with a reward, and a service (shop, healing, training, bounty, pact...).
 // NPC quests: deliver a letter to another place, raise a stat, win rolls, or bring jade.
 // To add a role: add its quest kinds to KINDS, its reward to REWARD and its service to SERVICE.
+import { pairUp } from './map.js';
 import { G, say, remember } from './state.js';
 import { add, health, jade, cure, learn, gainWeapon, moreYears, corrupt, flag, setPath, STAT_NAMES } from './status.js';
 import { ITEMS } from './items.js';
@@ -179,7 +180,8 @@ export function npcChoices(p, S, ev) {
     label: b('Talk', 'พูดคุย'), info: b('Two answers at each step, 8 or more endings', 'สองคำตอบในทุกขั้น มีตอนจบ 8 แบบขึ้นไป'), ai: ev.used.talk ? 0 : 0.7, keep: true,
     win: () => { ev.used.talk = true; ev.talk = { node: 'root' }; },
   });
-  return [...out, ...services(p, S, ev), leave];
+  // always two at a time: one thing to do, then 'something else' or goodbye
+  return pairUp(ev, [...out, ...services(p, S, ev)], leave);
 }
 
 // An NPC visit as an event: it walks up like any other event

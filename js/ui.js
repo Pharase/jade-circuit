@@ -231,7 +231,6 @@ export function fitTab() {
   document.querySelectorAll?.('.app .top .who, #itemsBtn, .tab.on .subnav button, .nav span, .tab.on .quest').forEach(el => fitLine(el));
   // only the lists on the part of the tab that is showing
   fit(document.querySelector('.tab.on'), (TAB_LISTS[tab] || []).filter(id => document.getElementById(id)?.closest?.('.sub')?.classList?.contains?.('on') ?? true));
-  const g = $('guideModal'); if (g?.classList?.contains?.('on')) fit(g.querySelector('.mbox'), ['guideText']);
 }
 export function showTab(name) {
   tab = name;
@@ -284,7 +283,6 @@ function showAchievements() {
   $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
   setList('achList', ids.map(id => '<div class="ach ' + (G.ach[id] ? 'got' : '') + '"><b>' + T(ACHIEVEMENTS[id].name) + '</b><small>' + T(ACHIEVEMENTS[id].desc) + '</small></div>'));
   $('achModal').classList.add('on');
-  fit($('achModal').querySelector('.mbox'), ['achList']);
 }
 
 // Keep the phone screen on while Auto plays (where the browser allows it)
@@ -338,7 +336,7 @@ export function initUI() {
   if (typeof window !== 'undefined') window.addEventListener?.('resize', () => { refresh(); renderTitle(); });
   $('version').textContent = 'v' + VERSION;
   $('menuBtn').addEventListener('click', () => $('menuModal').classList.add('on'));
-  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); fit($('guideModal').querySelector('.mbox'), ['guideText']); });
+  for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));

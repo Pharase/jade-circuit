@@ -97,23 +97,34 @@ export function nextHappening(S = G.S) {
 const leave = { label: b('Leave', 'จากไป'), info: b('Keep walking', 'เดินต่อไป'), T: 0, win: () => {} };
 const mainStat = id => Object.entries(SKILLS[id].per || {}).sort((a, c) => c[1] - a[1])[0]?.[0] || 'qi';
 
+// NPCs and shops always offer exactly two choices: one thing you can do, and either "something else"
+// (to see the next thing) or, on the last one, the way out. ev.page remembers where you are.
+export function pairUp(ev, list, out) {
+  const S = G.S;
+  if (!list.length) return [out, { ...out, label: b('Walk on', 'เดินต่อไป'), info: '' }];
+  ev.page = Math.min(ev.page || 0, list.length - 1);
+  const here = list[ev.page], rest = list.slice(ev.page + 1);
+  if (!rest.length) return [here, out];
+  const best = Math.max(0.3, ...rest.filter(c => !c.need || c.need(S)).map(c => c.ai ?? 0.5));
+  return [here, { label: b('Something else', 'เรื่องอื่น'), info: '', keep: true, ai: best * 0.95, win: () => { ev.page = (ev.page || 0) + 1; } }];
+}
 // The choices of the open event, with roll targets worked out
 export function choicesFor(ev = G.event) {
   if (!ev) return [];
   const S = G.S;
   if (ev.def.shop === 'weapons') {
-    return [...ev.stock.map(w => ({
+    return pairUp(ev, ev.stock.map(w => ({
       label: cat(b('Buy ', 'ซื้อ'), WEAPONS[w].name), info: cat(String(WEAPONS[w].price), ' ', b('jade', 'หยก')), weapon: w, T: 0,
       need: s => s.jade >= WEAPONS[w].price, ai: 0.2,
       win: () => { S.jade -= WEAPONS[w].price; gainWeapon(w); },
-    })), leave];
+    })), leave);
   }
   if (ev.def.shop) {
-    return [...ev.stock.map(k => ({
+    return pairUp(ev, ev.stock.map(k => ({
       label: cat(b('Buy ', 'ซื้อ'), ITEMS[k].name), info: cat(String(ITEMS[k].cost), ' ', b('jade', 'หยก'), ' · ', ITEMS[k].desc), item: k, keep: true, T: 0,
       need: s => s.jade >= ITEMS[k].cost,
       win: () => { S.jade -= ITEMS[k].cost; S.bag[k]++; say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); },
-    })), leave];
+    })), leave);
   }
   const raw = typeof ev.def.choices === 'function' ? ev.def.choices(S) : ev.def.choices;
   return raw.map(c => {

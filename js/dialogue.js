@@ -128,7 +128,10 @@ export function talkChoices(p, S, ev) {
     const o = pick(PLACES.filter(x => x.id !== p.id));
     line(ev, p, cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, ' (', REGIONS[o.region], b(') is looking for help.', ') กำลังหาคนช่วย')));
   } }));
-  return [...first.slice(0, 1), done(ev, p)];
+  if (!first.length && !seen.place) first.push(say1('place', { label: b('Ask about this place', 'ถามเรื่องสถานที่นี้'), info: '', ai: 0.5, win: () => { befriend(p.id, 1); line(ev, p, LORE[p.region]); } }));
+  if (!first.length && !seen.self) first.push(say1('self', { label: b('Ask about their life', 'ถามเรื่องชีวิตของเขา'), info: '', ai: 0.5, win: () => { befriend(p.id, 3); line(ev, p, SELF[n.role] || n.greet); } }));
+  if (!first.length) first.push({ label: b('Sit quietly together a while', 'นั่งเงียบ ๆ ด้วยกันสักพัก'), info: '', keep: true, ai: 0.2, win: () => { befriend(p.id, 1); spirit(1); line(ev, p, b('…It is good to sit like this.', '…นั่งแบบนี้ก็ดีเหมือนกัน')); } });
+  return [first[0], done(ev, p)];
 }
 
 // A tree they have not told you this visit: their own kind of talk first, then the one you have heard least
