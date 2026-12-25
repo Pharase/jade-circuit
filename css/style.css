@@ -557,3 +557,23 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .app>.over .story{min-height:0;overflow-y:auto;text-align:left;width:100%;margin:0 0 10px}
 .app>.over .trow{flex:0 0 auto}
 .app>.over .story{padding-left:2.4em;box-sizing:border-box}
+/* v1.11.2: smaller type on every tab, so nothing has to be squeezed or cut */
+.app .tab{font-size:13px}
+.app .tab .kv,.app .tab .sub,.app .tab p,.app .tab .lastlog{font-size:13px;line-height:1.35}
+.app .tab h3{font-size:13px;margin:4px 0 3px}
+.app .tab .note{font-size:12px;margin:3px 0}
+.app .tab .subnav button{font-size:13px;min-height:30px;padding:3px 6px}
+.app .tab .quest{font-size:12.5px}
+.app .acts button{font-size:14px;min-height:34px;padding:4px 8px}.app .acts button span{font-size:12px}
+.app .tab .row button,.app .tab .toggles button{font-size:13px;min-height:32px;padding:4px 8px}
+.app .tab .chips button{font-size:12.5px;min-height:30px;padding:2px 7px}
+.app .sheet .st{padding:3px 7px}
+.app .sheet .st span{font-size:12.5px}.app .sheet .st b{font-size:13.5px}.app .sheet .st small{font-size:11.5px}
+.app .tab .inv .it{padding:4px 7px}.app .tab .inv .it b{font-size:13px}.app .tab .inv .it small{font-size:12px;margin-top:1px}
+.app .tab .inv .it button{min-height:28px;padding:2px 7px;font-size:12.5px}
+.app .tab .inv .it .ibox{width:28px;height:28px}.app .tab .inv .it .ibox img{width:20px;height:20px}
+.app .tab .art b,.app .tab .way b{font-size:13px}.app .tab .art small,.app .tab .way small{font-size:11.5px}
+.app .tab .ladder span{font-size:11px}
+.app .tab .meter span,.app .tab .meter b{font-size:13px}
+.yous .kv{text-align:left;margin:4px 0;font-size:13px}
+.yous h4{text-align:left}

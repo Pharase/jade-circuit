@@ -29,6 +29,7 @@ import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { iconBox, rareName, rarityOf } from './icons.js';
 import { drawDoll } from './actors.js';
+import { gearBonus } from './inventory.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
@@ -102,6 +103,9 @@ export function refresh() {
   refreshWorld();
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + statBonus(k) + ' ' + T(UI.toRolls) + '</small></div>').join('');
+  $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>').join('');
+  $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0);
+    return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: +' + tot + ' = ' + fromS + ' ' + T(UI.fromStat) + ' + ' + fromG + ' ' + T(UI.fromGear) + ' + ' + (tot - fromS - fromG) + ' ' + T(UI.fromArts) + '</p>'; }).join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
@@ -153,7 +157,7 @@ export function refresh() {
     const here = w.where(S), ok = here && w.open(S) && free;
     return '<div class="way"><p><b>' + T(w.name) + '</b><small>' + T(w.info(S)) + (here ? '' : ' · ' + T(UI.goTo) + ' ' + T(w.whereText)) + '</small></p><button data-way="' + k + '"' + (ok ? '' : ' disabled') + '>' + T(UI.begin2) + '</button></div>';
   }), '<p class="sub">—</p>');
-  setList('weaponBox', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
+  if ($('weaponBox')) setList('weaponBox', S.weapons.map(w => '<button data-w="' + w + '" class="' + (S.weapon === w ? 'on' : '') + '">' + T(WEAPONS[w].name) + '<small>' +
     (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
 
   const busy = G.mode === 'rolling' || G.mode === 'dead';
@@ -256,7 +260,7 @@ export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '
 
 // ---- the bottom nav: one panel at a time ----
 let tab = 'play', lastEv = null, questOpen = false;
-const TAB_LISTS = { play: ['acts'], world: ['tasks', 'rivalList'], me: ['artsBox', 'waysBox'], bag: ['weaponBox', 'invBox'], work: [], more: ['log', 'habitBox'] };
+const TAB_LISTS = { play: ['acts'], world: ['tasks', 'rivalList'], me: ['artsBox', 'waysBox'], bag: ['invBox'], work: [], more: ['log', 'habitBox'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
 export function fitTab() {
   // single lines that must not be cut: shrink their text until they fit
@@ -441,6 +445,7 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('youBtn').addEventListener('click', () => openModal('youModal', []));
   $('kindTags').addEventListener('click', ev => { if (ev.target.closest('#titlesBtn')) openModal('titleModal', ['titleList']); });
   $('marketBtn').addEventListener('click', () => openShop(false));
   $('blackBtn').addEventListener('click', () => openShop(true));
@@ -453,7 +458,7 @@ export function initUI() {
   $('jobHistBtn').addEventListener('click', () => openModal('jobModal', ['jobList']));
   $('weaponAll').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) { equip(bt.dataset.w); refresh(); } });
   $('focusBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-focus]'); if (bt) { G.S.focus = bt.dataset.focus; refresh(); } });
-  $('weaponBox').addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) equip(bt.dataset.w); });
+  $('weaponBox')?.addEventListener('click', ev => { const bt = ev.target.closest('[data-w]'); if (bt) equip(bt.dataset.w); });
   const amt = () => Math.max(1, Math.floor(+$('bankAmt').value || 0));
   $('depBtn').addEventListener('click', () => deposit(amt()));
   $('wdBtn').addEventListener('click', () => withdraw(amt()));
