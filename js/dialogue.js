@@ -95,7 +95,7 @@ const hit = (text, keys) => keys.some(k => norm(text).includes(k));
 const RIDDLE_ROLES = ['spirit', 'elder', 'hermit', 'master', 'monk', 'mage'];
 
 // ---- the dialogue ----
-function line(ev, p, t) { ev.text = cat(p.npc.name, ': “', t, '”'); }
+export function line(ev, p, t) { ev.text = cat(p.npc.name, ': “', t, '”'); }
 const back = ev => ({ label: b('Talk about something else', 'คุยเรื่องอื่น'), info: '', ai: 0.2, keep: true, win: () => { ev.talk = { node: 'root' }; } });
 const done = (ev, p) => ({ label: b('That is all', 'แค่นี้แหละ'), info: b('End the talk', 'จบการสนทนา'), ai: 0.3, keep: true, win: () => { ev.talk = null; line(ev, p, b('Come and see me again.', 'แวะมาหาข้าอีกนะ')); } });
 
