@@ -2,6 +2,7 @@
 // Each title adds stat points once, when you earn it, and raises that stat's limit for good.
 // The newest title you earned is shown next to your name.
 // To add a title: add an entry with a name, a test on the life, and bonus points per stat.
+import { LADDER, SECT_SECRET, IMMORTAL_ARTS } from './sectarts.js';
 import { G, say } from './state.js';
 import { b, cat } from './i18n.js';
 import { kinds } from './species.js';
@@ -41,6 +42,9 @@ export const TITLES = {
   nightBlood: t('Child of the Night', 'บุตรแห่งรัตติกาล', S => kinds(S).includes('vampire'), { charm: 3, body: 2 }),
   manyBloods: t('Blood of Many Peoples', 'สายเลือดหลายเผ่า', S => kinds(S).length >= 3, { qi: 3, charm: 2 }),
   bossSlayer: t('Slayer of Great Beasts', 'ผู้สังหารอสูรใหญ่', S => (S.bossKills || 0) >= 5, { body: 4, qi: 2 }),
+  sectMaster: t('Master of a Whole Sect', 'ผู้สำเร็จวิชาทั้งสำนัก', S => Object.values(LADDER).some(l => l.every(id => (S.skills[id] || 0) >= 1)), { body: 2, qi: 2, mind: 2 }),
+  sectHeir: t('Heir to a Secret Art', 'ทายาทวิชาลับ', S => Object.values(SECT_SECRET).some(id => S.skills[id] > 0), { qi: 3, charm: 2 }),
+  immortalSage: t('Sage of the Immortal Way', 'ปราชญ์แห่งวิถีอมตะ', S => IMMORTAL_ARTS.some(id => (S.skills[id] || 0) >= 3), { qi: 5, mind: 3 }),
   eclipseSovereign: t('Sovereign of the Red Sun', 'จักรพรรดิแห่งตะวันแดง', S => !!S.flags?.eclipseSovereign, { charm: 5, mind: 3 }),
   eclipseBane: t('Bane of the Eclipse', 'ผู้ทำลายสุริยคราส', S => S.eclipse?.done === 'broken', { body: 3, qi: 3, charm: 3 }),
   deathless: t('The One Death Forgot', 'ผู้ที่ความตายลืม', S => S.form && S.form !== 'human', { qi: 5 }),

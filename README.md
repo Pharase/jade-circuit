@@ -26,7 +26,7 @@ or an immortal.
 
 ## Version
 
-The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 2.1.0.
+The version shows in the bottom left corner of the screen. It lives in `VERSION` at the top of `js/config.js` (and in `package.json`); raise it with each release. Current: 2.2.0.
 
 ## Screen layout
 

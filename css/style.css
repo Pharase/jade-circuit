@@ -638,3 +638,5 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
   .app .tab .tags{margin-bottom:2px}.app .tab .tag{font-size:11px;padding:1px 5px}
 }
 .birthdesc{font-size:13px;min-height:2.6em;margin:4px 0 6px;color:var(--ink)}
+.app .tasks{font-size:12px;line-height:1.45}.app .tasks li{padding:4px 0}
+.app .tab[data-tab="world"] .subnav button{font-size:12px}

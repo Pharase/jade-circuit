@@ -14,6 +14,7 @@ import { b, cat } from './i18n.js';
 import { hireChoices } from './events/work.js';
 import { cutscene } from './cutscene.js';
 import { INV, gain, findLoot, invCount, INV_MAX, itemInfo } from './inventory.js';
+import { LADDER, SECT_SECRET } from './sectarts.js';
 import { talkChoices, openStory, line, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
 export const MAX_TASKS = 3;
@@ -89,15 +90,32 @@ function once(ev, id, c) {
 }
 const leave = { label: b('Say goodbye', 'ลาก่อน'), info: '', ai: 0.3, T: 0, win: () => {} };
 
+// The art a sect elder offers now: the newest rung you have opened, else the one you know least.
+// A rung opens once the one before it is Lv 2; rungs 6+ and 9+ need the elder's trust; the secret art
+// needs every rung learned and a close bond.
+const DCS = ['easy', 'medium', 'hard', 'heroic', 'legendary', 'mythic', 'divine'];
+export function sectArt(S, sect, first) {
+  const lad = [...(first ? [first] : []), ...LADDER[sect]], f = mem(sect).friend, off = first ? 1 : 0;
+  const lv = id => S.skills[id] || 0;
+  const open = lad.filter((id, j) => (j === 0 || lv(lad[j - 1]) >= 2) && f >= (j - off >= 8 ? 40 : j - off >= 5 ? 20 : -100));
+  const sec = SECT_SECRET[sect];
+  if (LADDER[sect].every(id => lv(id) >= 1) && f >= 60) open.push(sec);
+  const todo = open.filter(id => lv(id) < SKILLS[id].max);
+  return todo.filter(id => !lv(id)).pop() || todo.sort((a, c) => lv(a) - lv(c))[0];
+}
+const artDC = (id, lv) => { const A = SKILLS[id], up = A.secret ? 3 : (A.rung || 0) >= 9 ? 2 : (A.rung || 0) >= 5 ? 1 : 0;
+  return DCS[Math.min(DCS.length - 1, [1, 1, 2, 2, 3][Math.min(lv, 4)] + up)]; };
+
 function services(p, S, ev) {
   const n = p.npc, t = tier(p.id), out = [];
-  const art = n.art && SKILLS[n.art];
+  const artId = LADDER[p.id] ? sectArt(S, p.id, n.art) : n.art;
+  const art = artId && SKILLS[artId];
   if (art) {
-    const lv = S.skills[n.art] || 0;
+    const lv = S.skills[artId] || 0;
     if (lv < art.max) out.push(['art', {
       label: cat(lv ? b('Train ', 'ฝึก') : b('Learn ', 'เรียน'), art.name, lv ? ' (Lv ' + lv + ')' : ''), info: art.desc,
-      check: { stat: mainStat(n.art), dc: ['medium', 'medium', 'hard', 'hard', 'heroic'][Math.min(lv, 4)] }, ai: 2, risk: 0.6,
-      win: () => learn(n.art), lose: () => say(cat(n.name, b(': “Not yet. Come back stronger.”', ': “ยังก่อน กลับมาเมื่อเจ้าแข็งแกร่งกว่านี้”'))),
+      check: { stat: mainStat(artId), dc: artDC(artId, lv) }, ai: 2, risk: 0.6,
+      win: () => { learn(artId); if (LADDER[p.id]) befriend(p.id, 3); }, lose: () => say(cat(n.name, b(': “Not yet. Come back stronger.”', ': “ยังก่อน กลับมาเมื่อเจ้าแข็งแกร่งกว่านี้”'))),
     }]);
   }
   const work = WORK[n.role]?.filter(k => !S.job || k !== S.job);

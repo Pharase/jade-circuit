@@ -15,5 +15,6 @@ import dreams from './dreams.js';
 import world from './world.js';
 import bosses from './bosses.js';
 import eclipse from './eclipse.js';
+import hidden from './hidden.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams, ...world, ...bosses, ...eclipse];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams, ...world, ...bosses, ...eclipse, ...hidden];

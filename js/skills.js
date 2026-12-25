@@ -7,6 +7,7 @@
 import { b } from './i18n.js';
 import { SPECIES } from './species.js';
 import { curseComp } from './curses.js';
+import { SECT_SKILLS } from './sectarts.js';
 
 export const SKILLS = {
   ironBody: { school: 'martial', name: b('Iron Body', 'กายเหล็ก'), desc: b('Body rolls', 'การทอยกาย'), max: 5, per: { body: 1 } },
@@ -36,6 +37,8 @@ export const SKILLS = {
   boneSutra: { school: 'kin', kin: 'lich', name: b('Sutra of the Undying Bone', 'สูตรกระดูกอมตะ'), desc: b('A lich’s cultivation, through the phylactery. Analysis and Qi', 'การบำเพ็ญของลิชผ่านโถวิญญาณ การวิเคราะห์และปราณ'), max: 5, per: { mind: 1, qi: 1.5 }, years: 30, corrupt: 3 },
   heartDevour: { school: 'dark', name: b('Heart-Devouring Claw', 'กรงเล็บกลืนหัวใจ'), desc: b('Huge Body and Qi, darkens the heart', 'กายและปราณแรงมาก แต่ใจมืดลง'), max: 5, per: { body: 2, qi: 2 }, corrupt: 8 },
 };
+
+Object.assign(SKILLS, SECT_SKILLS);
 
 export const skillLevel = (S, id) => S.skills[id] || 0;
 // ---- comprehension (ความเข้าใจในวิชา) ----
