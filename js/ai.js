@@ -4,6 +4,7 @@ import { DICE } from './config.js';
 import { ITEMS } from './items.js';
 import { WEAPONS } from './weapons.js';
 import { chance, scaleB } from './dice.js';
+import { onBelt } from './inventory.js';
 import { rollDie } from './curses.js';
 import { choicesFor } from './map.js';
 import { statBonus, useInstant } from './status.js';
@@ -11,7 +12,7 @@ import { likes } from './habits.js';
 
 export function aiPick() {
   const S = G.S, n = DICE[rollDie(S)];
-  if (S.bag.lotus > 0 && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
+  if (S.bag.lotus > 0 && onBelt(S, 'lotus') && (S.health < 40 || (S.sick.length && S.health < 75))) useInstant('lotus');
   const cs = choicesFor().filter(c => !c.need || c.need(S));
   if (G.event?.def.shop === 'weapons') {
     const best = cs.filter(c => c.weapon && S.jade - WEAPONS[c.weapon].price >= 20).sort((a, c) => WEAPONS[c.weapon].price - WEAPONS[a.weapon].price)[0];
@@ -22,7 +23,8 @@ export function aiPick() {
     const buy = cs.find(c => c.item && S.bag[c.item] < 2 && S.jade - ITEMS[c.item].cost >= 15);
     return { c: buy || cs[cs.length - 1], it: null };
   }
-  const items = [null, ...Object.keys(S.bag).filter(k => !ITEMS[k].instant && S.bag[k] > 0)];
+  // only dice items on the belt can be used
+  const items = [null, ...Object.keys(S.bag).filter(k => !ITEMS[k].instant && S.bag[k] > 0 && onBelt(S, k))];
   let best = null;
   for (const c of cs) for (const it of items) {
     if (c.T <= 0 && it) continue;

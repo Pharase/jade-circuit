@@ -31,6 +31,7 @@ import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { iconBox, rareName, rarityOf } from './icons.js';
 import { drawDoll } from './actors.js';
 import { gearBonus } from './inventory.js';
+import { beltCount, beltable } from './inventory.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
 import { hasSave, loadSave } from './save.js';
@@ -134,7 +135,13 @@ export function refresh() {
 
   // dice items: one button in the Play tab, the full list in a popup that pauses the game
   const owned = Object.keys(ITEMS).filter(k => S.bag[k] > 0), nItems = owned.reduce((n, k) => n + S.bag[k], 0);
-  $('bag').innerHTML = '<button id="itemsBtn" class="items-btn' + (S.sel ? ' sel' : '') + '"' + (nItems ? '' : ' disabled') + '>' + T(UI.itemsBtn) + ' · ' + nItems + (S.sel && ITEMS[S.sel] ? ' · ✓ ' + T(ITEMS[S.sel].name) : '') + '</button>';
+  // the medicine pouch on the Play tab: five small boxes, tap one to use it (a dice item is used on your next roll)
+  fixGear(S);
+  if (S.sel && !(S.belt.includes(S.sel) && S.bag[S.sel] > 0)) S.sel = null;
+  const offB = G.mode === 'rolling' || G.mode === 'dead';
+  $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
+    return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
+    (S.sel && ITEMS[S.sel] ? '<p class="psel">✓ ' + T(ITEMS[S.sel].name) + ': ' + T(ITEMS[S.sel].desc) + '</p>' : '');
   $('bagList').innerHTML = owned.map(k => {
     const I = ITEMS[k], off = G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + iconBox(k, I.tier) + rareName(T(I.name), I.tier) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
@@ -172,11 +179,12 @@ export function refresh() {
   const g = k => [S.gear[k], INV[S.gear[k]]?.tier];
   $('dollL').innerHTML = box('head', SLOTS.head, ...g('head')) + box('body', SLOTS.body, ...g('body')) + box('legs', SLOTS.legs, ...g('legs'));
   $('dollR').innerHTML = box('right', RIGHT, S.weapon !== 'fists' ? S.weapon : null, WEAPONS[S.weapon]?.tier) + box('left', SLOTS.left, ...g('left'));
-  $('beltRow').innerHTML = S.belt.map((id, i) => { const on = id && S.inv[id] > 0; return '<div class="eslot belt' + (gearSel === 'b' + i ? ' sel' : '') + '" data-slot="b' + i + '">' + iconBox(on ? id : null, INV[id]?.tier) + (on ? '<em>' + S.inv[id] + '</em>' : '') + '</div>'; }).join('');
+  $('beltRow').innerHTML = S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0; return '<div class="eslot belt' + (gearSel === 'b' + i ? ' sel' : '') + '" data-slot="b' + i + '">' + iconBox(n ? id : null, INV[id]?.tier || ITEMS[id]?.tier) + (n ? '<em>' + n + '</em>' : '') + '</div>'; }).join('');
   const sel = gearSel || '', bi = sel[0] === 'b' ? +sel.slice(1) : -1;
   const info = (id, name, tier, txt, btns) => '<div class="it">' + iconBox(id, tier) + '<p><b>' + rareName(T(name), tier) + '</b><small>' + T(rarityOf(tier).name) + (txt ? ' · ' + txt : '') + '</small></p><span>' + (btns || '') + '</span></div>';
-  $('slotInfo').innerHTML = bi >= 0 ? (S.belt[bi] && S.inv[S.belt[bi]] > 0
-      ? info(S.belt[bi], INV[S.belt[bi]].name, INV[S.belt[bi]].tier, T(INV[S.belt[bi]].desc) + ' ×' + S.inv[S.belt[bi]], '<button data-belt="use" data-i="' + bi + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button><button data-belt="off" data-i="' + bi + '">' + T(UI.remove) + '</button>')
+  const bId = bi >= 0 ? S.belt[bi] : null, bX = bId && (INV[bId] || ITEMS[bId]);
+  $('slotInfo').innerHTML = bi >= 0 ? (bId && beltCount(S, bId) > 0
+      ? info(bId, bX.name, bX.tier, T(bX.desc) + ' ×' + beltCount(S, bId), '<button data-belt="use" data-i="' + bi + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button><button data-belt="off" data-i="' + bi + '">' + T(UI.remove) + '</button>')
       : '<p class="sub">' + T(UI.beltNote) + '</p>')
     : sel === 'right' ? info(S.weapon, WEAPONS[S.weapon].name, WEAPONS[S.weapon].tier, bon(WEAPONS[S.weapon]) || '—', '')
     : sel && S.gear[sel] ? info(S.gear[sel], INV[S.gear[sel]].name, INV[S.gear[sel]].tier, bon(INV[S.gear[sel]]), '<button data-iact="off" data-id="' + S.gear[sel] + '">' + T(UI.takeOff) + '</button>')
@@ -190,16 +198,20 @@ export function refresh() {
   const have = Object.keys(INV).filter(k => S.inv[k] > 0);
   const invItems = have.map(k => {
     const I = INV[k], on = I.kind === 'gear' && S.gear[I.slot] === k;
-    const act = I.kind === 'potion' ? '<button data-iact="use" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button>' + (onBelt(S, k) ? '<button disabled>' + T(UI.onBeltW) + '</button>' : '<button data-iact="belt" data-id="' + k + '">' + T(UI.toBelt) + '</button>')
+    const act = I.kind === 'potion' ? (onBelt(S, k) ? '<button disabled>' + T(UI.onBeltW) + '</button>' : '<button data-iact="belt" data-id="' + k + '">' + T(UI.toBelt) + '</button>')
       : I.kind === 'gear' ? (on ? '<button data-iact="off" data-id="' + k + '" class="on">' + T(UI.takeOff) + '</button>' : '<button data-iact="wear" data-id="' + k + '">' + T(UI.wear) + '</button>') : '';
     return '<div class="it' + (on ? ' on' : '') + '">' + iconBox(k, I.tier) + '<p><b>' + rareName(T(I.name), I.tier) + ' ×' + S.inv[k] + '</b><small>' + T(itemInfo(k)) + '</small></p><span>' + act +
       '<button data-iact="sell" data-id="' + k + '"' + (busy ? ' disabled' : '') + '>' + T(UI.sell) + ' ' + sellPrice(k) + '</button></span></div>';
   });
+  // dice items live in the bag too, and go on the belt to be used
+  const diceRows = Object.keys(ITEMS).filter(k => S.bag[k] > 0).map(k => { const I = ITEMS[k];
+    return '<div class="it">' + iconBox(k, I.tier) + '<p><b>' + rareName(T(I.name), I.tier) + ' ×' + S.bag[k] + '</b><small>' + T(UI.diceItem) + ' · ' + T(I.desc) + '</small></p><span>' + (onBelt(S, k) ? '<button disabled>' + T(UI.onBeltW) + '</button>' : '<button data-iact="belt" data-id="' + k + '">' + T(UI.toBelt) + '</button>') + '</span></div>'; });
+  invItems.push(...diceRows);
   setList('invBox', invItems, '<p class="sub">' + T(UI.emptyPack) + '</p>');
   setList('invAll', invItems, '<p class="sub">' + T(UI.emptyPack) + '</p>');
   $('invCount2').textContent = $('invCount').textContent;
   setList('weaponAll', S.weapons.map(w => '<button data-w="' + w + '" class="wpick ' + (S.weapon === w ? 'on' : '') + '">' + iconBox(w, WEAPONS[w].tier) + rareName(T(WEAPONS[w].name), WEAPONS[w].tier) + '<small>' + (Object.entries(WEAPONS[w].bonus).map(([k, v]) => '+' + v + ' ' + L(STAT_NAMES[k])).join(' ') || '—') + '</small></button>'));
-  setList('gearAll', invItems.filter((_, i) => INV[have[i]].kind === 'gear'), '<p class="sub">' + T(UI.noGearYet) + '</p>');
+  setList('gearAll', invItems.filter((_, i) => INV[have[i]]?.kind === 'gear'), '<p class="sub">' + T(UI.noGearYet) + '</p>');
   // market buttons and the rivals page
   $('marketBtn').hidden = !hasMarket(S); $('blackBtn').hidden = !hasBlack(S);
   const you = power(S);
@@ -423,7 +435,7 @@ export function initUI() {
     refresh(); refitModals();
   };
   for (const id of ['invBox', 'invAll', 'gearAll']) $(id).addEventListener('click', invAct);
-  const beltAct = ev => { const bt = ev.target.closest('[data-belt]'); if (!bt) return; const i = +bt.dataset.i, id = G.S.belt[i]; if (bt.dataset.belt === 'use' && id) use(id); else beltOff(i); refresh(); };
+  const beltAct = ev => { const bt = ev.target.closest('[data-belt]'); if (!bt) return; const i = +bt.dataset.i, id = G.S.belt[i]; if (bt.dataset.belt === 'use' && id) { if (INV[id]) use(id); else if (ITEMS[id]?.instant) useInstant(id); else G.S.sel = id; } else beltOff(i); refresh(); };
   for (const id of ['slotInfo', 'beltQuick']) $(id).addEventListener('click', beltAct);
   $('slotInfo').addEventListener('click', invAct);
   for (const id of ['dollL', 'dollR', 'beltRow']) $(id).addEventListener('click', ev => { const s = ev.target.closest('[data-slot]'); if (s) { gearSel = gearSel === s.dataset.slot ? null : s.dataset.slot; refresh(); } });
@@ -441,7 +453,15 @@ export function initUI() {
     const bt = ev.target.closest('button'); if (!bt || !G.event) return;
     const c = choicesFor()[+bt.dataset.i]; if (c) choose(c, G.S.sel, true);
   });
-  $('bag').addEventListener('click', ev => { if (ev.target.closest('#itemsBtn')) openModal('itemModal', ['bagList']); });
+  $('bag').addEventListener('click', ev => {
+    const bt = ev.target.closest('[data-bslot]'); if (!bt) return;
+    const S = G.S, id = S.belt[+bt.dataset.bslot];
+    if (!id || !(beltCount(S, id) > 0)) { openModal('invModal', ['invAll']); return; }
+    if (INV[id]) use(id);
+    else if (ITEMS[id]?.instant) useInstant(id);
+    else S.sel = S.sel === id ? null : id;
+    refresh();
+  });
   $('bagList').addEventListener('click', ev => {
     const bt = ev.target.closest('button[data-k]'); if (!bt) return;
     const k = bt.dataset.k;

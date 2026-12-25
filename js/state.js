@@ -36,7 +36,7 @@ export function fresh({ name, species = 'human' } = {}) {
     age: 0, nextEvent: 0, walked: 0,
     health: START_HEALTH, stats,
     jade: START.jade, bank: 0, job: null,
-    place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0, npcMem: {}, jobRank: 0, jobXp: 0, jobsHad: {}, inv: {}, gear: { head: null, body: null, legs: null, left: null }, belt: [null, null, null, null, null], diceV: 2, traits: [], cyber: 0, curses: [], insight: {}, spirit: 70, dream: null, dreamsDone: [], jobLog: [],
+    place: 'rice_village', visited: { rice_village: true }, npcQ: [], npcDone: {}, npcRest: {}, npcTasks: 0, wins: 0, npcMem: {}, jobRank: 0, jobXp: 0, jobsHad: {}, inv: {}, gear: { head: null, body: null, legs: null, left: null }, belt: ['pill', 'tali', 'lotus', null, null], diceV: 2, traits: [], cyber: 0, curses: [], insight: {}, spirit: 70, dream: null, dreamsDone: [], jobLog: [],
     path: 'mortal', rank: 0, quest: 0, focus: 'body',
     form: 'human', corruption: 0, failStreak: 0,
     sick: [], skills: {}, weapon: 'fists', weapons: ['fists'],

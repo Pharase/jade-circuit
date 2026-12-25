@@ -12,6 +12,7 @@ import { naturalSpan } from './dreams.js';
 import { speciesYears } from './species.js';
 import { PLACE } from './world.js';
 import { pick } from './util.js';
+import { ITEMS } from './items.js';
 import { b, cat } from './i18n.js';
 
 export const INV_MAX = 24;
@@ -142,20 +143,23 @@ export function fixGear(S) {
 }
 // The gear slot that holds something special (the memory locket's anchor, a ward)
 export const wornWith = (S, prop) => Object.keys(S.gear || {}).find(k => INV[S.gear[k]]?.[prop]);
-// The belt: five potion slots. A slot keeps its potion while you carry any.
+// The belt (medicine pouch): five slots for potions and dice items. You can only use what is on it.
+// A slot keeps its item while you carry any.
+export const beltCount = (S, id) => (INV[id] ? S.inv?.[id] || 0 : ITEMS[id] ? S.bag?.[id] || 0 : 0);
+export const beltable = id => INV[id]?.kind === 'potion' || !!ITEMS[id];
 export function beltPut(id) {
   const S = fixGear(G.S);
-  if (INV[id]?.kind !== 'potion' || S.belt.includes(id)) return false;
-  const i = S.belt.findIndex(x => !x || !(S.inv[x] > 0)); if (i < 0) return false;
+  if (!beltable(id) || S.belt.includes(id)) return false;
+  const i = S.belt.findIndex(x => !x || !(beltCount(S, x) > 0)); if (i < 0) return false;
   S.belt[i] = id; return true;
 }
-export function beltOff(i) { fixGear(G.S).belt[i] = null; }
+export function beltOff(i) { const S = fixGear(G.S); if (S.sel === S.belt[i]) S.sel = null; S.belt[i] = null; }
 export const onBelt = (S, id) => (S.belt || []).includes(id);
 // A belt potion is drunk on its own when things turn bad, even when you choose by hand
 const HEAL = ['nanoShot', 'ginseng'], JOY = ['heartLantern', 'joyPill'];
 export function beltGuard(S = G.S) {
   if (!S.belt) return;
-  const has = id => onBelt(S, id) && S.inv[id] > 0;
+  const has = id => onBelt(S, id) && beltCount(S, id) > 0;
   if (S.health < 25) { const id = HEAL.find(has); if (id) use(id); }
   if ((S.spirit ?? 70) < 45 && pastSpan(S)) { const id = JOY.find(has); if (id) use(id); }
   if (S.corruption > 70 && S.path !== 'demonic' && has('calmTea')) use('calmTea');
@@ -191,4 +195,5 @@ export function autoInventory(S = G.S) {
   }
   // keep the belt stocked with what helps in a bad moment
   for (const id of [...HEAL, ...JOY, 'calmTea', 'exorcism']) if (S.inv[id] > 0) beltPut(id);
+  for (const id of ['lotus', 'chip', 'eye', 'tali', 'mirror', 'pill']) if (S.bag?.[id] > 0) beltPut(id);
 }
