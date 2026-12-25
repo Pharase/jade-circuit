@@ -40,7 +40,9 @@ export function fitLine(el, min = 9) {
 export function fit(box, ids) {
   if (!box || !box.clientHeight) return;
   box.classList.remove('squeeze'); unshrink(box);
-  for (const id of ids) if (P[id]) { P[id].size = P[id].max || 999; draw(id); }
+  // keep the page the player turned to: remember the first item shown, and find it again after refitting
+  const at = {};
+  for (const id of ids) if (P[id]) { at[id] = P[id].page * Math.max(1, P[id].size); P[id].size = P[id].max || 999; draw(id); }
   let guard = 80;
   while (over(box) && guard--) {
     const shown = id => Math.min(P[id].size, P[id].items.length);
@@ -49,6 +51,7 @@ export function fit(box, ids) {
     P[c].size = shown(c) - 1;
     draw(c);
   }
+  for (const id of ids) if (P[id] && at[id] != null) { const pg = Math.floor(at[id] / Math.max(1, P[id].size)); if (pg !== P[id].page) { P[id].page = pg; draw(id); } }
   // last resort for long text: smaller type, never a scrollbar
   if (over(box)) shrink(box);
 }
