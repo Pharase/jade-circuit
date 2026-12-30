@@ -701,3 +701,8 @@ html.th .app .tab.play3 .ptop h3{font-size:14px}
 html .app .tab.play3 .ptop h3#encTitle{font-size:11px;line-height:1.5}
 html.th .app .tab.play3 .ptop h3#encTitle{font-size:14px;line-height:1.3}
 .lvslot{flex:0 0 auto;margin-right:8px}.lvslot .lvtag{display:inline-block}
+/* answers side by side: two columns, long answers wrap instead of being cut */
+.play3 .pmid .acts{grid-template-columns:repeat(2,minmax(0,1fr)) !important;align-items:stretch}
+.play3 .pmid .acts.one{grid-template-columns:minmax(0,1fr) !important}
+.app .play3 .pmid .acts button{white-space:normal;overflow:visible;text-overflow:clip;height:auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
+.app .play3 .pmid .acts button span{white-space:normal;overflow:visible;text-overflow:clip}

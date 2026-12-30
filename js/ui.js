@@ -131,7 +131,7 @@ export function refresh() {
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
     $('encTitle').textContent = L(ev.title);
-    $('encSit').textContent = situation(ev);
+    $('encSit').textContent = situation(ev); $('acts').classList.toggle('one', choicesFor(ev).length < 2);
     $('encText').textContent = L(ev.text);
     const n = DICE[S.die];
     setList('acts', choicesFor(ev).map((c, i) => {
