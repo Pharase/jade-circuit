@@ -1,7 +1,8 @@
 // Health for everything you fight: monsters, bosses, wardens of the tower and people who duel you.
 // A fight is no longer one roll. Each roll you win strikes the foe for damage (more for a big win,
 // a better weapon and a higher level); while it still stands you choose to strike again or fall back.
-// A roll you lose ends the fight as before. Weak foes still fall to one blow.
+// A foe still standing may strike back, even in a round you win; a missed blow lets it hit you
+// (the fight goes on unless that would bring you below 15 health). Weak foes still fall to one blow.
 //   foeFor(ev): the foe of an event (made the first time it is needed)
 //   strike(R): your winning roll hits; returns true when the foe falls
 // The health bar is drawn over the foe in the scene, with its level and health under it.
@@ -55,6 +56,15 @@ export function foeHits(R) {
   say(cat(b('It strikes back. You lose ', 'มันโต้กลับ คุณเสียสุขภาพ '), String(d), b(' health.', '')));
   G.event.round = nextRound(R.a);
   return true;
+}
+// even a round you win can cost you: a foe still standing may strike back (more often a boss)
+export function counter(R) {
+  const S = G.S, F = foeFor(G.event); if (!F || F.hp <= 0) return;
+  if (Math.random() >= (F.boss ? 0.5 : 0.35)) return;
+  const d = Math.round((6 + F.lvl * 0.6) * (F.boss ? 1.6 : 1) * (1 - Math.min(0.5, level(S) / 200)) * 0.6);
+  if (S.health - d < 15) return;
+  S.health -= d; tally('hitsTaken'); tally('dmgTaken', d); G.anim.hurt = 1;
+  say(cat(b('It strikes back as you hit it. You lose ', 'มันโต้กลับขณะที่คุณโจมตี คุณเสียสุขภาพ '), String(d), b(' health.', '')));
 }
 // the two answers while the foe still stands
 export function nextRound(c) {

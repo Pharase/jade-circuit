@@ -62,7 +62,7 @@ export const UI = {
 
 export const GUIDE = b(
 `<h4>The goal</h4>
-<p>Live as long as you can. You are born, a year passes every few seconds, and life brings you events to decide. Your record shows next to your age.</p>
+<p>Live as long as you can. You are born, a year passes every seven seconds, and life brings you events to decide. Your record shows next to your age.</p>
 <h4>The Play tab</h4>
 <ul><li><b>Top:</b> the event's name and what is happening.</li>
 <li><b>Middle:</b> your two answers. Each shows the stat it rolls and the number you need.</li>
@@ -78,7 +78,7 @@ export const GUIDE = b(
 <h4>Fights and health</h4>
 <ul><li><b>Health bar:</b> every monster, boss and opponent has health and a level.</li>
 <li><b>Each win strikes it.</b> A bigger win, a better weapon and a higher level hit harder.</li>
-<li><b>While it stands:</b> choose Strike again or Fall back. A missed blow lets it hit you.</li>
+<li><b>While it stands:</b> choose Strike again or Fall back. It may strike back at any time, and a missed blow always lets it hit you.</li>
 <li><b>Your health:</b> at 0 you die. Heal with pills, potions, healers or healing arts.</li></ul>
 <h4>Stats and levels</h4>
 <ul><li><b>Six stats:</b> Body, Agility, Knowledge, Analysis, Qi, Charm.</li>
@@ -111,10 +111,11 @@ export const GUIDE = b(
 <li><b>Weapons:</b> swords, spears, bows, fans, whips, guns and more, each with its own strike.</li></ul>
 <h4>The world</h4>
 <ul><li><b>Here:</b> the person of this place. Talk, then hear stories or ask for trade, work and tasks.</li>
-<li><b>People:</b> each has a temperament, likes and dislikes, and one story of their own told over three visits. A story told or finished never comes back.</li>
+<li><b>People:</b> each has a temperament, likes and dislikes, and one story of their own told over three visits. A story told or finished never comes back, and no two people tell you the same story.</li>
 <li><b>Treasure and luck:</b> maps, wrecks, tombs and hoards to find, and lottery tickets for the festival draw.</li>
 <li><b>Market:</b> goods by region. Black market and auctions in shady places.</li>
-<li><b>Travel:</b> 55 places in ten regions, for jade.</li>
+<li><b>Travel:</b> 55 places in ten regions, for jade. Each land opens at a level: forest 3, coast 5, sects 6, west 9, neon city 11, peaks 14, haunted lands 17, dark lands 22, heaven 28.</li>
+<li><b>Foes near your level:</b> beasts far stronger than you will not come looking for you.</li>
 <li><b>Tasks:</b> jobs people give you, with rewards.</li>
 <li><b>Rivals:</b> grow and live their own lives beside you.</li>
 <li><b>The Crimson Eclipse:</b> a dark order. Join it or fight it.</li></ul>
@@ -139,7 +140,7 @@ export const GUIDE = b(
 <ul><li><b>Menu (top right):</b> guide, achievements, ranking, music, sound, roll by hand and language.</li>
 <li><b>Saving:</b> automatic every year. Continue from the title page.</li></ul>`,
 `<h4>เป้าหมาย</h4>
-<p>มีชีวิตให้ยืนยาวที่สุด คุณถือกำเนิด หนึ่งปีผ่านไปทุกไม่กี่วินาที และชีวิตจะนำเหตุการณ์มาให้คุณตัดสินใจ สถิติสูงสุดแสดงข้างอายุของคุณ</p>
+<p>มีชีวิตให้ยืนยาวที่สุด คุณถือกำเนิด หนึ่งปีผ่านไปทุกเจ็ดวินาที และชีวิตจะนำเหตุการณ์มาให้คุณตัดสินใจ สถิติสูงสุดแสดงข้างอายุของคุณ</p>
 <h4>แท็บเล่น</h4>
 <ul><li><b>ด้านบน:</b> ชื่อเหตุการณ์และสิ่งที่กำลังเกิดขึ้น</li>
 <li><b>ตรงกลาง:</b> คำตอบสองข้อ แต่ละข้อบอกค่าสถานะที่ใช้ทอยและตัวเลขที่ต้องการ</li>
@@ -155,7 +156,7 @@ export const GUIDE = b(
 <h4>การต่อสู้และพลังชีวิต</h4>
 <ul><li><b>แถบพลังชีวิต:</b> สัตว์ประหลาด บอส และคู่ต่อสู้ทุกตัวมีพลังชีวิตและเลเวล</li>
 <li><b>ชนะแต่ละครั้งคือการโจมตี</b> ชนะมาก อาวุธดี และเลเวลสูง จะตีแรงขึ้น</li>
-<li><b>ขณะที่มันยังยืนอยู่:</b> เลือกโจมตีต่อหรือถอยกลับ ถ้าพลาด มันจะโต้กลับ</li>
+<li><b>ขณะที่มันยังยืนอยู่:</b> เลือกโจมตีต่อหรือถอยกลับ มันอาจโต้กลับได้ทุกเมื่อ และถ้าคุณพลาด มันจะโต้กลับแน่นอน</li>
 <li><b>สุขภาพของคุณ:</b> ถ้าเหลือ 0 คุณจะตาย รักษาด้วยยาเม็ด โอสถ หมอ หรือวิชารักษา</li></ul>
 <h4>ค่าสถานะและเลเวล</h4>
 <ul><li><b>หกค่าสถานะ:</b> กาย ความว่องไว ความรอบรู้ การวิเคราะห์ ปราณ เสน่ห์</li>
@@ -188,10 +189,11 @@ export const GUIDE = b(
 <li><b>อาวุธ:</b> กระบี่ หอก ธนู พัด แส้ ปืน และอื่น ๆ แต่ละแบบมีท่าโจมตีของตัวเอง</li></ul>
 <h4>โลก</h4>
 <ul><li><b>ที่นี่:</b> ผู้คนของสถานที่นี้ พูดคุย แล้วฟังเรื่องเล่าหรือถามเรื่องซื้อขาย งาน และภารกิจ</li>
-<li><b>ผู้คน:</b> แต่ละคนมีนิสัย สิ่งที่ชอบและไม่ชอบ และเรื่องราวของตัวเองที่เล่าต่อกันสามครั้งที่ไปเยือน เรื่องที่เล่าแล้วหรือจบแล้วจะไม่กลับมาอีก</li>
+<li><b>ผู้คน:</b> แต่ละคนมีนิสัย สิ่งที่ชอบและไม่ชอบ และเรื่องราวของตัวเองที่เล่าต่อกันสามครั้งที่ไปเยือน เรื่องที่เล่าแล้วหรือจบแล้วจะไม่กลับมาอีก และจะไม่มีสองคนเล่าเรื่องเดียวกันให้คุณฟัง</li>
 <li><b>สมบัติและโชค:</b> แผนที่ ซากเรือ สุสาน และขุมสมบัติให้ค้นหา และสลากสำหรับงานจับรางวัลเทศกาล</li>
 <li><b>ตลาด:</b> สินค้าตามภูมิภาค ตลาดมืดและการประมูลในที่ลับตา</li>
-<li><b>เดินทาง:</b> 55 สถานที่ในสิบภูมิภาค จ่ายด้วยหยก</li>
+<li><b>เดินทาง:</b> 55 สถานที่ในสิบภูมิภาค จ่ายด้วยหยก แต่ละดินแดนเปิดตามเลเวล: ป่า 3 ชายฝั่ง 5 สำนัก 6 ตะวันตก 9 มหานครนีออน 11 ยอดเขา 14 ดินแดนผีสิง 17 ดินแดนมืด 22 สวรรค์ 28</li>
+<li><b>ศัตรูใกล้เลเวลคุณ:</b> สัตว์ร้ายที่แข็งแกร่งกว่าคุณมากจะไม่มาหาคุณ</li>
 <li><b>ภารกิจ:</b> งานที่ผู้คนมอบให้ พร้อมรางวัล</li>
 <li><b>คู่แข่ง:</b> เติบโตและใช้ชีวิตของตัวเองไปพร้อมคุณ</li>
 <li><b>สุริยคราสโลหิต:</b> องค์กรมืด จะเข้าร่วมหรือต่อต้านก็ได้</li></ul>

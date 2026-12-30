@@ -198,7 +198,14 @@ for (const [land, L] of Object.entries(LANDS)) {
 // Meet a monster of the land you are in
 export const monsterOf = (land, R = Math.random) => { const list = BY_LAND[land] || BY_LAND.plains; return list[Math.floor(R() * list.length)]; };
 // A monster of where you are, for an event: remembers it as seen (for the bestiary title)
+const LAND_LVL = { plains: 1, forest: 5, coast: 8, sects: 10, west: 15, neon: 18, peaks: 22, haunt: 28, dark: 40, heaven: 60 };
+export const levelOfMonster = id => { const m = MONSTERS[id]; return m ? (LAND_LVL[m.land] || 1) + BY_LAND[m.land].indexOf(id) : 1; };
+// only beasts near your level come for you (or the weakest two of the land, if all are stronger)
+export function nearMonster(S, land) {
+  const list = BY_LAND[land] || BY_LAND.plains, near = list.filter(id => levelOfMonster(id) <= (S.lvl || 1) + 4);
+  return (near.length ? near : list.slice(0, 2))[Math.floor(Math.random() * (near.length || 2))];
+}
 export function meetMonster(S, land) {
-  const id = monsterOf(land); S.seenMon ||= []; if (!S.seenMon.includes(id)) S.seenMon.push(id); S.flags.mon = id; return id;
+  const id = nearMonster(S, land); S.seenMon ||= []; if (!S.seenMon.includes(id)) S.seenMon.push(id); S.flags.mon = id; return id;
 }
 export const monName = id => { const n = (MONSTERS[id] || MONSTERS.mon_plains_1).name; return b((/^[AEIOU]/.test(n.en) ? 'an ' : 'a ') + n.en, n.th); };

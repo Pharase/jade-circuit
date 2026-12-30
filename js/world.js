@@ -19,6 +19,8 @@ export const REGIONS = {
 };
 
 const npc = (en, th, role, sprite, gen, gth, art) => ({ name: b(en, th), role, sprite, greet: b(gen, gth), art });
+// Zones: the level you need before a land lets you in, so you never wander into foes far beyond you
+export const ZONE = { plains: 1, forest: 3, coast: 5, sects: 6, west: 9, neon: 11, peaks: 14, haunt: 17, dark: 22, heaven: 28 };
 const P = (id, region, en, th, look, n, opt = {}) => ({ id, region, name: b(en, th), look, npc: n, ...opt });
 const adult = S => S.age >= 15, grown = S => S.age >= 25, strong = S => S.age >= 30 && (S.rank >= 2 || S.stats.body >= 50);
 

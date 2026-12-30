@@ -20,7 +20,7 @@ export const REALMS = [
 export const realmOf = lvl => [...REALMS].reverse().find(([m]) => lvl >= m)[1];
 // experience for the next point of a stat, and for the next overall level
 export const statNeed = v => Math.round(6 + v * 0.6);
-export const levelNeed = lvl => Math.round(20 * Math.pow(lvl, 1.35));
+export const levelNeed = lvl => Math.round(12 * Math.pow(lvl, 1.25));
 export const level = S => S.lvl || 1;
 // each level lifts every stat's limit by 2
 export const levelCap = S => (level(S) - 1) * 2;

@@ -1,5 +1,5 @@
 // Game version: shown in the bottom left corner. Raise it with each release.
-export const VERSION = '2.11.0';
+export const VERSION = '2.12.0';
 // The online scoreboard: the web app address of your Google Sheet's script (see docs/scoreboard.md).
 // Leave it empty to play without a scoreboard.
 export const SCORE_URL = 'https://script.google.com/macros/s/AKfycbxAyouOu6gNry_RqBALBX1nchREYWZ1mI-2S7LCM9IJjcn_kd8HKy13hfUQ4TB262sS/exec';
@@ -15,8 +15,8 @@ export const RUN_SPEED = 30;        // game pixels per second at 1x
 export const STOP_GAP = 34;         // how close an event figure stops to the hero
 
 // Time
-export const SECONDS_PER_YEAR = 4;  // real seconds for one year of life at 1x
-export const EVENT_GAP = [0.8, 1.6];// years between life events (random in range)
+export const SECONDS_PER_YEAR = 7;  // real seconds for one year of life at 1x
+export const EVENT_GAP = [0.5, 1];// years between life events (random in range)
 
 // Life
 export const BASE_LIFESPAN = 120;   // a strong, healthy mortal can reach this

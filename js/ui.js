@@ -23,7 +23,7 @@ import { JOBS, income, upkeep } from './money.js';
 import { PROMOTE_AT, jobRank, jobPay } from './jobs.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { currentQuest, QUESTS } from './quests.js';
-import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
+import { PLACES, PLACE, REGIONS, travelCost , ZONE } from './world.js';
 import { canGo, questText, questReady } from './npcs.js';
 import { openNpc, goTo } from './map.js';
 import { asking, typedAnswer } from './dialogue.js';
@@ -305,7 +305,7 @@ function refreshWorld() {
     htm('goSel').innerHTML = '<option value="">' + T(S.age < 12 ? UI.tooYoung : UI.pickPlace) + '</option>' + Object.entries(groups).map(([r, list]) =>
       '<optgroup label="' + T(REGIONS[r]) + '">' + list.map(x => {
         const ok = x.id !== S.place && canGo(x, S);
-        return '<option value="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + T(x.name) + (S.visited[x.id] ? ' ✓' : '') + (canGo(x, S) || S.age < 12 ? '' : ' · ' + T(UI.locked)) + '</option>';
+        return '<option value="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + T(x.name) + (S.visited[x.id] ? ' ✓' : '') + (canGo(x, S) || S.age < 12 ? '' : (S.lvl || 1) < (ZONE[x.region] || 1) ? ' · ' + T(UI.lvlH) + ' ' + ZONE[x.region] : ' · ' + T(UI.locked)) + '</option>';
       }).join('') + '</optgroup>').join('');
     if (keep && PLACE[keep] && keep !== S.place && canGo(PLACE[keep], S)) $('goSel').value = keep;
   }

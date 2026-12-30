@@ -15,6 +15,9 @@ import { pick } from './util.js';
 import { b, cat, L } from './i18n.js';
 
 // ---- memory ----
+// What has been said to you this life, by anyone: a shared story, a land's lore, a kind of life, a piece of news.
+// None of these is said twice, whoever says it.
+export const told = (S = G.S) => (S.told ||= { trees: {}, lore: {}, roles: {}, news: {} });
 export function mem(id, S = G.S) { S.npcMem ||= {}; return (S.npcMem[id] ||= { met: 0, friend: 0 }); }
 export function befriend(id, n) {
   const m = mem(id);
@@ -127,13 +130,12 @@ export function talkChoices(p, S, ev) {
   if (m.friend >= 60 && !m.gift) first.push(say1('gift', { label: b('Accept their gift', 'รับของขวัญ'), info: b('For a close friend', 'สำหรับเพื่อนสนิท'), ai: 2, win: () => { m.gift = true; loot(); line(ev, p, b('For you. Do not argue.', 'ของเจ้า ไม่ต้องเถียง')); } }));
   const tree = nextTree(p, m, seen);
   if (tree) first.push(say1('tree_' + tree, { label: b('Hear what is on their mind', 'ฟังเรื่องที่เขาอยากเล่า'), info: b('Two answers at each step · 8 or more endings', 'สองคำตอบในทุกขั้น · 8 ตอนจบขึ้นไป'), ai: 1.2,
-    win: () => { ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; line(ev, p, TALKS[tree].open); } }));
-  if (!first.length && !seen.rumor) first.push(say1('rumor', { label: b('Ask for news', 'ถามข่าวคราว'), info: '', ai: 0.4, win: () => {
-    const o = pick(PLACES.filter(x => x.id !== p.id));
-    line(ev, p, cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, ' (', REGIONS[o.region], b(') is looking for help.', ') กำลังหาคนช่วย')));
+    win: () => { ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; told().trees[tree] = true; line(ev, p, TALKS[tree].open); } }));
+  if (!first.length && !seen.rumor && PLACES.some(x => x.id !== p.id && !told().news[x.id])) first.push(say1('rumor', { label: b('Ask for news', 'ถามข่าวคราว'), info: '', ai: 0.4, win: () => {
+    line(ev, p, newsLine(p) || b('Nothing new, I am afraid.', 'ไม่มีข่าวใหม่เลย'));
   } }));
-  if (!first.length && !seen.place && !m.toldPlace) first.push(say1('place', { label: b('Ask about this place', 'ถามเรื่องสถานที่นี้'), info: '', ai: 0.5, win: () => { befriend(p.id, 1); m.toldPlace = true; line(ev, p, LORE[p.region]); } }));
-  if (!first.length && !seen.self && !m.toldSelf) first.push(say1('self', { label: b('Ask about their life', 'ถามเรื่องชีวิตของเขา'), info: '', ai: 0.5, win: () => { befriend(p.id, 3); m.toldSelf = true; line(ev, p, cat(SELF[n.role] || n.greet, ' ', charLine(p))); } }));
+  if (!first.length && !seen.place && !m.toldPlace && !told().lore[p.region]) first.push(say1('place', { label: b('Ask about this place', 'ถามเรื่องสถานที่นี้'), info: '', ai: 0.5, win: () => { befriend(p.id, 1); m.toldPlace = true; line(ev, p, loreLine(p) || LORE[p.region]); } }));
+  if (!first.length && !seen.self && !m.toldSelf) first.push(say1('self', { label: b('Ask about their life', 'ถามเรื่องชีวิตของเขา'), info: '', ai: 0.5, win: () => { befriend(p.id, 3); m.toldSelf = true; line(ev, p, lifeLine(p)); } }));
   if (!first.length) first.push({ label: b('Sit quietly together a while', 'นั่งเงียบ ๆ ด้วยกันสักพัก'), info: '', keep: true, ai: 0.2, win: () => { befriend(p.id, 1); spirit(1); line(ev, p, b('…It is good to sit like this.', '…นั่งแบบนี้ก็ดีเหมือนกัน')); } });
   return [first[0], done(ev, p)];
 }
@@ -145,21 +147,34 @@ export function openStory(p, ev) {
   // their own story comes first, one part a visit
   if (arcReady(p, m)) { ev.talk = { node: 'arc' }; line(ev, p, arcOpen(p, m)); return; }
   const tree = nextTree(p, m, seen);
-  if (tree) { seen['tree_' + tree] = true; ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; line(ev, p, TALKS[tree].open); return; }
+  if (tree) { seen['tree_' + tree] = true; ev.talk = { node: 'tree', id: tree, path: [] }; (m.trees ||= {})[tree] = (m.trees[tree] || 0) + 1; told().trees[tree] = true; line(ev, p, TALKS[tree].open); return; }
   befriend(p.id, 1); ev.afterTalk = true;
-  if (!m.toldSelf) { m.toldSelf = true; line(ev, p, cat(SELF[p.npc.role] || p.npc.greet, ' ', charLine(p))); return; }
-  if (!m.toldPlace) { m.toldPlace = true; line(ev, p, LORE[p.region]); return; }
-  const o = pick(PLACES.filter(x => x.id !== p.id));
-  line(ev, p, cat(b('I have told you all my stories. But they say ', 'ข้าเล่าเรื่องของข้าให้เจ้าฟังหมดแล้ว แต่ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, b(' is looking for help.', ' กำลังหาคนช่วย')));
+  if (!m.toldSelf) { m.toldSelf = true; line(ev, p, lifeLine(p)); return; }
+  const lore = !m.toldPlace && loreLine(p); m.toldPlace = true;
+  if (lore) { line(ev, p, lore); return; }
+  const news = newsLine(p);
+  line(ev, p, news ? cat(b('I have told you all my stories. But ', 'ข้าเล่าเรื่องของข้าให้เจ้าฟังหมดแล้ว แต่'), news) : b('I have told you everything I know. Sit with me a while.', 'ข้าเล่าทุกอย่างที่รู้ให้เจ้าฟังหมดแล้ว นั่งกับข้าสักพักเถิด'));
 }
 // Anything new to tell: their own story, a story they never told you, or a word about themselves
 export function hasNewStory(p) {
   const m = mem(p.id);
-  return arcReady(p, m) || !!nextTree(p, m, {}) || !m.toldSelf || !m.toldPlace;
+  return arcReady(p, m) || !!nextTree(p, m, {}) || !m.toldSelf || (!m.toldPlace && !told().lore[p.region]);
 }
 // A tree they have not told you this visit: their own kind of talk first, then the one you have heard least
+function lifeLine(p) {
+  const T = told(), role = p.npc.role, first = !T.roles[role]; T.roles[role] = true;
+  return first && SELF[role] ? cat(SELF[role], ' ', charLine(p)) : charLine(p);
+}
+// a land's lore once a life; news of a person once a life
+function loreLine(p) { const T = told(); if (T.lore[p.region]) return null; T.lore[p.region] = true; return LORE[p.region]; }
+function newsLine(p) {
+  const T = told(), fresh = PLACES.filter(x => x.id !== p.id && !T.news[x.id] && x.npc.role !== 'darklord');
+  if (!fresh.length) return null;
+  const o = pick(fresh); T.news[o.id] = true;
+  return cat(b('They say ', 'ได้ยินว่า '), o.npc.name, b(' at ', ' ที่ '), o.name, ' (', REGIONS[o.region], b(') is looking for help.', ') กำลังหาคนช่วย'));
+}
 function nextTree(p, m, seen) {
-  const ok = Object.entries(TALKS).filter(([id, t]) => !seen['tree_' + id] && !(m.trees || {})[id] && (!t.roles || t.roles.includes(p.npc.role)));
+  const ok = Object.entries(TALKS).filter(([id, t]) => !seen['tree_' + id] && !(m.trees || {})[id] && !told().trees[id] && (!t.roles || t.roles.includes(p.npc.role)));
   if (!ok.length) return null;
   ok.sort((a, c) => (a[1].roles ? -1 : 0) - (c[1].roles ? -1 : 0) || ((m.trees || {})[a[0]] || 0) - ((m.trees || {})[c[0]] || 0) || Math.random() - 0.5);
   return ok[0][0];

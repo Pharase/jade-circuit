@@ -8,7 +8,7 @@ import { G, say, remember, tally } from './state.js';
 import { health, jade, spirit, loot, add } from './status.js';
 import { gainXp, level, realmOf, energyMax, STATS } from './growth.js';
 import { PLACE, PLACES, REGIONS, travelCost } from './world.js';
-import { BY_LAND, MONSTERS } from './monsters.js';
+import { BY_LAND, MONSTERS, nearMonster } from './monsters.js';
 import { reachable, travel } from './npcs.js';
 import { pairUp, openEvent } from './map.js';
 import { persona } from './habits.js';
@@ -32,7 +32,7 @@ const ev = (id, sprite, title, text, choices) => ({ id: 'act_' + id, age: [0, 99
 export const ACTIONS = {
   tower: { name: b('Climb the tower', 'ปีนหอคอย'), info: b("One floor of the Tower of World's End", 'หนึ่งชั้นของหอคอยสิ้นโลกา'), icon: '▲', row: false, ok: S => S.age >= 16 && !towerDone(S), open: S => enterTower(S) },
   explore: { name: b('Explore', 'สำรวจ'), info: b('Look for something here', 'ค้นหาบางอย่างที่นี่'), icon: '◎', ok: S => S.age >= 6, open: S => {
-    const L = land(S), mon = BY_LAND[L][Math.floor(Math.random() * 4)];
+    const L = land(S), mon = nearMonster(S, L);
     const list = [
       { label: b('Look for trouble', 'หาเรื่องตื่นเต้น'), info: b('A story of this land, or a beast', 'เรื่องราวของดินแดนนี้ หรือสัตว์ร้าย'), keep: false, ai: 1.1, T: 0,
         win: () => { G.after = () => { const st = pickStory(G.S); if (st) openEvent(st); else openEvent(huntEvent(G.S, mon)); }; } },
@@ -62,7 +62,7 @@ export const ACTIONS = {
   hunt: { name: b('Hunt', 'ล่า'), info: b('Go after a monster of this land', 'ออกล่าสัตว์ประหลาดของดินแดนนี้'), icon: '⚔', ok: S => S.age >= 12, open: S => {
     const L = land(S), list = BY_LAND[L], my = level(S);
     // the beasts near your level are easiest to find
-    const near = list.filter(id => monLevel(id) <= my + 6);
+    const near = list.filter(id => monLevel(id) <= my + 4);
     return huntEvent(S, (near.length ? near : list.slice(0, 2))[Math.floor(Math.random() * (near.length || 2))]);
   } },
   journey: { name: b('Journey', 'เดินทาง'), info: b('Travel the road to a new place', 'เดินทางไปยังที่ใหม่'), icon: '➶', ok: S => S.age >= 12 && reachable(S).length > 0, open: S => {

@@ -31,7 +31,7 @@ const HABITS = ['hum while I work|ฮัมเพลงขณะทำงาน'
 const THINGS = ['a jade pendant|จี้หยก', 'their father’s sword|ดาบของพ่อ', 'a love letter|จดหมายรัก', 'their mother’s hairpin|ปิ่นของแม่', 'a sect token|ป้ายสำนัก', 'a little music box|กล่องดนตรีเล็ก ๆ', 'a bronze seal|ตราประทับสำริด', 'a book of recipes|ตำราอาหาร'].map(x => b(...x.split('|')));
 const KIN = ['younger brother|น้องชาย', 'daughter|ลูกสาว', 'old teacher|อาจารย์เก่า', 'twin sister|พี่สาวฝาแฝด', 'best friend|เพื่อนรัก', 'son|ลูกชาย', 'apprentice|ลูกศิษย์', 'cousin|ลูกพี่ลูกน้อง'].map(x => b(...x.split('|')));
 
-// Their own story: three parts over three visits. {thing} {kin} {place} are theirs alone.
+// Their own story: three parts over three visits. Each kind of story is given to one person a life. {thing} {kin} {place} are theirs alone.
 //   open: they confide;  help/no: your two answers
 //   mid: on a later visit, a roll to set it right (stat, dc), or a gentler answer
 //   end: how it ends; fail: if the roll goes badly the story ends there, for good
@@ -60,12 +60,36 @@ const ARCS = [
   { open: b('I have loved someone at {place} for twenty years and never said a word.', 'ข้ารักคนคนหนึ่งที่{place}มายี่สิบปีแล้ว และไม่เคยเอ่ยปากสักคำ'), help: b('Encourage them to speak', 'ให้กำลังใจให้เขาพูดออกไป'), no: b('Say some love is best kept quiet', 'บอกว่าความรักบางอย่างควรเก็บเงียบ'),
     mid: b('I wrote a poem for them. Is it any good? Be honest.', 'ข้าแต่งกลอนให้เขา มันดีไหม พูดตรง ๆ นะ'), act: b('Help them polish the poem', 'ช่วยเกลากลอนให้'), stat: 'lore', soft: b('Tell them it is perfect as it is', 'บอกว่ามันสมบูรณ์แบบแล้ว'),
     end: b('They said yes. Twenty years… and they said yes!', 'เขาตอบตกลง ยี่สิบปี… และเขาตอบตกลง!'), fail: b('They are promised to another. Well. At least now I know.', 'เขามีคู่หมั้นแล้ว เอาเถอะ อย่างน้อยตอนนี้ข้าก็รู้'), },
+  { open: b('Every night something knocks inside my storehouse. Nothing is ever there.', 'ทุกคืนมีบางอย่างเคาะอยู่ในโรงเก็บของข้า แต่ไม่เคยมีอะไรอยู่ที่นั่นเลย'), help: b('Offer to keep watch one night', 'อาสาเฝ้าดูให้สักคืน'), no: b('Tell them it is only rats', 'บอกว่าคงเป็นแค่หนู'),
+    mid: b('It knocked again last night, louder. Will you face it with me?', 'เมื่อคืนมันเคาะอีก ดังกว่าเดิม เจ้าจะเผชิญหน้ากับมันพร้อมข้าไหม'), act: b('Sit with the ghost and ask what it wants', 'นั่งคุยกับวิญญาณว่ามันต้องการอะไร'), stat: 'qi', soft: b('Hang a ward over the door', 'แขวนยันต์ไว้เหนือประตู'),
+    end: b('It was my grandmother, asking for her old comb. It is quiet now. Thank you.', 'เป็นคุณยายของข้า มาขอหวีอันเก่าของท่าน ตอนนี้เงียบแล้ว ขอบใจ'), fail: b('It still knocks. I have learned to knock back.', 'มันยังเคาะอยู่ ข้าเลยหัดเคาะตอบมันแทน') },
+  { open: b('My old dog wandered off toward {place} three days ago. He is too old to find his way home.', 'หมาแก่ของข้าเดินหายไปทาง{place}เมื่อสามวันก่อน มันแก่เกินกว่าจะหาทางกลับบ้านได้'), help: b('Promise to watch for him', 'สัญญาว่าจะคอยมองหา'), no: b('Say dogs find their own way', 'บอกว่าหมามักหาทางกลับเองได้'),
+    mid: b('Someone saw a grey dog in the hills. Will you go with me?', 'มีคนเห็นหมาสีเทาบนเนินเขา เจ้าจะไปกับข้าไหม'), act: b('Track him through the hills', 'ตามรอยมันข้ามเนินเขา'), stat: 'agi', soft: b('Put up notices in every village', 'ติดประกาศไว้ทุกหมู่บ้าน'),
+    end: b('He is home, muddy and proud of himself. I could cry.', 'มันกลับบ้านแล้ว ตัวเปื้อนโคลนและดูภูมิใจในตัวเอง ข้าแทบร้องไห้'), fail: b('No sign of him. Maybe he wanted one last journey.', 'ไม่มีวี่แววเลย บางทีมันอาจอยากเดินทางครั้งสุดท้าย') },
+  { open: b('My {kin} has fallen in with bandits near {place}. They will not listen to me.', '{kin}ของข้าไปเข้าพวกกับโจรแถว{place} ไม่ยอมฟังข้าเลย'), help: b('Offer to talk to them', 'อาสาไปพูดกับเขา'), no: b('Say they must choose their own road', 'บอกว่าเขาต้องเลือกทางเดินเอง'),
+    mid: b('The bandits plan a raid soon. Can you reach my {kin} before it?', 'พวกโจรวางแผนปล้นเร็ว ๆ นี้ เจ้าจะไปถึง{kin}ของข้าก่อนไหม'), act: b('Talk them out of it', 'เกลี้ยกล่อมให้เลิก'), stat: 'charm', soft: b('Send word through old friends', 'ฝากข่าวผ่านเพื่อนเก่า'),
+    end: b('They came home last night and slept for a whole day. Thank you.', 'เขากลับบ้านเมื่อคืน และนอนหลับไปทั้งวัน ขอบใจเจ้ามาก'), fail: b('They rode out with the bandits. I will keep a lamp lit.', 'เขาขี่ม้าไปกับพวกโจรแล้ว ข้าจะจุดตะเกียงรอไว้') },
+  { open: b('A rival from {place} says my craft is finished. There is a contest in spring.', 'คู่แข่งจาก{place}บอกว่าฝีมือของข้าหมดยุคแล้ว ฤดูใบไม้ผลินี้จะมีการแข่งขัน'), help: b('Offer to help them prepare', 'อาสาช่วยเตรียมตัว'), no: b('Say contests prove nothing', 'บอกว่าการแข่งขันพิสูจน์อะไรไม่ได้'),
+    mid: b('The contest is tomorrow. My hands are shaking.', 'พรุ่งนี้คือวันแข่งขัน มือข้าสั่นไปหมด'), act: b('Stand beside them as their second', 'ยืนข้างเขาในฐานะผู้ช่วย'), stat: 'body', soft: b('Tell them how good they are', 'บอกเขาว่าฝีมือเขาดีแค่ไหน'),
+    end: b('I won! The rival bowed to me. Twenty years I waited for that.', 'ข้าชนะ! คู่แข่งก้มคำนับข้า ข้ารอมายี่สิบปีเพื่อสิ่งนี้'), fail: b('I lost. But my hands remember the work, and that is enough.', 'ข้าแพ้ แต่มือข้ายังจำงานได้ แค่นั้นก็พอแล้ว') },
+  { open: b('My family’s secret recipe died with my grandfather. His notes may be in {place}.', 'สูตรลับของครอบครัวตายไปพร้อมกับปู่ บันทึกของท่านอาจอยู่ที่{place}'), help: b('Offer to search for the notes', 'อาสาตามหาบันทึก'), no: b('Say new recipes are just as good', 'บอกว่าสูตรใหม่ก็ดีไม่แพ้กัน'),
+    mid: b('These notes are in an old script. Can you read them?', 'บันทึกพวกนี้เขียนด้วยอักษรโบราณ เจ้าอ่านออกไหม'), act: b('Decipher the old script', 'ถอดความอักษรโบราณ'), stat: 'lore', soft: b('Help them guess by trial and error', 'ช่วยลองผิดลองถูก'),
+    end: b('That taste… it is exactly how I remember it. Eat, eat!', 'รสนี้… เหมือนที่ข้าจำได้ไม่มีผิด กินสิ กินเลย!'), fail: b('Not quite. But close enough to make me smile.', 'ยังไม่ใช่ทีเดียว แต่ใกล้พอให้ข้ายิ้มได้') },
+  { open: b('My {kin} marries this autumn, and we cannot afford a proper feast.', '{kin}ของข้าจะแต่งงานฤดูใบไม้ร่วงนี้ แต่เราไม่มีเงินจัดงานเลี้ยงให้สมเกียรติ'), help: b('Promise to help with the feast', 'สัญญาว่าจะช่วยงานเลี้ยง'), no: b('Say a small wedding is still a wedding', 'บอกว่างานเล็กก็ยังเป็นงานแต่ง'),
+    mid: b('The wedding is in three days. The kitchen is empty.', 'อีกสามวันจะถึงงานแต่ง แต่ครัวยังว่างเปล่า'), act: b('Gather the neighbours to cook', 'รวบรวมเพื่อนบ้านมาช่วยทำอาหาร'), stat: 'charm', soft: b('Hang lanterns and sweep the yard', 'แขวนโคมและกวาดลานบ้าน'),
+    end: b('The whole street came and danced till dawn. You must come to every wedding we ever have.', 'ทั้งถนนมาร่วมงานและเต้นรำจนรุ่งสาง เจ้าต้องมาทุกงานแต่งของเรา'), fail: b('It was small and quiet. They were happy anyway.', 'งานเล็กและเงียบ แต่ทั้งคู่ก็มีความสุข') },
+  { open: b('Every child in my family since the great fire is born with a weak heart. A witch near {place} did it.', 'เด็กทุกคนในครอบครัวข้านับแต่ไฟไหม้ครั้งใหญ่เกิดมาหัวใจอ่อนแอ แม่มดแถว{place}เป็นคนทำ'), help: b('Offer to help break it', 'อาสาช่วยแก้คำสาป'), no: b('Say curses fade with time', 'บอกว่าคำสาปจะจางไปตามกาลเวลา'),
+    mid: b('A new baby comes this month. Can it be done before then?', 'เดือนนี้จะมีเด็กเกิดใหม่ ทำได้ทันก่อนหรือไม่'), act: b('Burn the curse out with your qi', 'ใช้ปราณเผาคำสาป'), stat: 'qi', soft: b('Find an old protection talisman', 'หายันต์คุ้มครองเก่ามาให้'),
+    end: b('The baby cried loud and strong. The curse is gone.', 'เด็กร้องเสียงดังและแข็งแรง คำสาปหายไปแล้ว'), fail: b('The curse holds. The baby is small, but fighting.', 'คำสาปยังอยู่ เด็กตัวเล็ก แต่ยังสู้อยู่') },
+  { open: b('Before I die I want to see {place} once more. My legs will not carry me there.', 'ก่อนตาย ข้าอยากเห็น{place}อีกสักครั้ง แต่ขาของข้าพาไปไม่ไหวแล้ว'), help: b('Promise to take them', 'สัญญาว่าจะพาไป'), no: b('Say memories are better than places', 'บอกว่าความทรงจำดีกว่าสถานที่'),
+    mid: b('Is today the day? I have packed a little bag.', 'วันนี้ใช่ไหม ข้าเก็บกระเป๋าใบเล็กไว้แล้ว'), act: b('Carry them there on your back', 'แบกเขาไปบนหลัง'), stat: 'body', soft: b('Describe the place to them for hours', 'เล่าถึงสถานที่นั้นให้ฟังนานหลายชั่วโมง'),
+    end: b('I saw it. It was just as I remembered. Now I can rest.', 'ข้าได้เห็นแล้ว เหมือนที่ข้าจำได้ไม่มีผิด ตอนนี้ข้าพักได้แล้ว'), fail: b('We had to turn back. Still, it was a fine journey.', 'เราต้องเดินทางกลับก่อน แต่ก็เป็นการเดินทางที่ดี') },
 ];
 
 export function charOf(p) {
   const id = p.id, pl = PLACES.filter(x => x.id !== id);
   return { temper: of(TEMPERS, id, 't'), like: of(LIKES, id, 'l'), hate: of(HATES, id, 'h'), habit: of(HABITS, id, 'q'),
-    arc: of(ARCS, id, 'a'), thing: of(THINGS, id, 'x'), kin: of(KIN, id, 'k'), place: pl[hash('p:' + id) % pl.length].name };
+    arcHint: hash('a:' + id), thing: of(THINGS, id, 'x'), kin: of(KIN, id, 'k'), place: pl[hash('p:' + id) % pl.length].name };
 }
 const fill = (t, C, first = '') => b(...['en', 'th'].map(l => t[l].replace('{thing}', C.thing[l]).replace('{kin}', C.kin[l]).replace('{place}', C.place[l]).replace('{first}', first)));
 
@@ -78,18 +102,30 @@ export const temperName = p => charOf(p).temper.name;
 
 // ---- their own story ----
 const arcMem = m => (m.arc ||= { stage: 0, visit: -1, over: null });
+// which story is theirs: each kind of story belongs to one person a life
+function arcOf(p, m, S = G.S) {
+  const A = arcMem(m);
+  if (A.kind == null) {
+    const used = new Set(Object.values(S.npcMem || {}).map(x => x.arc?.kind).filter(k => k != null));
+    const free = ARCS.map((_, i) => i).filter(i => !used.has(i));
+    if (!free.length) return null;
+    A.kind = free[charOf(p).arcHint % free.length];
+  }
+  return ARCS[A.kind];
+}
 export function arcReady(p, m, S = G.S) {
   const A = arcMem(m);
   if (A.over) return false;
-  if (A.stage === 0) return m.met >= 2 || m.friend >= 10;
-  return A.visit !== m.met && S.age - (A.at ?? -99) >= 0.25;   // the next part waits for a later visit
+  const ok = A.stage === 0 ? m.met >= 2 || m.friend >= 10
+    : A.visit !== m.met && S.age - (A.at ?? -99) >= 0.25;   // the next part waits for a later visit
+  return ok && !!arcOf(p, m, S);
 }
 export function arcOpen(p, m) {
-  const A = arcMem(m), C = charOf(p);
-  return fill(A.stage === 0 ? C.arc.open : C.arc.mid, C);
+  const A = arcMem(m), C = charOf(p), R = arcOf(p, m);
+  return fill(A.stage === 0 ? R.open : R.mid, C);
 }
 export function arcChoices(p, m, ev, done, line, befriend) {
-  const A = arcMem(m), C = charOf(p), S = G.S, R = C.arc, t = 1 + PLACES.indexOf(p) % 4;
+  const A = arcMem(m), C = charOf(p), S = G.S, R = arcOf(p, m), t = 1 + PLACES.indexOf(p) % 4;
   const close = (said, over) => { A.visit = m.met; A.at = S.age; if (over) A.over = over; done(); line(ev, p, said); };
   if (A.stage === 0) return [
     { label: R.help, info: '', keep: true, ai: 1.2, virtue: 1, win: () => { A.stage = 1; befriend(p.id, 5); close(b('…Thank you. Come back when you can.', '…ขอบใจ กลับมาเมื่อเจ้าว่างนะ')); } },

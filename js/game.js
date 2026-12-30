@@ -9,7 +9,7 @@ import { roll as rollDice, scaleB } from './dice.js';
 import { rollDie } from './curses.js';
 import { nextHappening, scheduleNext, yearScale, currentScene, choicesFor } from './map.js';
 import { shiftVirtue, moralOf } from './karma.js';
-import { foeFor, strike, nextRound, foeHits, drawFoeBar, drawFoeText } from './foes.js';
+import { foeFor, strike, nextRound, foeHits, counter, drawFoeBar, drawFoeText } from './foes.js';
 import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest, checkAchievements } from './status.js';
 import { aiPick } from './ai.js';
 import { drawBackdrop, drawWeather } from './scenery.js';
@@ -128,7 +128,7 @@ function update(dt) {
       if (R.win) {
         if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; }
         // a fight: the blow lands, and the foe falls only when its health runs out
-        if (isFight(G.event, R.a) && !strike(R)) { G.event.round = nextRound(R.a); R.a = { ...R.a, keep: true }; }
+        if (isFight(G.event, R.a) && !strike(R)) { counter(R); G.event.round = nextRound(R.a); R.a = { ...R.a, keep: true }; }
         else R.a.win(R.total);
       }
       // a hurt foe hits back: you lose health and the fight goes on, unless you are close to falling

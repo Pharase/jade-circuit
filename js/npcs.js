@@ -9,7 +9,7 @@ import { add, health, jade, cure, learn, gainWeapon, moreYears, corrupt, flag, s
 import { ITEMS } from './items.js';
 import { WEAPONS, SHOP_WEAPONS } from './weapons.js';
 import { SKILLS } from './skills.js';
-import { PLACES, PLACE, REGIONS, travelCost } from './world.js';
+import { PLACES, PLACE, REGIONS, travelCost, ZONE } from './world.js';
 import { pick } from './util.js';
 import { b, cat } from './i18n.js';
 import { hireChoices } from './events/work.js';
@@ -33,7 +33,7 @@ const KINDS = {
 };
 
 // ---- the world as you see it ----
-export const canGo = (p, S = G.S) => S.age >= 12 && (!p.need || p.need(S));
+export const canGo = (p, S = G.S) => S.age >= 12 && (S.lvl || 1) >= (ZONE[p.region] || 1) && (!p.need || p.need(S));
 export const reachable = (S = G.S) => PLACES.filter(p => p.id !== S.place && canGo(p, S));
 export const here = (S = G.S) => PLACE[S.place] || PLACE.rice_village;
 

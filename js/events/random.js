@@ -6,7 +6,7 @@
 import { G, say, remember } from '../state.js';
 import { add, health, jade, spirit, corrupt, loot, curse, moreYears } from '../status.js';
 import { PLACE } from '../world.js';
-import { BY_LAND, MONSTERS } from '../monsters.js';
+import { BY_LAND, MONSTERS, nearMonster } from '../monsters.js';
 import { b, cat } from '../i18n.js';
 
 // ---- the words of each land ----
@@ -230,7 +230,7 @@ const events = [];
 for (const [id, ages, title, text, A1, A2] of STORIES) for (const L of LANDS) events.push({
   id: 'rnd_' + id + '_' + L, age: ages, weight: 0.5,
   when: S => land(S) === L,
-  sprite: S => (text[0].includes('{beast}') ? (S.flags.rndMon = BY_LAND[L][Math.floor(Math.random() * BY_LAND[L].length)]) : WORDS[L].sprite),
+  sprite: S => (text[0].includes('{beast}') ? (S.flags.rndMon = nearMonster(S, L)) : WORDS[L].sprite),
   scene: S => S.place,
   title: b(title[0], title[1]),
   text: S => cat(say2(L, S, text[0], text[1]), ' ', b(ADDS[L][0], ADDS[L][1])),
