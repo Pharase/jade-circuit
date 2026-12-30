@@ -111,6 +111,8 @@ export const GUIDE = b(
 <li><b>Weapons:</b> swords, spears, bows, fans, whips, guns and more, each with its own strike.</li></ul>
 <h4>The world</h4>
 <ul><li><b>Here:</b> the person of this place. Talk, then hear stories or ask for trade, work and tasks.</li>
+<li><b>People:</b> each has a temperament, likes and dislikes, and one story of their own told over three visits. A story told or finished never comes back.</li>
+<li><b>Treasure and luck:</b> maps, wrecks, tombs and hoards to find, and lottery tickets for the festival draw.</li>
 <li><b>Market:</b> goods by region. Black market and auctions in shady places.</li>
 <li><b>Travel:</b> 55 places in ten regions, for jade.</li>
 <li><b>Tasks:</b> jobs people give you, with rewards.</li>
@@ -186,6 +188,8 @@ export const GUIDE = b(
 <li><b>อาวุธ:</b> กระบี่ หอก ธนู พัด แส้ ปืน และอื่น ๆ แต่ละแบบมีท่าโจมตีของตัวเอง</li></ul>
 <h4>โลก</h4>
 <ul><li><b>ที่นี่:</b> ผู้คนของสถานที่นี้ พูดคุย แล้วฟังเรื่องเล่าหรือถามเรื่องซื้อขาย งาน และภารกิจ</li>
+<li><b>ผู้คน:</b> แต่ละคนมีนิสัย สิ่งที่ชอบและไม่ชอบ และเรื่องราวของตัวเองที่เล่าต่อกันสามครั้งที่ไปเยือน เรื่องที่เล่าแล้วหรือจบแล้วจะไม่กลับมาอีก</li>
+<li><b>สมบัติและโชค:</b> แผนที่ ซากเรือ สุสาน และขุมสมบัติให้ค้นหา และสลากสำหรับงานจับรางวัลเทศกาล</li>
 <li><b>ตลาด:</b> สินค้าตามภูมิภาค ตลาดมืดและการประมูลในที่ลับตา</li>
 <li><b>เดินทาง:</b> 55 สถานที่ในสิบภูมิภาค จ่ายด้วยหยก</li>
 <li><b>ภารกิจ:</b> งานที่ผู้คนมอบให้ พร้อมรางวัล</li>

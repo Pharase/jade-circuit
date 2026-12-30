@@ -212,7 +212,7 @@ export function autoInventory(S = G.S) {
   for (const id of Object.keys(S.inv || {})) {
     const I = INV[id];
     if (!(S.inv[id] > 0)) continue;
-    if (I.kind === 'treasure' && invCount(S) > INV_MAX - 6) while (S.inv[id] > 0) sell(id);
+    if (I.kind === 'treasure' && invCount(S) > INV_MAX - 6) while (S.inv[id] > 0) { const n = S.inv[id]; sell(id); if (S.inv[id] >= n) break; }   // sell can refuse (mid-roll): never spin
     if (id === 'ginseng' && S.health < 60) use(id);
     if (id === 'nanoShot' && S.health < 35) use(id);
     if (id === 'calmTea' && S.corruption > 50 && S.path !== 'demonic') use(id);

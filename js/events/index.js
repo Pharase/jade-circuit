@@ -17,5 +17,6 @@ import bosses from './bosses.js';
 import eclipse from './eclipse.js';
 import hidden from './hidden.js';
 import random from './random.js';
+import fortune from './fortune.js';
 
-export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams, ...world, ...bosses, ...eclipse, ...hidden, ...random];
+export const EVENTS = [...childhood, ...youth, ...adult, ...elder, ...paths, ...dark, ...work, ...change, ...monster, ...kin, ...undead, ...curses, ...dreams, ...world, ...bosses, ...eclipse, ...hidden, ...random, ...fortune];

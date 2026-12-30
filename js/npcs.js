@@ -16,7 +16,7 @@ import { hireChoices } from './events/work.js';
 import { cutscene } from './cutscene.js';
 import { INV, gain, findLoot, invCount, INV_MAX, itemInfo } from './inventory.js';
 import { LADDER, SECT_SECRET } from './sectarts.js';
-import { talkChoices, openStory, line, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
+import { hasNewStory, talkChoices, openStory, line, greeting, rememberVisit, mem, befriend, BOND } from './dialogue.js';
 
 export const MAX_TASKS = 3;
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -214,7 +214,7 @@ export function npcChoices(p, S, ev) {
   const left = () => !ev.used.talk || asks.some(can);
   if (ev.nav === 'ask') return pairUp(ev, asks, K({ label: b('That is all', 'แค่นี้แหละ'), ai: 0.3, win: toRoot }));
   if (ev.nav === 'talk') return [
-    K({ label: b('Hear their stories', 'ฟังเรื่องเล่า'), info: ev.used.talk ? b('Already heard this visit', 'ฟังไปแล้วในครั้งนี้') : '', need: () => !ev.used.talk, ai: 1.1, win: () => { ev.used.talk = true; ev.nav = null; openStory(p, ev); } }),
+    K({ label: b('Hear their stories', 'ฟังเรื่องเล่า'), info: ev.used.talk ? b('Already heard this visit', 'ฟังไปแล้วในครั้งนี้') : hasNewStory(p) ? '' : b('Nothing new; they will pass on news', 'ไม่มีเรื่องใหม่ จะเล่าข่าวคราวให้ฟัง'), need: () => !ev.used.talk, ai: hasNewStory(p) ? 1.1 : 0.3, win: () => { ev.used.talk = true; ev.nav = null; openStory(p, ev); } }),
     K({ label: b('Ask', 'ถาม'), info: asks.length ? '' : b('Nothing left to ask', 'ไม่มีอะไรให้ถามแล้ว'), need: () => asks.length > 0, ai: asks.some(c => (c.ai || 0) >= 0.8 && can(c)) ? 1.5 : 0.6,
       win: () => { ev.nav = 'ask'; ev.page = 0; } }),
   ];
