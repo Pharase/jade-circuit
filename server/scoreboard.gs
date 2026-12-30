@@ -12,7 +12,10 @@ const MAX_ROWS_BACK = 50;
 
 function sheet_() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = book.getSheetByName(SHEET);
+  const tabs = book.getSheets();
+  // the Scores tab, whatever its capital letters; or any tab whose first row has a "years" column
+  let sh = tabs.find(t => t.getName().trim().toLowerCase() === SHEET.toLowerCase())
+    || tabs.find(t => t.getLastRow() > 0 && t.getRange(1, 1, 1, Math.max(1, t.getLastColumn())).getValues()[0].map(String).map(x => x.trim().toLowerCase()).includes('years'));
   if (!sh) {
     sh = book.insertSheet(SHEET);
     sh.appendRow(['date', 'name', 'years', 'who_en', 'who_th', 'cause_en', 'version', 'id']);
@@ -43,10 +46,21 @@ function doPost(e) {
 
 function doGet(e) {
   const want = Math.min(MAX_ROWS_BACK, Math.max(1, Number(e && e.parameter && e.parameter.n) || 20));
-  const rows = sheet_().getDataRange().getValues().slice(1)
-    .filter(r => r[1] && isFinite(r[2]))
-    .sort((a, b) => b[2] - a[2])
+  const sh = sheet_(), all = sheet_cols_(sh);
+  const rows = all.rows
+    .filter(r => r.name && r.years !== '' && isFinite(Number(r.years)))
+    .map(r => ({ ...r, years: Number(r.years) }))
+    .sort((a, b) => b.years - a.years)
     .slice(0, want)
-    .map(r => ({ date: r[0], name: r[1], years: r[2], who_en: r[3], who_th: r[4], cause_en: r[5], version: r[6] }));
-  return out_({ ok: true, scores: rows });
+    .map(r => ({ date: r.date, name: r.name, years: r.years, who_en: r.who_en, who_th: r.who_th, cause_en: r.cause_en, version: r.version }));
+  // tab and rows say where the board read from, to help when it looks empty
+  return out_({ ok: true, tab: sh.getName(), rows: all.rows.length, scores: rows });
+}
+// read a tab by its header names, so columns can be moved around
+function sheet_cols_(sh) {
+  const v = sh.getDataRange().getValues(); if (!v.length) return { rows: [] };
+  const head = v[0].map(x => String(x).trim().toLowerCase()), at = k => head.indexOf(k);
+  const cols = ['date', 'name', 'years', 'who_en', 'who_th', 'cause_en', 'version', 'id'];
+  const idx = cols.map((k, i) => at(k) >= 0 ? at(k) : i);
+  return { rows: v.slice(1).map(r => Object.fromEntries(cols.map((k, i) => [k, r[idx[i]]]))) };
 }
