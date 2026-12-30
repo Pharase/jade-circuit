@@ -30,7 +30,7 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
-import { ACTIONS, canAct, doAction, setEvents } from './actions.js';
+import { ACTIONS, canAct, doAction, setEvents, energyLeft } from './actions.js';
 import { level, realmOf, levelNeed, statNeed, spendPoint, energyMax } from './growth.js';
 import { EVENTS as ALL_EVENTS } from './events/index.js';
 setEvents(ALL_EVENTS);
@@ -160,9 +160,9 @@ export function refresh() {
   if (S.sel && !(S.belt.includes(S.sel) && S.bag[S.sel] > 0)) S.sel = null;
   const offB = G.mode === 'rolling' || G.mode === 'dead';
   // your own actions: five buttons and the energy left this year
-  { const en = S.energy ?? energyMax(S), busy = G.mode !== 'live' || !!G.event;
-    $('actRow').innerHTML = '<span class="energy" title="' + T(UI.actsH) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
-      return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(A.info) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : '') + '</button>'; }).join(''); }
+  { const en = Math.max(0, energyLeft(S));
+    $('actRow').innerHTML = '<span class="energy' + (en > 0 ? '' : ' empty') + '" title="' + T(en > 0 ? UI.actsH : UI.noEnergy) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
+      return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(en > 0 ? A.info : UI.noEnergy) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : '') + '</button>'; }).join(''); }
   $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
     return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
     (S.sel && ITEMS[S.sel] ? '<p class="psel">✓ ' + T(ITEMS[S.sel].name) + ': ' + T(ITEMS[S.sel].desc) + '</p>' : '');
@@ -507,7 +507,7 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
-  $('actRow').addEventListener('click', ev => { const bt = ev.target.closest('[data-act]'); if (!bt) return; const k = bt.dataset.act; later(ACTIONS[k].name, () => { if (doAction(k)) showTab('play'); refresh(); }, 'act:' + k); });
+  $('actRow').addEventListener('click', ev => { const bt = ev.target.closest('[data-act]'); if (!bt) return; const k = bt.dataset.act; if (!G.queue?.some(x => x.key === 'act:' + k) && !canAct(k)) return; later(ACTIONS[k].name, () => { if (doAction(k)) showTab('play'); refresh(); }, 'act:' + k); });
   $('stats').addEventListener('click', ev => { const bt = ev.target.closest('[data-plus]'); if (bt && spendPoint(bt.dataset.plus)) { save(); refresh(); } });
   $('youBtn').addEventListener('click', () => openModal('youModal', []));
   $('kindTags').addEventListener('click', ev => { if (ev.target.closest('#titlesBtn')) openModal('titleModal', ['titleList']); });

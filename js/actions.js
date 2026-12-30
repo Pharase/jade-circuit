@@ -102,7 +102,10 @@ function pickStory(S) {
 }
 
 // ---- doing an action ----
-export const canAct = (k, S = G.S) => !!ACTIONS[k] && G.mode !== 'dead' && G.mode !== 'title' && (S.energy ?? energyMax(S)) > 0 && ACTIONS[k].ok(S);
+// energy not yet spent or held by an action waiting in the queue: you can never line up more than you have
+export const queuedActs = () => (G.queue || []).filter(x => String(x.key || '').startsWith('act:')).length;
+export const energyLeft = (S = G.S) => (S.energy ?? energyMax(S)) - queuedActs();
+export const canAct = (k, S = G.S) => !!ACTIONS[k] && G.mode !== 'dead' && G.mode !== 'title' && energyLeft(S) > 0 && ACTIONS[k].ok(S);
 export function doAction(k, S = G.S) {
   if (!canAct(k, S) || G.event || G.mode !== 'live') return false;
   S.energy = (S.energy ?? energyMax(S)) - 1;
