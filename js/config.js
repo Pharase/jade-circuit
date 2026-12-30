@@ -1,8 +1,8 @@
 // Game version: shown in the bottom left corner. Raise it with each release.
-export const VERSION = '2.8.5';
+export const VERSION = '2.8.6';
 // The online scoreboard: the web app address of your Google Sheet's script (see docs/scoreboard.md).
 // Leave it empty to play without a scoreboard.
-export const SCORE_URL = '';
+export const SCORE_URL = 'https://script.google.com/macros/s/AKfycbxAyouOu6gNry_RqBALBX1nchREYWZ1mI-2S7LCM9IJjcn_kd8HKy13hfUQ4TB262sS/exec';
 // Global numbers for the whole game. Change balance here.
 
 // The world is drawn on a small pixel canvas, then scaled up with crisp pixels.
