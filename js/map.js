@@ -13,6 +13,9 @@ import { SKILLS } from './skills.js';
 import { PATHS, FORMS } from './paths.js';
 import { train, gainWeapon } from './status.js';
 import { aiAction } from './actions.js';
+import { MONSTERS } from './monsters.js';
+// names for figures that speak inside a story without saying who they are
+const WHO = { bandit: b('Bandit', 'โจร'), master: b('Master', 'ปรมาจารย์'), merchant: b('Merchant', 'พ่อค้า'), monk: b('Monk', 'พระ'), elder: b('Elder', 'ผู้อาวุโส'), child: b('Child', 'เด็ก'), cultist: b('Cultist', 'สาวกลัทธิ'), guard: b('Guard', 'ทหารยาม'), beggar: b('Beggar', 'ขอทาน'), scholar: b('Scholar', 'บัณฑิต'), ghost: b('Ghost', 'ผี'), fox: b('Fox spirit', 'ปีศาจจิ้งจอก'), drone: b('Drone', 'โดรน'), rival: b('Rival', 'คู่แข่ง'), healer: b('Healer', 'หมอ'), smith: b('Smith', 'ช่างตีเหล็ก'), villager: b('Villager', 'ชาวบ้าน'), crane: b('Crane', 'นกกระเรียน'), spirit: b('Spirit', 'วิญญาณ'), scientist: b('Scientist', 'นักวิทยาศาสตร์'), mage: b('Mage', 'จอมเวท'), boss: b('Boss', 'บอส'), werewolf: b('Werewolf', 'มนุษย์หมาป่า'), jiangshi: b('Jiangshi', 'ผีกระโดด'), yaoguai: b('Yaoguai', 'ปีศาจ'), vampire: b('Vampire', 'แวมไพร์'), elf: b('Elf', 'เอลฟ์'), darklord: b('Dark Lord', 'จอมมาร') };
 import { b, cat } from './i18n.js';
 import { PLACE, travelCost } from './world.js';
 import { npcEvent, travel, reachable, here } from './npcs.js';
@@ -89,7 +92,8 @@ export function openEvent(def) {
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)
     : def.shop ? Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 3) : null;
   G.event = { def, id: def.id, title: typeof def.title === 'function' ? def.title(S) : def.title, text: (t => again ? retell(S, t) : t)(typeof def.text === 'function' ? def.text(S) : def.text), stock: shop, used: {} };
-  G.ent = { sprite: def.sprite || 'orb', x: W + 20 };
+  // who the figure is, so a line it speaks in the chat carries its name
+  G.ent = { sprite: def.sprite || 'orb', x: W + 20, who: def.who || MONSTERS[def.sprite]?.name || WHO[String(def.sprite || '').split(':')[0]] || null };
   return G.event;
 }
 

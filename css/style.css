@@ -707,3 +707,16 @@ html.th .app .tab.play3 .ptop h3#encTitle{font-size:14px;line-height:1.3}
 .app .play3 .pmid .acts button{white-space:normal;overflow:visible;text-overflow:clip;height:auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
 .app .play3 .pmid .acts button span{white-space:normal;overflow:visible;text-overflow:clip}
 .actrow .energy.empty,.actrow .energy.empty b{color:#ff4d6d}
+/* the encounter as a chat, over the sky of the scene */
+.chatbox{position:absolute;left:1.6%;right:1.6%;top:16%;display:none;flex-direction:column;gap:3px;pointer-events:none;z-index:2}
+.chatbox.on{display:flex}
+.chatbox.fading{opacity:.55;transition:opacity 2s}
+.chatbox .cl{margin:0;align-self:flex-start;max-width:100%;padding:3px 8px;background:rgba(5,7,15,.74);border-left:3px solid #f2c14e;color:#e8f1ff;font-size:clamp(11px,1.5vw,15px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.chatbox .cl b{color:#f2c14e;font-weight:normal}
+.chatbox .cl.you{align-self:flex-end;border-left:0;border-right:3px solid #3fe0a8}
+.chatbox .cl.you b{color:#3fe0a8}
+.chatbox .cl.story{border-left-color:#6b7899;color:#b9c3dc;font-style:normal}
+.chatbox .cl:not(:last-child){opacity:.8}
+.play3 .pmid .acts:empty~.lastlog{display:block;border-top:0;padding-top:0}
+@media (max-height:500px){.chatbox{top:20%}.chatbox .cl:nth-last-child(n+3){display:none}}
+@media (max-height:500px){:has(> .chatbox.on) > .qhud{display:none}.chatbox{top:4%}}

@@ -13,7 +13,7 @@ import { drawBackdrop, drawWeather } from './scenery.js';
 import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
-import { updateStory, drawStory, drawStoryText, setAct, endAct } from './story.js';
+import { updateStory, drawStory, drawStoryText, setAct, endAct, sayAnswer, sayResult } from './story.js';
 import { learnFromRoll } from './growth.js';
 import { save, clearSave } from './save.js';
 import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
@@ -30,10 +30,10 @@ export function choose(c, it, byHand = false) {
   if (G.mode !== 'decide' || !G.event) return;
   if (c.need && !c.need(S)) return;
   if (byHand) learnFrom(S, c);
-  if (c.T <= 0) { setAct(c); endAct(true); c.win(0); finish(c); return; }
+  if (c.T <= 0) { setAct(c); sayAnswer(c); endAct(true); c.win(0); sayResult(); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
-  setAct(c);
+  setAct(c); sayAnswer(c);
   const n = DICE[rollDie(S)], bonus = scaleB(statBonus(c.stat), S), res = rollDice(n, it), total = res.v + bonus;
   G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false };
   G.mode = 'rolling';
@@ -117,6 +117,7 @@ function update(dt) {
       if (isFight(G.event, R.a)) fightResult(R.win);
       if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
       else R.a.lose?.(R.total);
+      sayResult(); // what came of your answer joins the chat
       G.hooks.ui();
     }
     if (R.t > R.dur + RESULT_TIME) { G.roll = null; finish(R.a); }
@@ -144,7 +145,7 @@ function render(dt, realDt) {
   sx.drawImage(low, ox, oy, W * ZOOM, H * ZOOM);
   drawFloats(sx, dt);
   drawCutText(sx);
-  drawStoryText(sx);
+  drawStoryText();
   drawVsText(sx);
   drawRollText(sx);
   G.hooks.roll?.(rollWords());

@@ -24,28 +24,50 @@ function split(t, th) {
   const s = String(t || '').trim(); if (!s) return [];
   if (!th) return s.match(/[^.!?…]+[.!?…”"]*\s*/g)?.map(x => x.trim()).filter(Boolean) || [s];
   const parts = s.split(/\s+/), out = []; let cur = '';
-  for (const p of parts) { if ((cur + ' ' + p).trim().length > 46 && cur) { out.push(cur); cur = p; } else cur = (cur + ' ' + p).trim(); }
+  for (const p of parts) { if ((cur + ' ' + p).trim().length > 64 && cur) { out.push(cur); cur = p; } else cur = (cur + ' ' + p).trim(); }
   if (cur) out.push(cur);
   return out;
 }
 const fast = () => (G.S?.speed || 1) >= 10;
 // sentences longer than two caption lines are cut at spaces into pieces
-const fit = lines => lines.flatMap(l => { if (l.length <= 70) return [l]; const w = l.split(' '), out = []; let c = ''; for (const x of w) { if ((c + ' ' + x).length > 64 && c) { out.push(c); c = x; } else c = (c + ' ' + x).trim(); } if (c) out.push(c); return out; });
+const fit = lines => lines.flatMap(l => { if (l.length <= 56) return [l]; const w = l.split(' '), out = []; let c = ''; for (const x of w) { if ((c + ' ' + x).length > 50 && c) { out.push(c); c = x; } else c = (c + ' ' + x).trim(); } if (c) out.push(c); return out; });
+// split a text into lines that each know who says them: "Name: “...”" is that person, a quote
+// inside a story belongs to the figure you meet, and everything else is the story itself (no name)
+const QUOTE = /([“"][^”"]+[”"])/;
+const ENT = '\u0001';
+function segments(t, th) {
+  let s = String(t || '').trim(), who = null;
+  const m = s.match(/^([^:“"\n]{1,40}):\s*(?=[“"])/);
+  if (m) { who = m[1].trim(); s = s.slice(m[0].length); }
+  const out = [];
+  for (const part of s.split(QUOTE)) {
+    const p = part.trim(); if (!p) continue;
+    const q = /^[“"]/.test(p), body = q ? p.replace(/^[“"]|[”"]$/g, '') : p;
+    // whole sentences: the chat wraps them, so a sentence is never broken into two messages
+    for (const ln of split(body, th)) out.push({ who: q ? (who || ENT) : null, s: ln });
+  }
+  return out;
+}
 export function startBeats(ev) {
   if (!ev?.text) { G.beat = null; return; }
-  const en = split(ev.text.en), lang = L({ en: 'en', th: 'th' }), lines = fit(lang === 'th' ? split(ev.text.th, true) : en);
-  const moods = lines.map((_, i) => moodOf(en[Math.min(en.length - 1, Math.floor(i * en.length / lines.length))] || ''));
+  const lang = L({ en: 'en', th: 'th' }), en = segments(ev.text.en), lines = lang === 'th' ? segments(ev.text.th, true) : en;
+  const moods = lines.map((_, i) => moodOf(en[Math.min(en.length - 1, Math.floor(i * en.length / lines.length))]?.s || ''));
   const big = /attack|leap|ambush|bandit|boss|raid/i.test(ev.text.en) ? 'danger' : null;
-  G.beat = { src: ev.text, lines: fast() ? [lines.join(' ')] : lines, moods: fast() ? [big || moods[0]] : moods, i: 0, t: 0 };
+  const one = lines.length > 1 ? [{ who: lines[0].who, s: lines.filter(x => x.who === lines[0].who).map(x => x.s).join(' ') }] : lines;
+  G.beat = { src: ev.text, lines: fast() ? one : lines, moods: fast() ? [big || moods[0]] : moods, i: 0, t: 0, said: -1 };
   if (moods.includes('danger') && !fast()) G.anim.shake = Math.max(G.anim.shake || 0, 0.25);
 }
-const beatLen0 = s => Math.max(1.3, Math.min(3.2, 0.9 + s.length / 26));
+const beatLen0 = s => Math.max(1.3, Math.min(3.2, 0.9 + String(s?.s ?? s).length / 26));
 export function updateStory(realDt, dt) {
   const ev = G.event;
   if (!ev || (G.mode !== 'decide' && G.mode !== 'rolling')) { if (!ev) G.beat = null; }
   else if (!G.beat || G.beat.src !== ev.text) startBeats(ev);
   const B = G.beat;
   if (B) { B.t += realDt; if (B.i < B.lines.length - 1 && B.t >= beatLen(B.lines[B.i])) { B.i++; B.t = 0; } }
+  // the chat of this encounter: a new meeting starts a new chat; each line joins it as it is said
+  if (ev && G.chat?.ev !== ev && G.mode !== 'live') G.chat = { ev, lines: [], end: 0 };
+  if (B && G.chat && ev && G.chat.ev === ev) while (B.said < B.i) { B.said++; addLine(B.lines[B.said]); }
+  if (!ev && G.chat) { G.chat.end += realDt; if (G.chat.end > 2.5) G.chat = null; }
   if (G.act && G.act.ev !== G.event && !(G.act.after > 0)) G.act = null;
   const A = G.act;
   if (A) { A.t += dt; if (!G.roll && G.mode !== 'rolling') { A.after = (A.after || 0) + dt; if (A.after > 1.2) G.act = null; } }
@@ -135,6 +157,23 @@ export function entOffset(t) {
 // ---- the act an answer calls for ----
 const GIVE = /pay|give|buy|share|bring|gift|offer|alms|feed|jade|lend|donat|sell/i, LEAVE = /leave|walk|go |goodbye|run|flee|escape|away|ignore|refuse|throw/i,
   SIT = /rest|sit|meditat|wait|sleep|tea|drink|eat|breath/i, PRAY = /pray|incense|bless|bow to|kneel/i;
+function addLine(l) { if (!l || !G.chat) return; const last = G.chat.lines.at(-1); if (last && last.s === l.s && last.who === l.who) return;
+  // the same speaker going on joins their line, like one chat message
+  if (last && !last.you && !l.you && last.who === l.who && !last.closed && (last.s + ' ' + l.s).length <= 64) { last.s += ' ' + l.s; return; }
+  if (last) last.closed = l.you || last.who !== l.who ? last.closed : true;
+  G.chat.lines.push({ ...l }); if (G.chat.lines.length > 12) G.chat.lines.shift(); }
+const heroName = () => String(G.S?.name || '').split(' ').pop();
+// your answer joins the chat in your name, and what came of it joins as the story
+export function sayAnswer(c) {
+  if (!G.chat || G.chat.ev !== G.event) G.chat = { ev: G.event, lines: [], end: 0 };
+  const B = G.beat; if (B) while (B.said < B.lines.length - 1 && B.said < B.i) { B.said++; addLine(B.lines[B.said]); }
+  const t = L(c.label || '').replace(/^[“"]|[”"]$/g, '').trim(); if (t) addLine({ who: heroName(), s: t, you: true });
+  G.chat.logTop = G.S?.log?.[0];
+}
+export function sayResult() {
+  const top = G.S?.log?.[0]; if (!G.chat || !top || top === G.chat.logTop) return;
+  G.chat.logTop = top; addLine({ who: null, s: L(top) });
+}
 export function setAct(c) {
   const t = (c.label?.en || '') + ' ' + (c.info?.en || ''), st = c.check?.stat || c.stat;
   const kind = c.fight || st === 'body' ? 'strike' : st === 'agi' ? (LEAVE.test(t) ? 'leave' : 'dash') : st === 'qi' ? (PRAY.test(t) ? 'pray' : SIT.test(t) ? 'sit' : 'qi')
@@ -142,22 +181,19 @@ export function setAct(c) {
     : GIVE.test(t) ? 'give' : PRAY.test(t) ? 'pray' : SIT.test(t) ? 'sit' : LEAVE.test(t) ? 'leave' : 'bow';
   G.act = { kind, t: 0, ev: G.event };
 }
-export const endAct = win => { if (G.act) { G.act.win = win; G.act.after = G.act.after || 0.001; } };
+export const endAct = win => { if (G.act) { G.act.win = win; G.act.after = G.act.after || 0.001; } sayResult(); };
 
-// ---- the line of the current beat, under the picture ----
-export function drawStoryText(sx) {
-  const B = G.beat; if (!B || !G.event || G.mode !== 'decide' || G.act || G.cut) return;
-  const s = B.lines[B.i]; if (!s) return;
-  const k = Math.min(1, B.t / 0.25);
-  sx.save(); sx.globalAlpha = k; sx.font = '26px ' + FONT; sx.textAlign = 'center';
-  // wrap into at most two lines that fit the frame
-  const maxW = W * ZOOM - 80, words = s.split(/(\s+)/), lines = []; let cur = '';
-  for (const w of words) { if (sx.measureText(cur + w).width > maxW && cur.trim()) { lines.push(cur.trim()); cur = w.trimStart(); } else cur += w; }
-  if (cur.trim()) lines.push(cur.trim());
-  const show = lines.slice(0, 2), y0 = H * ZOOM - 30 - (show.length - 1) * 36;
-  sx.fillStyle = 'rgba(5,7,15,.72)'; sx.fillRect(24, y0 - 32, W * ZOOM - 48, show.length * 36 + 16);
-  show.forEach((ln, i) => { sx.fillStyle = '#0b0d17'; sx.fillText(ln, W * ZOOM / 2 + 2, y0 + i * 36 + 2); sx.fillStyle = '#e8f1ff'; sx.fillText(ln, W * ZOOM / 2, y0 + i * 36); });
-  // little dots: which beat of how many
-  if (B.lines.length > 1) B.lines.forEach((_, i) => { sx.fillStyle = i === B.i ? '#f2c14e' : 'rgba(232,241,255,.35)'; sx.fillRect(W * ZOOM / 2 - B.lines.length * 9 + i * 18, y0 - 44, 12, 5); });
-  sx.restore();
+// ---- the chat, over the sky of the picture: the last few messages, each with who said it ----
+// drawn as page text (not on the canvas), so it stays sharp and readable at any size
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+let lastChat = '';
+export function drawStoryText() {
+  const box = typeof document !== 'undefined' && document.getElementById('chatBox'); if (!box) return;
+  const C = G.chat, show = C && C.lines.length && !G.cut && !G.roll && !G.fight && G.mode !== 'title' && G.mode !== 'dead'; // the dice and fights have the screen to themselves
+  const html = show ? C.lines.slice(-3).map(l => {
+    const name = l.who === ENT ? L(G.ent?.who || { en: 'Stranger', th: 'คนแปลกหน้า' }) : l.who;
+    return '<p class="cl' + (l.you ? ' you' : name ? '' : ' story') + '">' + (name ? '<b>' + esc(name) + ':</b> ' : '') + esc(l.s) + '</p>';
+  }).join('') : '';
+  const fade = show && C.end > 0 ? ' fading' : '';
+  if (html + fade !== lastChat) { lastChat = html + fade; box.innerHTML = html; box.className = 'chatbox' + (html ? ' on' : '') + fade; }
 }
