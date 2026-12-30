@@ -112,16 +112,16 @@ export function refresh() {
   $('titleList').innerHTML = Object.entries(TITLES).sort(([a], [c]) => tt.includes(c) - tt.includes(a)).map(([id, X]) => '<div class="it' + (tt.includes(id) ? ' on' : ' off') + '"><p><b>' + T(X.name) + '</b><small>' + T(bonusText(X)) + '</small></p></div>').join('');
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
-  $('questTxt').textContent = $('questTxt2').textContent = q ? L(q.goal) : '—';
+  $('questTxt2').textContent = q ? L(q.goal) : '—';
   const steps = (QUESTS[S.path] || []).length;
-  $('questStep').textContent = $('questStep2').textContent = steps ? Math.min(S.quest + 1, steps) + '/' + steps : '';
-  for (const id of ['questBox', 'questBox2']) $(id).classList.toggle('open', questOpen);
-  $('qhudTxt').textContent = q ? L(q.goal) + (steps ? ' · ' + $('questStep').textContent : '') + (S.npcQ.length ? ' · +' + S.npcQ.length : '') : '';
+  $('questStep2').textContent = steps ? Math.min(S.quest + 1, steps) + '/' + steps : '';
+  $('questBox2').classList.toggle('open', questOpen);
+  $('qhudTxt').textContent = q ? L(q.goal) + (steps ? ' · ' + $('questStep2').textContent : '') + (S.npcQ.length ? ' · +' + S.npcQ.length : '') : '';
   $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
   for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
   { const lv = level(S), pts = S.points || 0;
-    $('kindTags').insertAdjacentHTML('beforeend', '<span class="tag lvtag" style="--xp:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"><b>' + T(UI.lvlH) + ' ' + lv + '</b> ' + (kindsNow.length < 3 ? T(realmOf(lv)) : '') + (pts ? ' <em>+' + pts + '</em>' : '') + '</span>'); }
+    $('lvlBox').innerHTML = ('<span class="tag lvtag" style="--xp:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"><b>' + T(UI.lvlH) + ' ' + lv + '</b> ' + T(realmOf(lv)) + (pts ? ' <em>+' + pts + '</em>' : '') + '</span>'); }
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? ' hasplus' : '') + '"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>' + (v => (v < 0 ? '' : '+') + v)(scaleB(statBonus(k), S)) + '</small><u style="width:' + Math.min(100, ((S.xp?.[k] || 0) / statNeed(S.stats[k])) * 100) + '%"></u>' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? '<button class="plus" data-plus="' + k + '" aria-label="+1">+</button>' : '') + '</div>').join('');
   $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
@@ -131,6 +131,7 @@ export function refresh() {
 
   if (ev && (G.mode === 'decide' || G.mode === 'rolling')) {
     $('encTitle').textContent = L(ev.title);
+    $('encSit').textContent = situation(ev);
     $('encText').textContent = L(ev.text);
     const n = DICE[S.die];
     setList('acts', choicesFor(ev).map((c, i) => {
@@ -146,10 +147,10 @@ export function refresh() {
     $('askIn').placeholder = L(UI.typeHere); $('askBtn').textContent = L(UI.sayIt);
   } else if (G.mode === 'dead') {
     $('askBox').hidden = true;
-    $('encTitle').textContent = L(UI.endOfLife); $('encText').textContent = L(UI.storyWritten); setList('acts', []);
+    $('encTitle').textContent = L(UI.endOfLife); $('encSit').textContent = situation(null); $('encText').textContent = L(UI.storyWritten); setList('acts', []);
   } else {
     $('askBox').hidden = true;
-    $('encTitle').textContent = L(UI.lifeGoesOn); $('encText').textContent = L(UI.yearsPass); setList('acts', []);
+    $('encTitle').textContent = L(UI.lifeGoesOn); $('encSit').textContent = situation(null); $('encText').textContent = L(UI.yearsPass); setList('acts', []);
   }
 
   // dice items: one button in the Play tab, the full list in a popup that pauses the game
@@ -169,7 +170,7 @@ export function refresh() {
     const I = ITEMS[k], off = G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + iconBox(k, I.tier) + rareName(T(I.name), I.tier) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
   }).join('') || '<p class="sub">' + T(UI.none2) + '</p>';
-  $('lastLog').textContent = G.queue?.length ? L(UI.queued) + ': ' + G.queue.map(q => L(q.what)).join(', ') : (S.log[0] ? L(S.log[0]) : '');
+  $('lastLog').textContent = G.queue?.length ? L(UI.queued) + ': ' + G.queue.map(q => L(q.what)).join(', ') : (S.log[0] ? L(S.log[0]) : L(UI.yearsPass));
   setList('habitBox', Object.keys(KINDS).map(k => { const on = S.auto || (S.habits || {})[k] === 'auto'; return '<div class="hab"><span>' + T(KINDS[k]) + '</span><button data-hab="' + k + '" class="' + (on ? 'on' : '') + '"' + (S.auto ? ' disabled' : '') + '>' + T(on ? UI.autoW : UI.manual) + '</button></div>'; }));
   const P = persona(S);
   $('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + personalityOf(S).map(id => '<span class="ptype">' + T(TYPES[id].name) + '</span>').join(' ') + ' <small>' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ') + '</small>';
@@ -304,9 +305,17 @@ export function refreshLog() { setList('log', G.S.log.map(t => '<li>' + T(t) + '
 let tab = 'play', lastEv = null, questOpen = false;
 const TAB_LISTS = { play: ['acts'], world: ['tasks', 'rivalList'], me: ['artsBox', 'waysBox'], bag: ['invBox'], work: [], more: ['log', 'habitBox'] };
 // Fit the open tab (and any open window) on screen: long lists become pages, never a scrollbar
+// the top row of the Play tab: where you are and what kind of moment this is (the words of the scene play in the picture above)
+const MOOD_N = { danger: b('Danger', 'อันตราย'), sad: b('Sorrow', 'ความเศร้า'), joy: b('Good fortune', 'โชคดี'), mystery: b('A mystery', 'ปริศนา'), find: b('A discovery', 'การค้นพบ'), talk: b('A meeting', 'การพบปะ') };
+function situation(ev) {
+  const S = G.S, here = (PLACE[S.place] ? L(PLACE[S.place].name) + ' · ' : '') + L(UI.ageH || b('Age', 'อายุ')) + ' ' + Math.floor(S.age);
+  if (!ev) return here;
+  const m = G.beat?.moods?.[G.beat.i] || (ev.def?.npc ? 'talk' : null), who = ev.def?.fight || /^act_hunt/.test(ev.def?.id || '') ? b('A fight', 'การต่อสู้') : null;
+  return here + ((who || MOOD_N[m]) ? ' · ' + L(who || MOOD_N[m]) : '');
+}
 export function fitTab() {
   // single lines that must not be cut: shrink their text until they fit
-  document.querySelectorAll?.('.app .top .who, #itemsBtn, .tab.on .subnav button, .nav span, .tab.on .quest').forEach(el => fitLine(el));
+  document.querySelectorAll?.('.app .top .who, #itemsBtn, .tab.on .subnav button, .nav span, .tab.on .quest, #encSit').forEach(el => fitLine(el));
   // only the lists on the part of the tab that is showing
   fit(document.querySelector('.tab.on'), (TAB_LISTS[tab] || []).filter(id => document.getElementById(id)?.closest?.('.sub')?.classList?.contains?.('on') ?? true));
 }
@@ -444,7 +453,7 @@ export function initUI() {
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
-  for (const id of ['questBox', 'questBox2']) $(id).addEventListener('click', () => { questOpen = !questOpen; refresh(); });
+  $('questBox2').addEventListener('click', () => { questOpen = !questOpen; refresh(); });
   $('scene').addEventListener('click', skipCut);
   // sub-pages inside a tab (Me: you / arts / long life, World: here / tasks, Fate: dice / recent)
   $('panel').addEventListener('click', ev => {

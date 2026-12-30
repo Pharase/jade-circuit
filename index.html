@@ -79,15 +79,15 @@
   </div>
     <div class="over" id="over"><div class="obox"><h2 id="overtitle"></h2><p id="overtxt"></p><ol id="story" class="story"></ol><div class="trow"><button id="again" class="big" data-i18n="bornAgain"></button><button id="overTitle" data-i18n="toTitle"></button></div></div></div>
   <section class="panel" id="panel">
-    <div class="tab on" data-tab="play">
-      <button class="quest" id="questBox" type="button"><i class="qarrow"></i><span data-i18n="quest"></span> <small id="questStep"></small><b id="questTxt"></b></button>
-      <h3 id="encTitle"></h3>
-      <p class="sub" id="encText"></p>
-      <div class="acts" id="acts"></div>
-      <form class="ask" id="askBox" hidden><input id="askIn" maxlength="60" autocomplete="off"><button id="askBtn" type="submit"></button></form>
-      <div class="bag" id="bag"></div>
-      <div class="actrow" id="actRow"></div>
-      <p class="lastlog" id="lastLog"></p>
+    <div class="tab on play3" data-tab="play">
+      <!-- three rows: what is happening (the event's name), what you can answer, what you can do -->
+      <div class="prow ptop"><h3 id="encTitle"></h3><p class="sit" id="encSit"></p><p id="encText" hidden></p></div>
+      <div class="prow pmid">
+        <div class="acts" id="acts"></div>
+        <form class="ask" id="askBox" hidden><input id="askIn" maxlength="60" autocomplete="off"><button id="askBtn" type="submit"></button></form>
+        <p class="lastlog" id="lastLog"></p>
+      </div>
+      <div class="prow pbot"><div class="bag" id="bag"></div><div class="actrow" id="actRow"></div></div>
     </div>
     <div class="tab" data-tab="world">
       <div class="subnav"><button data-sub="here" class="on" data-i18n="subHere"></button><button data-sub="tasks" data-i18n="tasks"></button><button data-sub="rivals" data-i18n="rivals"></button></div>
@@ -110,7 +110,7 @@
       <div class="subnav"><button data-sub="body" class="on" data-i18n="you"></button><button data-sub="arts" data-i18n="arts"></button><button data-sub="ways" data-i18n="extendLife"></button></div>
       <div class="sub on" data-sub="body">
       <div class="tags" id="kindTags"></div>
-      <div class="meter wide"><span data-i18n="corruption"></span><b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
+      <div class="meter wide"><span class="lvslot" id="lvlBox"></span><span data-i18n="corruption"></span><b id="cotxt">0</b><div class="bar dark"><i id="cobar"></i></div></div>
       <div id="stats" class="sheet"></div>
       <div class="row small"><button id="youBtn" data-i18n="detailsBtn"></button></div>
       </div>
