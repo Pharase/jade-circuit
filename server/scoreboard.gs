@@ -16,13 +16,17 @@ function sheet_() {
   // the Scores tab, whatever its capital letters; or any tab whose first row has a "years" column
   let sh = tabs.find(t => t.getName().trim().toLowerCase() === SHEET.toLowerCase())
     || tabs.find(t => t.getLastRow() > 0 && t.getRange(1, 1, 1, Math.max(1, t.getLastColumn())).getValues()[0].map(String).map(x => x.trim().toLowerCase()).includes('years'));
-  if (!sh) {
-    sh = book.insertSheet(SHEET);
-    sh.appendRow(['date', 'name', 'years', 'who_en', 'who_th', 'cause_en', 'version', 'id']);
+  if (!sh) sh = book.insertSheet(SHEET);
+  // a tab made by hand may have no header row: add one above the scores
+  const first = sh.getLastRow() > 0 ? sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(x => String(x).trim().toLowerCase()) : [];
+  if (!first.includes('years')) {
+    if (sh.getLastRow() > 0) sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
     sh.setFrozenRows(1);
   }
   return sh;
 }
+const HEAD = ['date', 'name', 'years', 'who_en', 'who_th', 'cause_en', 'version', 'id'];
 const clean_ = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n);
 const out_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
