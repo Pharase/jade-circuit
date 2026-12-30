@@ -67,7 +67,7 @@ export const ACTIONS = {
       win: () => { health(-4); spirit(-2); gainXp(k, gain * 1.5); }, lose: () => { health(-7); spirit(-3); gainXp(k, gain * 0.7); } }));
     return ev('train', 'master', b('Hard training', 'การฝึกอย่างหนัก'), b('You set aside a season for nothing but training. What will you push?', 'คุณแบ่งเวลาหนึ่งฤดูไว้เพื่อฝึกฝนอย่างเดียว จะฝึกด้านไหน'), () => pairUp(G.event, list.slice(0, -1), list[list.length - 1]));
   } },
-  challenge: { name: b('Challenge', 'ท้าประลอง'), info: b('Duel a rival or the master here', 'ท้าดวลคู่แข่งหรือปรมาจารย์ที่นี่'), icon: '⚡', ok: S => S.age >= 14, open: S => {
+  challenge: { name: b('Challenge', 'ท้าดวล'), info: b('Duel a rival or the master here', 'ท้าดวลคู่แข่งหรือปรมาจารย์ที่นี่'), icon: '⚑', ok: S => S.age >= 14, open: S => {
     const p = PLACE[S.place], r = (S.rivals || []).find(x => x.alive), my = level(S);
     const rl = r ? Math.max(1, Math.round(r.power / 12)) : 0, ml = Math.round((BASE[p.region] || 1) * 1.2 + 4);
     return ev('challenge', p.npc.sprite, b('A challenge', 'คำท้า'), cat(b('You are level ', 'คุณอยู่เลเวล '), String(my), ' (', realmOf(my), b('). Who will you test yourself against?', ') จะทดสอบฝีมือกับใคร')), [

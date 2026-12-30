@@ -647,10 +647,9 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .birthdesc .perks{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin-top:4px}
 #encText{white-space:pre-line}
 /* your own actions on the Play tab */
-.actrow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 2px}
-.actrow .plabel{grid-column:1/-1;font-size:12px;color:var(--mute)}
-.actrow .energy{color:var(--gold,#f2c14e);font-weight:normal}
-.actrow button{min-height:40px;padding:2px 2px;font-size:12px !important;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.actrow{display:grid;grid-template-columns:30px repeat(5,1fr);gap:3px;margin:4px 0 0}
+.actrow .energy{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f2c14e;font-size:12px;line-height:1.1}.actrow .energy small{font-size:10px;color:var(--mute)}
+.actrow button{min-height:34px;padding:2px 2px;font-size:12px !important;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .actrow button i{font-style:normal;font-size:14px;line-height:1}
 .actrow button small{font-size:10px;color:var(--mute)}
 .actrow button.queued{background:#3a3010;color:#f2c14e;border-color:#f2c14e}
@@ -662,3 +661,9 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .sheet .st.hasplus{padding-right:30px}
 .sheet .st .plus{top:50%;transform:translateY(-50%)}
 .sheet .st .plus{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:24px;font-size:16px !important;line-height:1;font-weight:bold}
+.lvlbox{margin:0 0 4px;display:flex}.lvtag{position:relative;font-size:12px;overflow:hidden}.lvtag em{color:#f2c14e;font-style:normal}
+.lvtag::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--xp);background:#f2c14e}
+.sheet .st u{position:absolute;left:0;bottom:0;margin:0}
+.actrow button{white-space:nowrap;overflow:hidden}
+@media (max-height:700px){.app .pouch .pslot{flex-basis:38px;width:38px;height:38px;min-height:38px}.app .pouch .pslot .ibox{width:38px;height:38px}.app .pouch .pslot .ibox img{width:26px;height:26px}.actrow button{min-height:30px}.actrow button i{font-size:12px}}
+@media (max-height:700px){.actrow button i{display:none}.actrow button{min-height:28px}.actrow .energy{flex-direction:row;gap:1px}}

@@ -121,7 +121,7 @@ export function refresh() {
   refreshWorld();
   for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
   { const lv = level(S), pts = S.points || 0;
-    $('lvlBox').innerHTML = '<p class="lvl"><b>' + T(UI.lvlH) + ' ' + lv + '</b> · ' + T(realmOf(lv)) + (pts ? ' · <em>' + pts + ' ' + T(UI.pointsH) + '</em>' : '') + '</p><i class="xpbar"><i style="width:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"></i></i>'; }
+    $('kindTags').insertAdjacentHTML('beforeend', '<span class="tag lvtag" style="--xp:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"><b>' + T(UI.lvlH) + ' ' + lv + '</b> ' + (kindsNow.length < 3 ? T(realmOf(lv)) : '') + (pts ? ' <em>+' + pts + '</em>' : '') + '</span>'); }
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? ' hasplus' : '') + '"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>' + (v => (v < 0 ? '' : '+') + v)(scaleB(statBonus(k), S)) + '</small><u style="width:' + Math.min(100, ((S.xp?.[k] || 0) / statNeed(S.stats[k])) * 100) + '%"></u>' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? '<button class="plus" data-plus="' + k + '" aria-label="+1">+</button>' : '') + '</div>').join('');
   $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
@@ -160,8 +160,8 @@ export function refresh() {
   const offB = G.mode === 'rolling' || G.mode === 'dead';
   // your own actions: five buttons and the energy left this year
   { const en = S.energy ?? energyMax(S), busy = G.mode !== 'live' || !!G.event;
-    $('actRow').innerHTML = '<span class="plabel">' + T(UI.actsH) + ' <b class="energy">⚡' + en + '/' + energyMax(S) + '</b></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
-      return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(A.info) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : busy && ok ? '<small>' + T(UI.afterThis) + '</small>' : '') + '</button>'; }).join(''); }
+    $('actRow').innerHTML = '<span class="energy" title="' + T(UI.actsH) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
+      return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(A.info) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : '') + '</button>'; }).join(''); }
   $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
     return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
     (S.sel && ITEMS[S.sel] ? '<p class="psel">✓ ' + T(ITEMS[S.sel].name) + ': ' + T(ITEMS[S.sel].desc) + '</p>' : '');
