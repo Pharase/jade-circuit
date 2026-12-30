@@ -12,6 +12,7 @@ export const KINDS = {
   fight: b('Fights and danger', 'การต่อสู้และอันตราย'),
   dream: b('Dreams and long life', 'ความฝันและการยืดอายุ'),
   shop: b('Shops and spending', 'การซื้อขาย'),
+  act: b('Your own actions', 'การกระทำของคุณ'),
 };
 export const TRAITS = { brave: b('Bold', 'กล้าได้กล้าเสีย'), kind: b('Kind', 'ใจดี'), greedy: b('Greedy', 'ละโมบ'), curious: b('Curious', 'ช่างสงสัย'), dark: b('Ruthless', 'เหี้ยมโหด') };
 const WORK = ['job_board', 'work_day', 'promotion'], DREAM = ['new_dream', 'grey_days', 'endless_years', 'lotus_rebirth', 'age_tribulation'];
@@ -22,6 +23,7 @@ export function kindOf(ev, c) {
   if (ev.def.npc || ev.talk) return 'talk';
   if (WORK.includes(ev.id)) return 'work';
   if (DREAM.includes(ev.id) || /^way_/.test(ev.id)) return 'dream';
+  if (/^act_/.test(ev.id)) return 'act';
   if (c?.fight || ev.def.fight || /bite|bandit|raid|monster|duel|tournament|assassin|hunter/.test(ev.id)) return 'fight';
   return 'life';
 }

@@ -15,6 +15,7 @@ import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { checkTitles, breakthrough, statCap } from './titles.js';
+import { gainXp, growthYear } from './growth.js';
 import { eclipseYear } from './events/eclipse.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
 import { cutscene } from './cutscene.js';
@@ -311,11 +312,11 @@ export function checkDeath() {
 export function yearTick() {
   const S = G.S, age = Math.floor(S.age), stage = lifeStage(age);
   // growing up, and training focus
-  if (age < 20) for (const k of Object.keys(S.stats)) if (Math.random() < 0.5) S.stats[k] = clamp(S.stats[k] + 1, 0, statCap(S, k));
-  if (age >= 6 && Math.random() < (age < 60 ? 0.6 : 0.3)) S.stats[S.focus] = clamp(S.stats[S.focus] + 1, 0, statCap(S, S.focus));
+  // no growth from age: stats rise only from effort (growth.js); this is the year's energy and practice
+  growthYear(S);
   // work: experience, a little growth, and the cost to the heart of shady jobs
   const J = S.job && JOBS[S.job];
-  if (J) { S.jobXp = (S.jobXp || 0) + 1 + S.stats[J.stat] / 50; if (J.grow && Math.random() < 0.4) S.stats[J.grow] = clamp(S.stats[J.grow] + 1, 0, statCap(S, J.grow)); if (J.corrupt) S.corruption = clamp(S.corruption + J.corrupt, 0, 100); }
+  if (J) { S.jobXp = (S.jobXp || 0) + 1 + S.stats[J.stat] / 50; if (J.grow) gainXp(J.grow, 3); if (J.stat) gainXp(J.stat, 2); if (J.corrupt) S.corruption = clamp(S.corruption + J.corrupt, 0, 100); }
   // money
   S.jade = Math.max(0, S.jade + income(S) - upkeep(S));
   if (S.bank > 0) S.bank = Math.floor(S.bank * (1 + BANK_RATE) + 0.5);

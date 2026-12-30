@@ -30,6 +30,10 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
+import { ACTIONS, canAct, doAction, setEvents } from './actions.js';
+import { level, realmOf, levelNeed, statNeed, spendPoint, energyMax } from './growth.js';
+import { EVENTS as ALL_EVENTS } from './events/index.js';
+setEvents(ALL_EVENTS);
 import { PERKS, perkText, perkRoll } from './species.js';
 // a species' strengths (+) and weaknesses (−), one line each
 const perkRows = (k, short) => { const P = PERKS[k]; if (!P) return ''; const row = (p, good) => '<span class="perk ' + (good ? 'up' : 'down') + '">' + (good ? '+ ' : '− ') + T(short ? p.name : perkText(p)) + '</span>';
@@ -41,7 +45,7 @@ import { gearBonus } from './inventory.js';
 import { beltCount, beltable } from './inventory.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
 import { choose, newLife, continueLife, toTitle } from './game.js';
-import { hasSave, loadSave } from './save.js';
+import { hasSave, loadSave, save } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
 import { setList, fit, fitLine, turn, first } from './pager.js';
@@ -116,8 +120,10 @@ export function refresh() {
   $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
   refreshWorld();
   for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
+  { const lv = level(S), pts = S.points || 0;
+    $('lvlBox').innerHTML = '<p class="lvl"><b>' + T(UI.lvlH) + ' ' + lv + '</b> · ' + T(realmOf(lv)) + (pts ? ' · <em>' + pts + ' ' + T(UI.pointsH) + '</em>' : '') + '</p><i class="xpbar"><i style="width:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"></i></i>'; }
   $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
-    '<div class="st"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>+' + scaleB(statBonus(k), S) + '</small></div>').join('');
+    '<div class="st' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? ' hasplus' : '') + '"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>' + (v => (v < 0 ? '' : '+') + v)(scaleB(statBonus(k), S)) + '</small><u style="width:' + Math.min(100, ((S.xp?.[k] || 0) / statNeed(S.stats[k])) * 100) + '%"></u>' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? '<button class="plus" data-plus="' + k + '" aria-label="+1">+</button>' : '') + '</div>').join('');
   $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
   $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0), fromB = perkRoll(S, k), fromA = tot - fromS - fromG - fromB, sg = n => (n < 0 ? '− ' + -n : '+ ' + n);
     return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: ' + sg(tot) + ' = ' + fromS + ' ' + T(UI.fromStat) + ' ' + sg(fromG) + ' ' + T(UI.fromGear) + ' ' + sg(fromA) + ' ' + T(UI.fromArts) + (fromB ? ' ' + sg(fromB) + ' ' + T(UI.fromBlood) : '') + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = ' + sg(scaleB(tot, S)) : '') + '</p>'; }).join('');
@@ -152,6 +158,10 @@ export function refresh() {
   fixGear(S);
   if (S.sel && !(S.belt.includes(S.sel) && S.bag[S.sel] > 0)) S.sel = null;
   const offB = G.mode === 'rolling' || G.mode === 'dead';
+  // your own actions: five buttons and the energy left this year
+  { const en = S.energy ?? energyMax(S), busy = G.mode !== 'live' || !!G.event;
+    $('actRow').innerHTML = '<span class="plabel">' + T(UI.actsH) + ' <b class="energy">⚡' + en + '/' + energyMax(S) + '</b></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
+      return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(A.info) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : busy && ok ? '<small>' + T(UI.afterThis) + '</small>' : '') + '</button>'; }).join(''); }
   $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
     return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
     (S.sel && ITEMS[S.sel] ? '<p class="psel">✓ ' + T(ITEMS[S.sel].name) + ': ' + T(ITEMS[S.sel].desc) + '</p>' : '');
@@ -488,6 +498,8 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('actRow').addEventListener('click', ev => { const bt = ev.target.closest('[data-act]'); if (!bt) return; const k = bt.dataset.act; later(ACTIONS[k].name, () => { if (doAction(k)) showTab('play'); refresh(); }, 'act:' + k); });
+  $('stats').addEventListener('click', ev => { const bt = ev.target.closest('[data-plus]'); if (bt && spendPoint(bt.dataset.plus)) { save(); refresh(); } });
   $('youBtn').addEventListener('click', () => openModal('youModal', []));
   $('kindTags').addEventListener('click', ev => { if (ev.target.closest('#titlesBtn')) openModal('titleModal', ['titleList']); });
   $('marketBtn').addEventListener('click', () => openShop(false));

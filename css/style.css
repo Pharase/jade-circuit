@@ -646,3 +646,19 @@ button.tag.tbtn{flex:0 0 auto;min-height:0;background:transparent;cursor:pointer
 .perk.up{color:var(--jade)}.perk.down{color:#ff8a9a}
 .birthdesc .perks{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin-top:4px}
 #encText{white-space:pre-line}
+/* your own actions on the Play tab */
+.actrow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 2px}
+.actrow .plabel{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.actrow .energy{color:var(--gold,#f2c14e);font-weight:normal}
+.actrow button{min-height:40px;padding:2px 2px;font-size:12px !important;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.actrow button i{font-style:normal;font-size:14px;line-height:1}
+.actrow button small{font-size:10px;color:var(--mute)}
+.actrow button.queued{background:#3a3010;color:#f2c14e;border-color:#f2c14e}
+/* level and experience on ตัวฉัน */
+.lvlbox{margin:0 0 6px}.lvlbox .lvl{margin:0 0 3px;font-size:13px}.lvlbox .lvl em{color:#f2c14e;font-style:normal}
+.xpbar{display:block;height:4px;background:#1a2238;border-radius:2px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#3fe0a8,#f2c14e)}
+.sheet .st{position:relative}.sheet .st u{display:block;height:2px;background:#f2c14e;opacity:.8;margin-top:2px;text-decoration:none}
+.sheet .st .plus{position:absolute;right:2px;top:2px;min-height:20px;width:22px;padding:0;font-size:13px !important;background:#3a3010;color:#f2c14e;border-color:#f2c14e}
+.sheet .st.hasplus{padding-right:30px}
+.sheet .st .plus{top:50%;transform:translateY(-50%)}
+.sheet .st .plus{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:24px;font-size:16px !important;line-height:1;font-weight:bold}

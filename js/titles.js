@@ -52,7 +52,7 @@ export const TITLES = {
 };
 
 // The limit a stat can grow to: 100 at the start, raised by titles and by breaking through
-export const statCap = (S, k) => 100 + (S.capUp?.[k] || 0);
+export const statCap = (S, k) => 100 + (S.capUp?.[k] || 0) + ((S.lvl || 1) - 1) * 2; // titles, breakthroughs and your level
 
 // Earn any title the life now deserves (checked every year)
 export function checkTitles(S = G.S) {

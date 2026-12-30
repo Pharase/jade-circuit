@@ -14,6 +14,7 @@ import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
 import { updateStory, drawStory, drawStoryText, setAct, endAct } from './story.js';
+import { learnFromRoll } from './growth.js';
 import { save, clearSave } from './save.js';
 import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
 import { bossArrives, updateCombat, fightResult, isFight, drawVs, drawVsText } from './combat.js';
@@ -42,6 +43,7 @@ export function choose(c, it, byHand = false) {
 function finish(c) {
   if (G.mode === 'dead') return;
   if (c.keep) { G.mode = 'decide'; G.wait = 0; G.hooks.ui(); return; }
+  const next = G.after; G.after = null;
   G.event = null;
   if (G.ent) G.ent.leaving = true;
   scheduleNext();
@@ -49,6 +51,8 @@ function finish(c) {
   G.mode = 'live';
   checkQuest(); checkAchievements(); checkDeath();
   save();
+  // an action can lead straight into another event (exploring finds trouble)
+  if (next && G.mode === 'live') { G.ent = null; next(); }
   G.hooks.ui();
 }
 
@@ -108,7 +112,7 @@ function update(dt) {
     R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
-      afterRoll(R.win); endAct(R.win);
+      afterRoll(R.win); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (isFight(G.event, R.a)) fightResult(R.win);
       if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }

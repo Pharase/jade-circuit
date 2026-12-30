@@ -12,6 +12,7 @@ import { WEAPONS, SHOP_WEAPONS } from './weapons.js';
 import { SKILLS } from './skills.js';
 import { PATHS, FORMS } from './paths.js';
 import { train, gainWeapon } from './status.js';
+import { aiAction } from './actions.js';
 import { b, cat } from './i18n.js';
 import { PLACE, travelCost } from './world.js';
 import { npcEvent, travel, reachable, here } from './npcs.js';
@@ -82,7 +83,7 @@ export const currentScene = () => G.event?.def.scene || homeScene();
 export function openEvent(def) {
   const S = G.S;
   if (typeof def.sprite === 'function' || typeof def.scene === 'function') def = { ...def, sprite: typeof def.sprite === 'function' ? def.sprite(S) : def.sprite, scene: typeof def.scene === 'function' ? def.scene(S) : def.scene };
-  const again = !def.npc && !def.id.startsWith('way_') && isRetold(def, S);
+  const again = !def.npc && !def.id.startsWith('way_') && !def.id.startsWith('act_') && isRetold(def, S);
   S.seen[def.id] = S.age; ((S.seenWith ||= {})[def.id] ||= []).includes(S.place) || S.seenWith[def.id].push(S.place);
   const shop = def.shop === 'weapons'
     ? SHOP_WEAPONS.filter(w => !S.weapons.includes(w)).sort(() => Math.random() - 0.5).slice(0, 3)
@@ -116,6 +117,7 @@ export function nextHappening(S = G.S) {
     if (pick && travel(pick.id)) { openNpc(pick.id, true); return true; }
   }
   if (habitOn(S, 'dream') && Math.random() < 0.12) { const w = Object.keys(WAYS).filter(k => WAYS[k].open(S) && WAYS[k].where(S)); if (w.length && startWay(w[Math.floor(Math.random() * w.length)], openEvent)) return true; }
+  if (habitOn(S, 'act') && (S.energy || 0) > 0 && S.age >= 12 && Math.random() < 0.3 && aiAction(S)) return true;
   if (S.age >= 6 && Math.random() < 0.24) { openNpc(); return true; }
   const def = pickEvent(S);
   if (def) { openEvent(def); return true; }
