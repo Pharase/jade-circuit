@@ -17,6 +17,7 @@ import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { checkTitles, breakthrough, statCap } from './titles.js';
 import { sendLife } from './scoreboard.js';
+import { save as saveNow } from './save.js';
 import { gainXp, growthYear } from './growth.js';
 import { eclipseYear } from './events/eclipse.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
@@ -386,6 +387,7 @@ export function die(text) {
   S.story.push(cat({ en: 'Age ', th: 'อายุ ' }, String(Math.floor(S.age)), ': ', text));
   checkAchievements();
   S.flags.rank = recordLife(S, text);
+  saveNow();   // kept as ended: Continue then starts a new life, it never brings this one back
   if (S.age > G.best) { G.best = Math.floor(S.age); try { localStorage.setItem('jadecircuit.bestAge', G.best); } catch (e) {} }
   G.hooks.dead(text);
   G.hooks.ui();

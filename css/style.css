@@ -726,3 +726,15 @@ html.th .app .tab.play3 .ptop h3#encTitle{font-size:14px;line-height:1.3}
 @media (max-height:500px){:has(> .chatbox.on) > .qhud{display:none}.chatbox{top:4%}}
 .rankname{margin:0 0 6px;gap:6px}.rankname input{flex:1;min-width:0}
 #rankForm{display:flex;gap:6px;margin:0 0 6px}#rankForm input{flex:1 1 auto;min-width:0;width:auto}#rankForm button{flex:0 0 auto;width:auto;padding:0 16px}
+/* ---- 2.13.1: every species card the same size, selected or not; language buttons alike ---- */
+.title .species{grid-auto-rows:1fr}
+.title .species button{height:100%;overflow:hidden}
+.title .species button small{max-height:3.5em;overflow:hidden}
+.title .species button.on{box-shadow:inset -3px -3px 0 #121a33,inset 3px 3px 0 #2c3a66;outline:3px solid var(--gold);outline-offset:-3px;background:#2a2a1c}
+.title .langs button{width:104px;min-width:0;height:36px;min-height:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+html.th .title .langs button,.title .langs button{font-size:16px}
+html.th .title #startBtn{font-size:18px}
+.title #startBtn{min-height:44px}
+
+.perks.chance{display:grid!important;grid-template-columns:auto 1fr 1fr;gap:1px 8px;text-align:left;width:100%;max-width:100%;margin:4px auto 0}.perks.chance .perk{display:contents}.perks.chance .perk>*{font-size:12px;line-height:1.3;min-width:0}.perks.chance .perk b{color:var(--ink);font-weight:400}.perks.chance i{font-style:normal}.perks.chance i.up{color:var(--jade)}.perks.chance i.down{color:#ff8a9a}
+.title .tbox{width:100%;max-width:720px;box-sizing:border-box}   /* the same width whichever blood you pick */

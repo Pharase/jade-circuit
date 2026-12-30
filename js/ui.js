@@ -43,6 +43,8 @@ import { EVENTS as ALL_EVENTS } from './events/index.js';
 setEvents(ALL_EVENTS);
 import { PERKS, perkText, perkRoll } from './species.js';
 // a species' strengths (+) and weaknesses (−), one line each
+// when chance picks the blood (Monster), one line for each kind it can be: its best strength and its worst weakness
+const chanceRows = kinds => '<span class="perks chance">' + kinds.filter(k => PERKS[k]).map(k => '<span class="perk"><b>' + T(SPECIES[k].name) + '</b> <i class="up">+ ' + T(PERKS[k].adv[0].name) + '</i> <i class="down">− ' + T(PERKS[k].dis[0].name) + '</i></span>').join('') + '</span>';
 const perkRows = (k, short) => { const P = PERKS[k]; if (!P) return ''; const row = (p, good) => '<span class="perk ' + (good ? 'up' : 'down') + '">' + (good ? '+ ' : '− ') + T(short ? p.name : perkText(p)) + '</span>';
   return '<span class="perks">' + P.adv.map(p => row(p, true)).join('') + P.dis.map(p => row(p, false)).join('') + '</span>'; };
 import { eclipse, eclipseRank, ECLIPSE } from './events/eclipse.js';
@@ -52,7 +54,7 @@ import { gearBonus } from './inventory.js';
 import { beltCount, beltable } from './inventory.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
 import { choose, newLife, continueLife, toTitle , setHandRoll, rollNow } from './game.js';
-import { hasSave, loadSave, save } from './save.js';
+import { hasSave, anySave, loadSave, save } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
 import { setList, fit, fitLine, turn, first } from './pager.js';
@@ -78,7 +80,9 @@ function applyLang() {
 
 // ---- title page ----
 function renderTitle() {
-  $('contBox').style.display = hasSave() ? '' : 'none';
+  // Continue: the saved life if it is still going; if it has ended, Continue starts a new life
+  $('contBox').style.display = anySave() ? '' : 'none';
+  { const p = $('contBox').querySelector?.('p'); if (p) p.textContent = L(hasSave() ? UI.savedLife : UI.savedDead); }
   if (!BIRTH[pickedSpecies]) pickedSpecies = 'human';
   drawBirth();
   const box = document.querySelector('.tbox');
@@ -88,13 +92,19 @@ function renderTitle() {
 function drawBirth() {
   setList('speciesBox', Object.entries(BIRTH).map(([k, s]) =>
     '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + (s.roll.length > 1 ? ' 🎲' : '') + '</b><small>' + T(s.desc) + '</small></button>'), '', 8);
-  if ($('birthDesc')) { const g = BIRTH[pickedSpecies], cnt = {}; (g?.roll || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]), one = top.length && (top.length === 1 || top[0][1] > top[1][1]) ? top[0][0] : null; htm('birthDesc').innerHTML = T(g?.desc || '') + (one ? perkRows(one, true) : ''); }
+  if ($('birthDesc')) { const g = BIRTH[pickedSpecies], cnt = {}; (g?.roll || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]), one = top.length && (top.length === 1 || top[0][1] > top[1][1]) ? top[0][0] : null; htm('birthDesc').innerHTML = T(g?.desc || '') + (one ? perkRows(one, true) : chanceRows(top.map(([k]) => k))); }
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
 // ---- the top bar, every frame or so ----
+// chill 120 BPM by default; 180 BPM when you face a foe, or when your health is under 60%
+function pickMusic(S = G.S) {
+  const facing = G.foe && G.event && G.foe.ev === G.event && G.foe.hp > 0, low = G.mode !== 'title' && G.mode !== 'dead' && S.health < 60;
+  music(G.mode === 'title' ? 'title' : facing && G.foe.boss ? 'boss' : facing || low ? 'fight' : S.tower?.inside ? 'tower' : PLACE[S.place]?.region || 'plains');
+}
 export function refreshTop() {
   const S = G.S, Ls = lifespan();
+  pickMusic(S);
   $('name').textContent = S.name;
   $('age').textContent = Math.floor(S.age);
   $('span').textContent = Ls === Infinity ? '∞' : Ls;
@@ -111,9 +121,7 @@ export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
   // the tune follows where you are; the tower and the title screen have their own
-  // facing a foe: a 180 BPM fight track (a boss gets its own); otherwise the land's 120 BPM track
-  const facing = G.foe && G.event && G.foe.ev === G.event && G.foe.hp > 0;
-  music(G.mode === 'title' ? 'title' : facing ? (G.foe.boss ? 'boss' : 'fight') : S.tower?.inside ? 'tower' : PLACE[S.place]?.region || 'plains');
+    pickMusic();
   $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH) + (SOUND.music && nowPlaying() ? ' · ' + nowPlaying() : ''); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH); $('handBtn').textContent = L(UI.handRollH) + ': ' + L(G.handRoll ? UI.onH : UI.offH);
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
@@ -352,6 +360,7 @@ function showDeath(text) {
   const S = G.S;
   $('overtitle').textContent = S.ending ? L(UI.ascended) : L(UI.hereLies) + ' ' + S.name;
   $('overtxt').textContent = L(text) + ' ' + L(UI.livedYears) + ' ' + Math.floor(S.age) + ' ' + L(UI.years) + ' ' + L(UI.asA) + ' ' + L(title()) + '. ' + L(UI.longest) + ': ' + G.best + ' ' + L(UI.years) + '.' + (S.flags.rank === 1 ? ' ' + L(UI.newBest) : S.flags.rank ? ' ' + L(UI.placeN) + S.flags.rank + '.' : '');
+  if (boardOn()) $('overtxt').textContent += ' ' + L(UI.rankSent);
   setList('story', S.story.slice(-12).reverse().map(t => '<li>' + T(t) + '</li>'));
   $('over').classList.add('on');
   fit($('over').querySelector?.('.obox'), ['story']);
@@ -478,7 +487,7 @@ export function initUI() {
   });
   $('randName').addEventListener('click', () => { $('nameIn').value = randomName(); });
   $('startBtn').addEventListener('click', () => { $('over').classList.remove('on'); newLife({ name: $('nameIn').value, species: rollBirth(pickedSpecies) }); });
-  $('contBtn').addEventListener('click', () => { const S = loadSave(); if (S) { $('over').classList.remove('on'); continueLife(S); } });
+  $('contBtn').addEventListener('click', () => { const S = hasSave() && loadSave(); $('over').classList.remove('on'); if (S) continueLife(S); else $('startBtn').click(); });
   // modals
   const closeMenu = () => $('menuModal').classList.remove('on');
   document.addEventListener('click', ev => {
@@ -497,7 +506,9 @@ export function initUI() {
   $('rollNow').addEventListener('click', () => { unlock(); rollNow(); });
   document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && G.roll?.wait && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName || '')) { e.preventDefault(); rollNow(); } });
   for (const id of ['rankBtn1', 'rankBtn2']) $(id)?.addEventListener('click', () => { closeMenu(); showRanking(); });
-  $('rankForm')?.addEventListener('submit', ev => { ev.preventDefault(); setBoardName($('rankName').value.trim()); $('rankName').blur(); say(b('Your name on the board is saved.', 'บันทึกชื่อบนกระดานแล้ว')); });
+  // the name on the board saves as you type; lives are sent on their own when they end
+  $('rankForm')?.addEventListener('submit', ev => { ev.preventDefault(); $('rankName').blur(); });
+  $('rankName')?.addEventListener('input', () => setBoardName($('rankName').value.trim()));
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   $('questBox2').addEventListener('click', () => { questOpen = !questOpen; refresh(); });
   $('scene').addEventListener('click', skipCut);

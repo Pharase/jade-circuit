@@ -7,8 +7,13 @@ export function save() {
   if (!G.S || G.mode === 'title') return;
   try { localStorage.setItem(KEY, JSON.stringify(G.S)); G.hooks.saved(); } catch (e) {}
 }
+// a saved life you can go on living
 export function hasSave() {
   try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(d && d.v === 2 && d.health > 0 && !d.ending && !d.dead); } catch (e) { return false; }
+}
+// any saved life, still going or ended (the title page shows Continue for either)
+export function anySave() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(d && d.v === 2); } catch (e) { return false; }
 }
 export function loadSave() {
   try {

@@ -78,6 +78,7 @@ export function newLife(opts) {
   G.hooks.ui(); G.hooks.log();
 }
 export function continueLife(S) {
+  if (!S || S.dead || S.ending || S.health <= 0) return;   // only a life still being lived
   G.S = S; G.ent = null; G.event = null; G.roll = null; G.mode = 'live';
   if (G.S.nextEvent < G.S.age) G.S.nextEvent = G.S.age + 0.5;
   clearEffects();
