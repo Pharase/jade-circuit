@@ -106,3 +106,20 @@ export function qiTypes(S) {
 const qiBonus = S => Object.values(qiTypes(S)).reduce((a, lv) => a + Math.floor(lv / 4), 0);
 export const skillBonus = (S, stat) => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.floor((SKILLS[id]?.per?.[stat] || 0) * lv * mastery(S, id)), 0) + (stat === 'qi' ? qiBonus(S) : 0);
 export const skillYears = S => Object.entries(S.skills).reduce((s, [id, lv]) => s + Math.round((SKILLS[id]?.years || 0) * lv * mastery(S, id)), 0);
+
+// Martial arts scriptures: arts learned from a scripture found in markets, on the road and in the Tower
+// of World's End (inventory.js turns each into a "Scripture" you can read). Weapon arts help most
+// with the weapon they are written for.
+Object.assign(SKILLS, {
+  spearWheel: { school: 'martial', name: b('Seven-Star Spear Wheel', 'หอกวงล้อเจ็ดดารา'), desc: b('Body and Agility rolls', 'การทอยกายและความว่องไว'), max: 5, per: { body: 1, agi: 0.5 } },
+  arrowRain: { school: 'martial', name: b('Falling Rain Archery', 'ศรห่าฝน'), desc: b('Strong Agility rolls', 'การทอยความว่องไวอย่างแรง'), max: 5, per: { agi: 1.5 } },
+  fanWind: { school: 'martial', name: b('Fan of the Nine Winds', 'พัดเก้าวายุ'), desc: b('Qi and Charm rolls', 'การทอยปราณและเสน่ห์'), max: 5, per: { qi: 1, charm: 0.5 }, qiType: 'nature' },
+  willowShadow: { school: 'martial', name: b('Willow Shadow Steps', 'ก้าวเงาหลิว'), desc: b('Agility rolls', 'การทอยความว่องไว'), max: 5, per: { agi: 1 } },
+  goldenBell: { school: 'martial', name: b('Golden Bell Cover', 'ระฆังทองครอบกาย'), desc: b('Body rolls, +3 years a level', 'การทอยกาย อายุ +3 ปีต่อระดับ'), max: 5, per: { body: 1 }, years: 3 },
+  thunderPalm: { school: 'martial', name: b('Thunder Step Palm', 'ฝ่ามืออัสนีก้าว'), desc: b('Body and Qi rolls', 'การทอยกายและปราณ'), max: 5, per: { body: 1, qi: 1 } },
+  mirrorMind: { school: 'arcane', name: b('Still Water Mirror Mind', 'จิตกระจกน้ำนิ่ง'), desc: b('Analysis and Knowledge rolls', 'การทอยการวิเคราะห์และความรอบรู้'), max: 5, per: { mind: 1, lore: 0.5 } },
+  bloodBoil: { school: 'dark', name: b('Boiling Blood Art', 'วิชาโลหิตเดือด'), desc: b('Strong Body rolls, darkens the heart', 'การทอยกายอย่างแรง หัวใจมืดลง'), max: 5, per: { body: 2 }, corrupt: 4, qiType: 'blood' },
+  circuitSutra: { school: 'tech', name: b('Circuit Meridian Sutra', 'สูตรเส้นลมปราณวงจร'), desc: b('Analysis and Qi rolls', 'การทอยการวิเคราะห์และปราณ'), max: 5, per: { mind: 1, qi: 0.5 } },
+  heavenGate: { school: 'immortal', name: b('Heaven Gate Scripture', 'คัมภีร์ประตูสวรรค์'), desc: b('+12 years a level, Qi rolls', 'อายุ +12 ปีต่อระดับ การทอยปราณ'), max: 5, per: { qi: 1 }, years: 12 },
+  endlessTower: { school: 'immortal', name: b("World's End Scripture", 'คัมภีร์สิ้นโลกา'), desc: b('+25 years a level, every roll', 'อายุ +25 ปีต่อระดับ ทุกการทอย'), max: 5, per: { body: 1, agi: 1, lore: 1, mind: 1, qi: 1, charm: 1 }, years: 25 },
+});

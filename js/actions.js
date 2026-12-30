@@ -13,6 +13,7 @@ import { reachable, travel } from './npcs.js';
 import { pairUp, openEvent } from './map.js';
 import { persona } from './habits.js';
 import { b, cat } from './i18n.js';
+import { floorEvent, towerDone } from './tower.js';
 
 const land = S => PLACE[S.place]?.region || 'plains';
 // how strong the beasts of each land are: the first of a land's 11 is at the base level, the last 10 higher
@@ -24,8 +25,9 @@ const lvTag = L => cat(b(' · Lv ', ' · เลเวล '), String(L));
 const STAT_N = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
 const ev = (id, sprite, title, text, choices) => ({ id: 'act_' + id, age: [0, 99999], sprite, scene: G.S.place, title, text, choices });
 
-// ---- the five actions ----
+// ---- the five actions (and the tower, climbed from World › Tower) ----
 export const ACTIONS = {
+  tower: { name: b('Climb the tower', 'ปีนหอคอย'), info: b("One floor of the Tower of World's End", 'หนึ่งชั้นของหอคอยสิ้นโลกา'), icon: '▲', row: false, ok: S => S.age >= 16 && !towerDone(S), open: S => floorEvent(S) },
   explore: { name: b('Explore', 'สำรวจ'), info: b('Look for something here', 'ค้นหาบางอย่างที่นี่'), icon: '◎', ok: S => S.age >= 6, open: S => {
     const L = land(S), mon = BY_LAND[L][Math.floor(Math.random() * 4)];
     const list = [
@@ -114,7 +116,7 @@ export function doAction(k, S = G.S) {
 }
 // on auto: now and then your personality picks an action
 export function aiAction(S = G.S) {
-  const P = persona(S), w = { hunt: P.brave, challenge: P.brave * 0.6 + P.dark * 0.3, explore: P.curious, train: 60 - P.greedy * 0.3, journey: P.curious * 0.6 };
+  const P = persona(S), w = { hunt: P.brave, challenge: P.brave * 0.6 + P.dark * 0.3, explore: P.curious, train: 60 - P.greedy * 0.3, journey: P.curious * 0.6, tower: P.brave * 0.7 + 10 };
   const ok = Object.keys(ACTIONS).filter(k => canAct(k, S));
   if (!ok.length) return false;
   let r = Math.random() * ok.reduce((a, k) => a + Math.max(5, w[k] || 30), 0);

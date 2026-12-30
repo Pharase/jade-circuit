@@ -1,4 +1,5 @@
 // Game flow: time passing, events arriving, choosing, rolling, saving, and the frame loop.
+import { sfx, music } from './audio.js';
 import { habitOn, kindOf, learnFrom } from './habits.js';
 import { G, fresh, say } from './state.js';
 import { SPECIES } from './species.js';
@@ -11,7 +12,7 @@ import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest
 import { aiPick } from './ai.js';
 import { drawBackdrop, drawWeather } from './scenery.js';
 import { drawHero, drawEntity } from './actors.js';
-import { drawSparks, drawFloats, clearEffects } from './effects.js';
+import { drawSparks, drawFloats, clearEffects , drawFlash, flash, ring } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
 import { updateStory, drawStory, drawStoryText, setAct, endAct, sayAnswer, sayResult } from './story.js';
 import { learnFromRoll } from './growth.js';
@@ -36,6 +37,7 @@ export function choose(c, it, byHand = false) {
   setAct(c); sayAnswer(c);
   const n = DICE[rollDie(S)], bonus = scaleB(statBonus(c.stat), S), res = rollDice(n, it), total = res.v + bonus;
   G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false };
+  sfx('dice');
   G.mode = 'rolling';
   G.hooks.ui();
 }
@@ -112,7 +114,7 @@ function update(dt) {
     R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
-      afterRoll(R.win); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
+      afterRoll(R.win); sfx(R.win ? 'win' : 'lose'); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (isFight(G.event, R.a)) fightResult(R.win);
       if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
@@ -143,6 +145,7 @@ function render(dt, realDt) {
   const sh = (G.anim.shake || 0) * 6, ox = sh ? Math.round((Math.random() - 0.5) * sh) : 0, oy = sh ? Math.round((Math.random() - 0.5) * sh) : 0;
   if (sh) { sx.fillStyle = '#05070f'; sx.fillRect(0, 0, W * ZOOM, H * ZOOM); }
   sx.drawImage(low, ox, oy, W * ZOOM, H * ZOOM);
+  drawFlash(sx, dt, W * ZOOM, H * ZOOM);
   drawFloats(sx, dt);
   drawCutText(sx);
   drawStoryText();

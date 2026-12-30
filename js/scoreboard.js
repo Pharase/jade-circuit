@@ -16,7 +16,7 @@ export function sendLife(S, rec) {
   const body = { name: boardName() || rec.name, years: rec.age, who_en: rec.who?.en || '', who_th: rec.who?.th || '', cause_en: rec.cause?.en || '', version: VERSION,
     id: (S.lifeId ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)) };
   // text/plain keeps the request simple, so the browser sends it straight to the sheet
-  fetch(SCORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {});
+  try { fetch(SCORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {}); } catch (e) {}
 }
 // the longest lives on the board
 export async function topLives(n = 30) {

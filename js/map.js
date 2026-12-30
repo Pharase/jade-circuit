@@ -1,4 +1,5 @@
 // The road of life: when the next event comes, which one, the choices it offers, and where it happens.
+import { sfx } from './audio.js';
 import { habitOn } from './habits.js';
 import { G, say } from './state.js';
 import { W, DC, EVENT_GAP } from './config.js';
@@ -93,6 +94,8 @@ export function openEvent(def) {
     : def.shop ? Object.keys(ITEMS).sort(() => Math.random() - 0.5).slice(0, 3) : null;
   G.event = { def, id: def.id, title: typeof def.title === 'function' ? def.title(S) : def.title, text: (t => again ? retell(S, t) : t)(typeof def.text === 'function' ? def.text(S) : def.text), stock: shop, used: {} };
   // who the figure is, so a line it speaks in the chat carries its name
+  // the sound of the meeting: a boss, danger, a mystery, a talk or just something happening
+  { const en = String(G.event.text?.en || ''); sfx(/boss/i.test(def.id) || def.boss ? 'boss' : /attack|ambush|bandit|raid|beast|monster|hunt|blood|claw/i.test(en) || /^act_hunt/.test(def.id) ? 'danger' : def.npc ? 'talk' : /strange|secret|ghost|spirit|dream|curse|shadow|whisper|legend/i.test(en) ? 'mystery' : 'encounter'); }
   G.ent = { sprite: def.sprite || 'orb', x: W + 20, who: def.who || MONSTERS[def.sprite]?.name || WHO[String(def.sprite || '').split(':')[0]] || null };
   return G.event;
 }

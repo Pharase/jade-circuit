@@ -9,6 +9,7 @@
 import { G } from './state.js';
 import { W, H, GY, HX, ZOOM, FONT } from './config.js';
 import { L } from './i18n.js';
+import { WEAPONS } from './weapons.js';
 
 // ---- beats ----
 const MOODS = [
@@ -111,7 +112,7 @@ export function drawStory(cx, t) {
   const A = G.act; if (!A) return;
   const R = G.roll, done = R?.done || A.after > 0, win = A.win ?? R?.win, s = A.t;
   const hx = HX + heroDx(), hy = GY - 12;
-  if (A.kind === 'strike') { if (!done) { cx.strokeStyle = '#e8f1ff'; cx.globalAlpha = 0.7; cx.beginPath(); cx.arc(hx + 8, hy, 7, -1.2 + s * 9, -0.2 + s * 9); cx.stroke(); cx.globalAlpha = 1; } }
+  if (A.kind === 'strike') weaponFx(cx, WEAPONS[G.S?.weapon]?.look || 'fist', WEAPONS[G.S?.weapon]?.color || '#e8f1ff', s, hx, hy, done, win);
   if (A.kind === 'dash') for (let i = 1; i <= 3; i++) { cx.fillStyle = '#9fe8cf'; cx.globalAlpha = 0.25 / i; cx.fillRect(Math.round(hx - 6 - i * 5), GY - 20, 8, 18); cx.globalAlpha = 1; cx.fillStyle = '#e8f1ff'; cx.fillRect(Math.round(hx - 14 - i * 4), GY - 10 + i * 3, 4 + i, 1); }
   if (A.kind === 'qi') { const r = Math.min(4, 1 + s * 5); cx.fillStyle = '#7fffd4'; cx.globalAlpha = 0.8; cx.beginPath(); cx.arc(hx + 9, hy - 2, r, 0, 6.28); cx.fill(); cx.globalAlpha = 1;
     if (done && win) { cx.fillStyle = '#7fffd4'; cx.globalAlpha = 0.6; cx.fillRect(Math.round(hx + 9), Math.round(hy - 3), Math.round(entX() - hx - 12), 2); cx.globalAlpha = 1; } }
@@ -128,11 +129,28 @@ export function drawStory(cx, t) {
     else { bubble(cx, entX() + 2, GY - 34, fight ? '!' : '#', '#ff4d6d', '#ffe6ea'); cx.fillStyle = '#9fd8ff'; cx.fillRect(Math.round(hx + 4), GY - 24, 1, 2); }
   }
 }
+// each kind of weapon strikes in its own way while the dice roll
+function weaponFx(cx, look, col, s, hx, hy, done, win) {
+  const ex = entX(), far = ex - hx - 10, p = (s * 1.6) % 1, R = Math.round;
+  cx.save(); cx.fillStyle = col; cx.strokeStyle = col;
+  if (look === 'blade' || look === 'fist') { if (!done) { cx.strokeStyle = '#e8f1ff'; cx.globalAlpha = 0.7; cx.beginPath(); cx.arc(hx + 8, hy, 7, -1.2 + s * 9, -0.2 + s * 9); cx.stroke(); } }
+  else if (look === 'spear') { const k = done ? 0 : Math.sin(Math.min(1, s * 2.2) * Math.PI); cx.fillRect(R(hx + 6), R(hy), R(6 + k * far * 0.6), 1); cx.fillStyle = '#e8f1ff'; cx.fillRect(R(hx + 12 + k * far * 0.6), R(hy - 1), 3, 3); }
+  else if (look === 'bow' || look === 'gun') {
+    if (!done) { const x = hx + 8 + far * p; if (look === 'bow') { cx.fillRect(R(x), R(hy - 2), 6, 1); cx.fillStyle = '#e8f1ff'; cx.fillRect(R(x + 6), R(hy - 3), 2, 3); }
+      else { cx.globalAlpha = 0.9; cx.fillRect(R(hx + 10), R(hy - 3), R(far * Math.min(1, p * 3)), 2); cx.fillStyle = '#ffffff'; cx.fillRect(R(hx + 10 + far * Math.min(1, p * 3)) - 2, R(hy - 4), 3, 4); } } }
+  else if (look === 'fan') for (let i = 0; i < 6; i++) { const q = (p + i / 6) % 1; cx.globalAlpha = 0.6 * (1 - q); cx.fillRect(R(hx + 8 + far * q), R(hy - 6 + Math.sin(q * 9 + i) * 5), 3, 1); }
+  else if (look === 'whip') { cx.globalAlpha = 0.9; const reach = done ? 0.2 : Math.min(1, s * 2); for (let i = 0; i < 24; i++) { const q = i / 24 * reach; cx.fillRect(R(hx + 7 + far * q), R(hy - 3 + Math.sin(q * 14 - s * 18) * 4 * (1 - q)), 1, 1); } }
+  else if (look === 'dagger') { if (!done) { cx.strokeStyle = '#e8f1ff'; cx.globalAlpha = 0.7; for (const o of [0, 3]) { cx.beginPath(); cx.arc(hx + 8, hy + o, 5, -1 + s * 14 + o, s * 14 + o); cx.stroke(); } } }
+  else if (look === 'hammer') { const k = Math.max(0, Math.sin(s * 5)); if (k > 0.8) { cx.globalAlpha = 0.6; for (let i = 0; i < 4; i++) cx.fillRect(R(hx + 6 + i * 6), GY - 1, 4, 1); } cx.fillRect(R(hx + 8), R(hy - 10 + k * 8), 5, 4); }
+  else if (look === 'staff') { if (!done) { const x = hx + 8 + far * p; cx.globalAlpha = 0.85; cx.beginPath(); cx.arc(R(x), R(hy - 4), 2.5, 0, 6.28); cx.fill(); cx.globalAlpha = 0.3; cx.beginPath(); cx.arc(R(x), R(hy - 4), 5, 0, 6.28); cx.fill(); } }
+  else if (look === 'glove') { if (!done) { cx.globalAlpha = 0.9; let x = hx + 9, y = hy - 3; cx.beginPath(); cx.moveTo(x, y); for (let i = 1; i <= 6; i++) { x = hx + 9 + far * i / 6; y = hy - 3 + (Math.random() - 0.5) * 8; cx.lineTo(x, y); } cx.stroke(); } }
+  cx.restore();
+}
 // how far the hero steps for the act (added to the hero's place)
 export function heroDx() {
   const A = G.act; if (!A) return 0;
   const R = G.roll, done = R?.done || A.after > 0;
-  if (A.kind === 'strike') return done ? 0 : Math.round(Math.sin(Math.min(1, A.t * 2.2) * Math.PI) * 16);
+  if (A.kind === 'strike') { const lk = WEAPONS[G.S?.weapon]?.look; if (lk === 'bow' || lk === 'gun' || lk === 'staff' || lk === 'fan' || lk === 'whip' || lk === 'spear') return 0; return done ? 0 : Math.round(Math.sin(Math.min(1, A.t * 2.2) * Math.PI) * 16); }
   if (A.kind === 'dash') return done ? 0 : Math.round(Math.sin(Math.min(1, A.t * 1.6) * Math.PI) * 16);
   if (A.kind === 'leave') return -Math.round(Math.min(14, A.t * 16));
   if (A.kind === 'give') return Math.round(Math.min(6, A.t * 10));

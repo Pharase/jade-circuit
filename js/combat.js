@@ -2,9 +2,10 @@
 // then a win plays a slash combo that knocks the foe back, and a loss has the foe strike you.
 // To make an event a fight, add its id to FIGHTS (and to BOSSES for the VS intro),
 // or give a choice fight: true.
+import { sfx, weaponHit } from './audio.js';
 import { G } from './state.js';
 import { W, H, GY, HX, ZOOM, FONT, C } from './config.js';
-import { sparks } from './effects.js';
+import { sparks, ring, flash } from './effects.js';
 import { WEAPONS } from './weapons.js';
 import { L } from './i18n.js';
 
@@ -15,7 +16,7 @@ export const isFight = (ev, c) => !!ev && !!c && c.T > 0 && (c.fight || (FIGHTS.
 // ---- the VS intro, when a boss reaches you ----
 export function bossArrives(ev) {
   if (!ev || !BOSSES.has(ev.id)) return;
-  G.vs = { t: 0, dur: G.S.speed >= 10 ? 0.9 : 1.7, name: ev.title };
+  G.vs = { t: 0, dur: G.S.speed >= 10 ? 0.9 : 1.7, name: ev.title }; flash('#ff4d6d', 0.3, 0.5);
   G.anim.shake = 0.6;
 }
 export function drawVs(cx) {
@@ -65,14 +66,14 @@ export function updateCombat(dt) {
     if (F.won) {
       // three quick slashes, each one pushing the foe back
       const hit = Math.floor(F.t / 0.22);
-      if (hit > F.hits && hit <= 3) { F.hits = hit; A.lunge = 1; A.foeHit = 1; A.shake = 0.35; if (e) sparks(e.x, GY - 12, hit === 3 ? C.gold : col, hit === 3 ? 18 : 8); }
+      if (hit > F.hits && hit <= 3) { F.hits = hit; weaponHit(WEAPONS[G.S.weapon]?.look || 'fist'); if (e) ring(e.x, GY - 12, hit === 3 ? C.gold : col, hit === 3 ? 20 : 10); if (hit === 3) flash('#ffffff', 0.22, 0.25); A.lunge = 1; A.foeHit = 1; A.shake = 0.35; if (e) sparks(e.x, GY - 12, hit === 3 ? C.gold : col, hit === 3 ? 18 : 8); }
       dx = Math.min(F.t, 0.66) * 30;
       ex = Math.min(F.t, 0.9) * 40;
     } else {
       // the foe lunges in and you are thrown back
       const p = Math.min(1, F.t / 0.35);
       ex = -Math.sin(p * Math.PI) * 26;
-      if (F.t > 0.18 && !F.hits) { F.hits = 1; A.hurt = 1; A.shake = 1; sparks(HX + 4, GY - 12, C.red, 14); }
+      if (F.t > 0.18 && !F.hits) { F.hits = 1; sfx('hurt'); flash('#ff4d6d', 0.25, 0.3); A.hurt = 1; A.shake = 1; sparks(HX + 4, GY - 12, C.red, 14); }
       dx = F.t > 0.18 ? -Math.min(1, (F.t - 0.18) * 4) * 10 : 0;
     }
     if (F.t > 1.2) G.fight = null;

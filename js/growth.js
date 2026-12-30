@@ -5,9 +5,10 @@
 //   All that effort also adds to your overall level, which moves you through the realms of
 //   cultivation. Each new level gives two points to spend on any stat and lifts every stat's limit.
 // To change the pace: XP_ROLL, XP_FIGHT and the two need() curves below.
+import { sfx } from './audio.js';
 import { G, say, remember } from './state.js';
 import { HX, GY, C } from './config.js';
-import { addFloat } from './effects.js';
+import { addFloat, ring } from './effects.js';
 import { b, cat } from './i18n.js';
 
 export const XP_ROLL = { win: 3.5, lose: 1.5 }, XP_FIGHT = 2;
@@ -47,8 +48,8 @@ export function gainXp(stat, n, S = G.S) {
 const STAT_SHORT = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
 function levelUp(S) {
   const before = realmOf(S.lvl);
-  S.lvl++; S.points += 2; S.energy = Math.min(energyMax(S), (S.energy || 0) + 1);
-  G.anim.glow = 1;
+  S.lvl++; S.points += 2; if ((S.energy || 0) < energyMax(S)) S.energy = (S.energy || 0) + 1;
+  G.anim.glow = 1; sfx(realmOf(S.lvl) !== before ? 'ascend' : 'level'); if (G.mode !== 'title') ring(HX + 4, GY - 12, C.gold, 22);
   if (G.mode !== 'title') addFloat(HX + 8, GY - 52, cat(b('Level ', 'เลเวล '), String(S.lvl)), C.gold);
   const now = realmOf(S.lvl);
   if (now !== before) {

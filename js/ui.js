@@ -31,7 +31,11 @@ import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
 import { boardOn, boardName, setBoardName, topLives } from './scoreboard.js';
+import { SOUND, setSound, sfx, music, unlock } from './audio.js';
 import { ACTIONS, canAct, doAction, setEvents, energyLeft } from './actions.js';
+import { tower, towerDone, nextMilestone, kindOf, floorLevel, floorMonster, FLOORS } from './tower.js';
+import { MONSTERS } from './monsters.js';
+const L0 = x => L(x);
 import { level, realmOf, levelNeed, statNeed, spendPoint, energyMax } from './growth.js';
 import { EVENTS as ALL_EVENTS } from './events/index.js';
 setEvents(ALL_EVENTS);
@@ -102,6 +106,9 @@ export function refreshTop() {
 export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
+  // the tune follows where you are; the tower and the title screen have their own
+  music(G.mode === 'title' ? 'title' : G.event?.id === 'act_tower' ? 'tower' : PLACE[S.place]?.region || 'plains');
+  $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH);
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
@@ -160,9 +167,17 @@ export function refresh() {
   fixGear(S);
   if (S.sel && !(S.belt.includes(S.sel) && S.bag[S.sel] > 0)) S.sel = null;
   const offB = G.mode === 'rolling' || G.mode === 'dead';
+  // the Tower of World's End, in World › Tower
+  { const TW = tower(S), f = TW.floor + 1, done = towerDone(S), M = nextMilestone(S), en = Math.max(0, energyLeft(S)), q = G.queue?.some(x => x.key === 'act:tower');
+    const kind = done ? '' : kindOf(f), my = level(S), FL = floorLevel(f), mon = kind === 'fight' || kind === 'warden' ? MONSTERS[floorMonster(f)]?.name : null;
+    $('towerBox').innerHTML = '<p class="kv"><b>' + T(UI.towerFloor) + ' ' + Math.min(TW.floor, FLOORS) + ' / ' + FLOORS + '</b></p><i class="xpbar"><i style="width:' + (TW.floor / FLOORS * 100) + '%"></i></i>'
+      + (done ? '<p class="note">' + T(UI.towerDoneH) + '</p>' : '<p class="note">' + T(UI.towerNext) + ' ' + f + ': ' + T(UI['tower_' + kind]) + (mon ? ' · ' + T(mon) : '') + ' · ' + T(UI.lvlH) + ' ' + FL + ' (' + T(UI.youLv) + ' ' + my + ')</p>')
+      + (M ? '<p class="note">' + T(UI.towerPrize) + ' ' + M.floor + ': ' + T(M.text) + '</p>' : '');
+    $('towerBtn').textContent = L0(q ? UI.inQueueShort : done ? UI.towerDoneH : UI.towerClimb) + (done || q ? '' : ' ⚡1');
+    $('towerBtn').disabled = !q && (done || !canAct('tower', S)); $('towerBtn').classList.toggle('queued', !!q); }
   // your own actions: five buttons and the energy left this year
   { const en = Math.max(0, energyLeft(S));
-    $('actRow').innerHTML = '<span class="energy' + (en > 0 ? '' : ' empty') + '" title="' + T(en > 0 ? UI.actsH : UI.noEnergy) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
+    $('actRow').innerHTML = '<span class="energy' + (en > 0 ? '' : ' empty') + '" title="' + T(en > 0 ? UI.actsH : UI.noEnergy) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).filter(([, A]) => A.row !== false).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
       return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(en > 0 ? A.info : UI.noEnergy) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : '') + '</button>'; }).join(''); }
   $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
     return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
@@ -311,7 +326,7 @@ const MOOD_N = { danger: b('Danger', 'อันตราย'), sad: b('Sorrow', 
 function situation(ev) {
   const S = G.S, here = (PLACE[S.place] ? L(PLACE[S.place].name) + ' · ' : '') + L(UI.ageH || b('Age', 'อายุ')) + ' ' + Math.floor(S.age);
   if (!ev) return here;
-  const m = G.beat?.moods?.[G.beat.i] || (ev.def?.npc ? 'talk' : null), who = ev.def?.fight || /^act_hunt/.test(ev.def?.id || '') ? b('A fight', 'การต่อสู้') : null;
+  const m = G.beat?.moods?.[G.beat.i] || (ev.def?.npc ? 'talk' : null), who = ev.def?.fight || /^act_(hunt|tower)/.test(ev.def?.id || '') ? b('A fight', 'การต่อสู้') : null;
   return here + ((who || MOOD_N[m]) ? ' · ' + L(who || MOOD_N[m]) : '');
 }
 export function fitTab() {
@@ -466,6 +481,8 @@ export function initUI() {
   for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
+  $('musicBtn').addEventListener('click', () => { unlock(); setSound('music', !SOUND.music); refresh(); });
+  $('fxBtn').addEventListener('click', () => { unlock(); setSound('fx', !SOUND.fx); sfx('click'); refresh(); });
   for (const id of ['rankBtn1', 'rankBtn2']) $(id)?.addEventListener('click', () => { closeMenu(); showRanking(); });
   $('rankForm')?.addEventListener('submit', ev => { ev.preventDefault(); setBoardName($('rankName').value.trim()); $('rankName').blur(); say(b('Your name on the board is saved.', 'บันทึกชื่อบนกระดานแล้ว')); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
@@ -523,6 +540,7 @@ export function initUI() {
     G.S.sel = G.S.sel === k ? null : k; $('itemModal').classList.remove('on'); refresh();
   });
   $('seeBagBtn').addEventListener('click', () => openModal('invModal', ['invAll']));
+  $('towerBtn').addEventListener('click', () => { if (!G.queue?.some(x => x.key === 'act:tower') && !canAct('tower')) return; later(ACTIONS.tower.name, () => { if (doAction('tower')) showTab('play'); refresh(); }, 'act:tower'); });
   $('actRow').addEventListener('click', ev => { const bt = ev.target.closest('[data-act]'); if (!bt) return; const k = bt.dataset.act; if (!G.queue?.some(x => x.key === 'act:' + k) && !canAct(k)) return; later(ACTIONS[k].name, () => { if (doAction(k)) showTab('play'); refresh(); }, 'act:' + k); });
   $('stats').addEventListener('click', ev => { const bt = ev.target.closest('[data-plus]'); if (bt && spendPoint(bt.dataset.plus)) { save(); refresh(); } });
   $('youBtn').addEventListener('click', () => openModal('youModal', []));

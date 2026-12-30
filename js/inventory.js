@@ -5,13 +5,15 @@
 //   treasure: worth jade; sell it from the inventory
 // You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
 // To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
+import { sfx } from './audio.js';
 import { G, say } from './state.js';
-import { add, health, moreYears, corrupt, jade, liftCurse, spirit, train, STAT_NAMES } from './status.js';
+import { add, health, cure, moreYears, corrupt, jade, liftCurse, spirit, train, STAT_NAMES } from './status.js';
 import { SKILLS } from './skills.js';
 import { naturalSpan } from './dreams.js';
 import { speciesYears } from './species.js';
 import { PLACE } from './world.js';
 import { pick } from './util.js';
+import { gainXp } from './growth.js';
 import { ITEMS } from './items.js';
 import { b, cat } from './i18n.js';
 
@@ -39,6 +41,20 @@ export const INV = {
   marrowPill: P('Marrow-washing pill', 'ยาล้างไขกระดูก', '+2 Body, +2 Qi', '+2 กาย +2 ปราณ', 70, 3, () => { add('body', 2); add('qi', 2); }),
   joyPill: P('Joy pill', 'ยาแห่งความสุข', '+15 spirit', '+15 จิตใจ', 30, 2, () => spirit(15 * joyFades())),
   heartLantern: P('Heart lantern', 'โคมหัวใจ', '+35 spirit', '+35 จิตใจ', 80, 4, () => spirit(35 * joyFades())),
+  // more pills
+  jadeDew: P('Jade dew pill', 'ยาน้ำค้างหยก', '+30 health', '+30 สุขภาพ', 18, 1, () => health(30)),
+  windPill: P('Wind-step pill', 'ยาก้าวลม', '+3 Agility', '+3 ความว่องไว', 25, 2, () => add('agi', 3)),
+  inkPill: P("Scholar's ink pill", 'ยาหมึกบัณฑิต', '+3 Knowledge', '+3 ความรอบรู้', 25, 2, () => add('lore', 3)),
+  dreamIncense: P('Dream incense', 'ธูปฝันดี', '+20 spirit', '+20 จิตใจ', 30, 2, () => spirit(20 * joyFades())),
+  vigorPill: P('Vigor pill', 'ยาเพิ่มพลัง', '+1 energy this year', 'พลังงาน +1 ในปีนี้', 35, 2, () => { G.S.energy = (G.S.energy || 0) + 1; }),
+  purityPill: P('Pure-heart pill', 'ยาใจบริสุทธิ์', '−25 corruption, +10 spirit', '−25 ความมืด +10 จิตใจ', 55, 3, () => { corrupt(-25); spirit(10); }),
+  insightPill: P('Enlightenment pill', 'ยาตรัสรู้', 'Much experience for your focus', 'ประสบการณ์มากสำหรับด้านที่ฝึก', 60, 3, () => gainXp(G.S.focus || 'body', 40)),
+  neuralStim: P('Neural stim', 'เข็มกระตุ้นประสาท', '+3 Analysis, +1 energy', '+3 การวิเคราะห์ พลังงาน +1', 70, 3, () => { add('mind', 3); G.S.energy = (G.S.energy || 0) + 1; }),
+  bloodLotus: P('Blood lotus pill', 'ยาบัวโลหิต', '+4 Body, +4 Qi, the heart darkens', '+4 กาย +4 ปราณ หัวใจมืดลง', 120, 4, () => { add('body', 4); add('qi', 4); corrupt(5); }),
+  foundationPill: P('Foundation pill', 'ยาสร้างรากฐาน', 'Experience for every stat', 'ประสบการณ์ให้ทุกด้าน', 140, 4, () => { for (const k of ['body', 'agi', 'lore', 'mind', 'qi', 'charm']) gainXp(k, 25); }),
+  phoenixAsh: P('Phoenix-ash pill', 'ยาเถ้าหงส์', 'Full health, cures every sickness', 'สุขภาพเต็ม รักษาทุกโรค', 160, 4, () => { health(100); for (let i = 0; i < 9; i++) cure(); }),
+  nineTurn: P('Nine-turn golden pill', 'ยาทองเก้ารอบ', '+15 years of life', 'อายุขัย +15 ปี', 400, 5, () => moreYears(15, b('Nine turns of the furnace burn in your blood.', 'ไฟเตาเก้ารอบเผาผลาญในสายเลือดของคุณ'))),
+  starMarrow: P('Star-marrow pill', 'ยาไขดารา', '+2 points to spend', 'แต้มให้แจก +2', 500, 5, () => { G.S.points = (G.S.points || 0) + 2; }),
   // gear
   silkRobe: E('Silk robe', 'ชุดผ้าไหม', 'armor', { charm: 1 }, 20, 1),
   leather: E('Leather jerkin', 'เสื้อหนัง', 'armor', { body: 1 }, 20, 1),
@@ -89,8 +105,11 @@ export const INV = {
 // Joy from pills and lanterns fades over the centuries past your natural span: little feels new after a thousand years
 const joyFades = () => { const S = G.S, past = Math.max(0, S.age - naturalSpan(S, speciesYears)); return Math.max(0.25, 1 - past / 1500); };
 // Arts manuals: reading one is a lesson in that art (your comprehension decides how far it takes you)
+// martial arts scriptures: the newer arts, read the same way as a manual
+const SCRIPTURE = { spearWheel: 2, arrowRain: 2, willowShadow: 2, fanWind: 3, goldenBell: 3, thunderPalm: 3, mirrorMind: 3, circuitSutra: 3, bloodBoil: 4, heavenGate: 5, endlessTower: 6 };
 const MANUAL = { ironBody: 2, cloudStep: 2, flowingPalm: 3, nineDragons: 4, swordHeart: 3, turtleBreath: 2, arcaneSight: 3, necromancy: 3, silverTongue: 2, hackDeck: 3, nanoReflex: 4, xianArt: 5, heartDevour: 4 };
 for (const [art, tier] of Object.entries(MANUAL)) INV['book_' + art] = { kind: 'potion', art, name: cat(b('Manual: ', 'คัมภีร์: '), SKILLS[art].name), desc: cat(b('A lesson in ', 'บทเรียนวิชา'), SKILLS[art].name), value: 35 * tier, tier: Math.min(4, tier + 1), market: true, use: () => train(art) };
+for (const [art, tier] of Object.entries(SCRIPTURE)) INV['scr_' + art] = { kind: 'potion', art, name: cat(b('Scripture: ', 'คัมภีร์ยุทธ์: '), SKILLS[art].name), desc: cat(b('A lesson in ', 'บทเรียนวิชา'), SKILLS[art].name), value: 35 * tier, tier: Math.min(4, tier + 1), market: true, use: () => train(art) };
 
 // What each region tends to give
 const TIER = { plains: 1, sects: 2, forest: 2, neon: 2, coast: 2, peaks: 3, west: 3, haunt: 3, dark: 4, heaven: 5 };
@@ -120,6 +139,7 @@ export function findLoot(S = G.S, tierBoost = 0) {
 }
 
 export function use(id) {
+  sfx('item');
   const S = G.S, I = INV[id];
   if (!I || I.kind !== 'potion' || !(S.inv[id] > 0) || G.mode === 'rolling' || G.mode === 'dead' || G.mode === 'title') return;
   S.inv[id]--; I.use();

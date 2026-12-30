@@ -31,7 +31,7 @@ function aura(cx, x, y, color, t) {
 
 // Curses show as a dark aura: smoke that curls up from the feet, and cursed runes that circle the body.
 // Each curse has its own colour, so two curses look different from one.
-const CURSE_COL = { black_cat: '#6a5a8a', withering: '#8a9a4a', hungry_ghost: '#7ad8c0', blood_moon: '#c8243e', solitude: '#5a7aa8', sealed: '#a0a0b8',
+const CURSE_COL = { iron_shackles: '#8a8a9a', crow_omen: '#2a2a3a', thousand_needles: '#d0d0e0', greedy_spirit: '#d4a020', moth_heart: '#9a8ac8', broken_dice: '#c86a3a', tainted_blood: '#7a1020', dull_mind: '#6a7a6a', black_cat: '#6a5a8a', withering: '#8a9a4a', hungry_ghost: '#7ad8c0', blood_moon: '#c8243e', solitude: '#5a7aa8', sealed: '#a0a0b8',
   shrunken_fate: '#d87a2a', beggar_luck: '#a88a4a', outcast: '#8a4a6a', wasting_body: '#6a8a3a', fading_arts: '#8a8ad8', beast_lure: '#c86a2a', hollow_heart: '#4a4a6a', setting_sun: '#e05a2a' };
 function curseAura(cx, S, x, y, h, t) {
   const list = (S.curses || []).slice(0, 3);
@@ -89,6 +89,13 @@ function weaponArt(cx, w, x, y, t) {
   if (W2.look === 'blade') { for (let i = 0; i < 7; i++) cx.fillRect(x + 6 + i, y - 12 - i, 1, 1); cx.fillStyle = '#f2c14e'; cx.fillRect(x + 5, y - 11, 2, 1); }
   else if (W2.look === 'staff') { cx.fillRect(x + 8, y - 24, 1, 24); cx.fillStyle = Math.sin(t * 4) > 0 ? '#ffffff' : W2.color; cx.fillRect(x + 7, y - 26, 3, 3); }
   else if (W2.look === 'glove') { cx.fillRect(x + 6, y - 13, 3, 3); if (Math.sin(t * 9) > 0.5) { cx.fillStyle = '#ffffff'; cx.fillRect(x + 9, y - 13, 1, 1); } }
+  else if (W2.look === 'spear') { for (let i = 0; i < 16; i++) cx.fillRect(x + 4 + Math.floor(i / 3), y - 4 - i, 1, 1); cx.fillStyle = '#e8f1ff'; cx.fillRect(x + 9, y - 22, 1, 3); cx.fillStyle = '#d02030'; cx.fillRect(x + 8, y - 18, 3, 1); }
+  else if (W2.look === 'bow') { for (let i = -6; i <= 6; i++) cx.fillRect(x + 8 + Math.round(Math.cos(i / 6 * 1.2) * 3), y - 12 + i, 1, 1); cx.fillStyle = 'rgba(230,230,230,0.8)'; cx.fillRect(x + 8, y - 18, 1, 13); }
+  else if (W2.look === 'fan') { for (let i = 0; i < 4; i++) cx.fillRect(x + 6 + i, y - 14 + (i % 2), 1, 4 - (i % 2)); cx.fillStyle = '#d02030'; cx.fillRect(x + 6, y - 10, 1, 1); }
+  else if (W2.look === 'whip') { for (let i = 0; i < 9; i++) cx.fillRect(x + 6 + i, y - 10 + Math.round(Math.sin(t * 6 + i * 0.8) * 1.5), 1, 1); }
+  else if (W2.look === 'dagger') { cx.fillRect(x + 6, y - 13, 1, 4); cx.fillRect(x - 3, y - 12, 1, 3); cx.fillStyle = '#8a6a3a'; cx.fillRect(x + 6, y - 9, 1, 1); }
+  else if (W2.look === 'gun') { cx.fillRect(x + 5, y - 12, 6, 2); cx.fillRect(x + 5, y - 10, 2, 2); if (Math.sin(t * 7) > 0.6) { cx.fillStyle = '#ffffff'; cx.fillRect(x + 11, y - 12, 1, 1); } }
+  else if (W2.look === 'hammer') { cx.fillStyle = '#6b4a2a'; cx.fillRect(x + 7, y - 18, 1, 10); cx.fillStyle = W2.color; cx.fillRect(x + 5, y - 21, 5, 4); }
 }
 
 // Which sprite set the hero uses now

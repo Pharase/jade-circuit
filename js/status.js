@@ -1,5 +1,6 @@
 // The body and the life: stats, health, sickness, lifespan, paths, forms, corruption,
 // martial arts, weapons, money, quests and death. Events change the life only through these helpers.
+import { sfx } from './audio.js';
 import { G, say, remember } from './state.js';
 import { HX, GY, BASE_LIFESPAN, STAT_MAX, STAT_BONUS_DIV, LOOT, C, CORRUPTION, HARD } from './config.js';
 import { sparks, addFloat } from './effects.js';
@@ -156,6 +157,7 @@ export function loot() {
 }
 // ---- curses ----
 export function curse(id, why) {
+  sfx('curse');
   const S = G.S, C2 = CURSES[id];
   S.curses ||= [];
   if (!C2 || S.curses.includes(id)) return false;
@@ -371,6 +373,7 @@ function recordLife(S, cause) {
   return G.records.indexOf(rec) + 1;
 }
 export function die(text) {
+  sfx('death');
   if (G.mode === 'dead') return;
   const S = G.S;
   G.mode = 'dead'; G.event = null;

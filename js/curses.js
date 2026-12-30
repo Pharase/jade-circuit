@@ -14,6 +14,14 @@ import { b } from './i18n.js';
 import { perkRoll, perkPay, perkPrice, perkLure } from './species.js';
 
 export const CURSES = {
+  iron_shackles: { name: b('Iron shackle curse', 'คำสาปตรวนเหล็ก'), desc: b('Body rolls −3, Agility rolls −2', 'การทอยกาย −3 ความว่องไว −2'), roll: { body: -3, agi: -2 } },
+  crow_omen: { name: b("Crow's omen", 'ลางอีกา'), desc: b('−15 years of life', 'อายุขัย −15 ปี'), years: -15 },
+  thousand_needles: { name: b('Thousand-needle curse', 'คำสาปพันเข็ม'), desc: b('Health falls a little every year', 'สุขภาพลดลงทีละน้อยทุกปี'), yearly: { health: -4 } },
+  greedy_spirit: { name: b('Greedy spirit curse', 'คำสาปวิญญาณโลภ'), desc: b('Markets charge you double', 'ตลาดคิดราคาคุณสองเท่า'), price: 2 },
+  moth_heart: { name: b('Moth-heart curse', 'คำสาปใจผีเสื้อกลางคืน'), desc: b('Spirit drains every year, Charm rolls −2', 'จิตใจลดลงทุกปี การทอยเสน่ห์ −2'), roll: { charm: -2 }, yearly: { spirit: 3 } },
+  broken_dice: { name: b('Broken-dice curse', 'คำสาปลูกเต๋าแตก'), desc: b('Your die rolls one size smaller, every roll −1', 'ลูกเต๋าทอยเล็กลงหนึ่งขนาด ทุกการทอย −1'), die: 1, roll: { all: -1 } },
+  tainted_blood: { name: b('Tainted blood curse', 'คำสาปเลือดมัวหมอง'), desc: b('The heart darkens every year', 'หัวใจมืดลงทุกปี'), yearly: { corrupt: 3 } },
+  dull_mind: { name: b('Clouded-mind curse', 'คำสาปจิตขุ่นมัว'), desc: b('Knowledge rolls −2, arts learned more slowly', 'การทอยความรอบรู้ −2 เรียนวิชาช้าลง'), roll: { lore: -2 }, comp: 0.6 },
   black_cat: { name: b('Black-cat curse', 'คำสาปแมวดำ'), desc: b('−2 on every roll', 'ทุกการทอย −2'), roll: { all: -2 } },
   withering: { name: b('Withering curse', 'คำสาปเหี่ยวเฉา'), desc: b('−25 years of life, health fades each year', 'อายุขัย −25 ปี สุขภาพลดทุกปี'), years: -25, yearly: { health: -2 } },
   hungry_ghost: { name: b('Hungry ghost curse', 'คำสาปเปรตหิวโหย'), desc: b('A tenth of your jade vanishes every year', 'หยกหายไปหนึ่งในสิบทุกปี'), yearly: { jade: 0.1 } },

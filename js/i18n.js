@@ -21,7 +21,7 @@ export const UI = {
   tagline: b('Live a whole life in a neon jianghu, from your first breath to the grave, or past it. Every turn of fate is a roll of the die.', 'ใช้ชีวิตทั้งชีวิตในยุทธภพแสงนีออน ตั้งแต่ลมหายใจแรกจนถึงหลุมศพ หรือไกลกว่านั้น ทุกโชคชะตาตัดสินด้วยการทอยลูกเต๋า'),
   newLife: b('New life', 'เริ่มชีวิตใหม่'), cont: b('Continue', 'เล่นต่อ'), guide: b('Guide', 'วิธีเล่น'), achievements: b('Achievements', 'ความสำเร็จ'),
   yourName: b('Your name', 'ชื่อของคุณ'), species: b('Species', 'เผ่าพันธุ์'), begin: b('Be born', 'ถือกำเนิด'), random: b('Random', 'สุ่ม'),
-  place: b('You are at', 'คุณอยู่ที่'), talkTo: b('Talk to ', 'คุยกับ'), travel: b('Travel', 'เดินทาง'), tasks: b('Tasks from people', 'ภารกิจจากผู้คน'),
+  place: b('You are at', 'คุณอยู่ที่'), tasksTab: b('Tasks', 'ภารกิจ'), talkTo: b('Talk to ', 'คุยกับ'), travel: b('Travel', 'เดินทาง'), tasks: b('Tasks from people', 'ภารกิจจากผู้คน'),
   noTasks: b('No tasks yet. Ask the people you meet.', 'ยังไม่มีภารกิจ ลองถามผู้คนที่พบ'), visited: b('Places visited', 'สถานที่ที่ไปมาแล้ว'), tooYoung: b('Too young to travel alone', 'ยังเด็กเกินกว่าจะเดินทางคนเดียว'),
   locked: b('locked', 'ยังไปไม่ได้'), ready: b('ready', 'พร้อมส่ง'), pickPlace: b('Pick a place', 'เลือกสถานที่'),
   typeHere: b('Or type your own answer…', 'หรือพิมพ์คำตอบของคุณเอง…'), sayIt: b('Say it', 'พูด'),
@@ -33,7 +33,7 @@ export const UI = {
   noFullscreen: b('This browser cannot go full screen. Add the game to your home screen instead.', 'เบราว์เซอร์นี้เต็มจอไม่ได้ ลองเพิ่มเกมไปยังหน้าจอโฮมแทน'),
   navFate: b('Fate', 'ชะตา'), language: b('Language', 'ภาษา'),
   extendLife: b('Extend your life', 'ยืดอายุขัย'), begin2: b('Begin', 'เริ่ม'), goTo: b('Go to', 'ไปที่'),
-  menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), ranking: b('Ranking', 'อันดับ'), save: b('Save', 'บันทึก'),
+  menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), ranking: b('Ranking', 'อันดับ'), musicH: b('Music', 'ดนตรี'), towerH: b('Tower', 'หอคอย'), towerFloor: b('Floor', 'ชั้น'), towerNext: b('Next: floor', 'ถัดไป: ชั้น'), towerPrize: b('Great reward at floor', 'รางวัลใหญ่ที่ชั้น'), towerClimb: b('Climb the next floor', 'ปีนชั้นถัดไป'), towerDoneH: b("You have conquered the Tower of World's End.", 'คุณพิชิตหอคอยสิ้นโลกาแล้ว'), youLv: b('you', 'คุณ'), tower_fight: b('a monster', 'สัตว์ประหลาด'), tower_warden: b('the warden', 'ผู้พิทักษ์'), tower_hall: b('a training hall', 'ห้องฝึก'), tower_trial: b('a trial of the mind', 'บททดสอบปัญญา'), fxH: b('Sound', 'เสียงประกอบ'), onH: b('On', 'เปิด'), offH: b('Off', 'ปิด'), save: b('Save', 'บันทึก'),
   rankNote: b('The longest lives of everyone who plays. Each life you finish is added.', 'ชีวิตที่ยืนยาวที่สุดของผู้เล่นทุกคน ทุกชีวิตที่จบลงจะถูกเพิ่มเข้าไป'),
   rankOff: b('The online scoreboard is not set up yet.', 'ยังไม่ได้ตั้งค่ากระดานคะแนนออนไลน์'),
   rankLoading: b('Loading the ranking…', 'กำลังโหลดอันดับ…'), rankEmpty: b('No lives on the board yet. Yours could be the first.', 'ยังไม่มีชีวิตบนกระดาน ชีวิตของคุณอาจเป็นชีวิตแรก'),
@@ -88,6 +88,10 @@ export const GUIDE = b(
 <h4>Your own actions and levels</h4>
 <p>On the Play tab, the Actions row lets you make things happen yourself: Explore here, Hunt a monster of this land, Journey to a new place, Train hard, or Challenge a rival or the local master. Each costs one energy, and energy refills every year. If a decision is already open, your tap waits in the queue. On auto (Fate › Habits › Your own actions), your personality picks the actions.</p>
 <p>You no longer grow stronger just by getting older. Each stat learns from use: rolls teach it (a loss teaches a little), and work, training, fights and practising arts teach more. Hard fights teach the most. Your level rises from all of it and moves through the realms, from Mortal to Immortal. Each level gives 2 points to spend with the + buttons in Me, raises every stat's limit and, every 10 levels, adds energy. Monsters and duels show their level next to yours.</p>
+<h4>The Tower of World's End</h4>
+<p>In World › Tower you climb a tower of 1,000 floors, one floor for one energy. Most floors hold a monster that gets stronger as you climb, every 10th floor a warden with loot, every 5th a training hall and every 7th a trial of the mind. Losing throws you out hurt, but you keep the floors you cleared. Every 100 floors gives a great reward, and the top floor gives the greatest of all. When you are far stronger than the next floors, one climb clears up to five.</p>
+<h4>Sound</h4>
+<p>Meetings, dice, blows and level-ups have sounds, and each land has its own music. Turn music or sound off in the menu.</p>
 <h4>Habits and the queue</h4>
 <p>In Fate, Habits lets you set each kind of decision to Manual or Auto. On auto it is decided by your personality (bold, kind, greedy, curious, ruthless), which grows from the choices you make by hand, and by how you are doing. While a decision is open you can still tap Talk, Travel, Quit or a way to extend your life: it waits in a queue and runs right after. Choices show only what they ask of you, like a Charm roll or a price, never the result.</p>
 <h4>The goal: a long life</h4>
@@ -144,6 +148,10 @@ export const GUIDE = b(
 <h4>การกระทำของคุณและเลเวล</h4>
 <p>ในแท็บเล่น แถวการกระทำให้คุณลงมือเองได้: สำรวจที่นี่ ล่าสัตว์ประหลาดของดินแดนนี้ เดินทางไปที่ใหม่ ฝึกหนัก หรือท้าประลองกับคู่แข่งหรือปรมาจารย์ประจำถิ่น แต่ละอย่างใช้พลังงาน 1 หน่วย และพลังงานจะเติมเต็มทุกปี ถ้ามีการตัดสินใจค้างอยู่ สิ่งที่คุณกดจะรอในคิว เมื่อเป็นโหมดอัตโนมัติ (ชะตา › นิสัย › การกระทำของคุณ) ลักษณะนิสัยจะเลือกให้</p>
 <p>คุณจะไม่แข็งแกร่งขึ้นเพียงเพราะอายุมากขึ้นอีกต่อไป ค่าสถานะแต่ละอย่างเรียนรู้จากการใช้: การทอยสอนให้ (แพ้ก็ได้เรียนรู้เล็กน้อย) ส่วนงาน การฝึก การต่อสู้ และการฝึกวิชาสอนได้มากกว่า การต่อสู้ที่ยากที่สุดสอนได้มากที่สุด เลเวลของคุณสูงขึ้นจากทั้งหมดนี้และผ่านขั้นต่าง ๆ ตั้งแต่ปุถุชนจนถึงเซียน ทุกเลเวลให้ 2 แต้มเพื่อแจกด้วยปุ่ม + ในตัวฉัน เพิ่มขีดจำกัดของค่าสถานะทุกอย่าง และทุก 10 เลเวลจะเพิ่มพลังงาน สัตว์ประหลาดและการดวลจะแสดงเลเวลของมันเทียบกับของคุณ</p>
+<h4>หอคอยสิ้นโลกา</h4>
+<p>ใน โลก › หอคอย คุณปีนหอคอย 1,000 ชั้น ชั้นละ 1 พลังงาน ส่วนใหญ่มีสัตว์ประหลาดที่แข็งแกร่งขึ้นเรื่อย ๆ ทุกชั้นที่ 10 มีผู้พิทักษ์พร้อมของรางวัล ทุกชั้นที่ 5 เป็นห้องฝึก และทุกชั้นที่ 7 เป็นบททดสอบปัญญา ถ้าแพ้จะถูกเหวี่ยงออกมาพร้อมบาดแผล แต่ชั้นที่ผ่านแล้วยังอยู่ ทุก 100 ชั้นได้รางวัลใหญ่ และชั้นบนสุดได้รางวัลยิ่งใหญ่ที่สุด เมื่อคุณแข็งแกร่งกว่าชั้นถัดไปมาก การปีนหนึ่งครั้งจะผ่านได้ถึงห้าชั้น</p>
+<h4>เสียง</h4>
+<p>การพบเจอ ลูกเต๋า การโจมตี และการขึ้นเลเวลมีเสียงประกอบ และแต่ละดินแดนมีดนตรีของตัวเอง ปิดดนตรีหรือเสียงประกอบได้ในเมนู</p>
 <h4>นิสัยและคิวคำสั่ง</h4>
 <p>ในแท็บชะตา หน้านิสัยให้ตั้งการตัดสินใจแต่ละประเภทเป็นเลือกเองหรืออัตโนมัติ เมื่ออัตโนมัติ จะตัดสินตามบุคลิก (กล้าได้กล้าเสีย ใจดี ละโมบ ช่างสงสัย เหี้ยมโหด) ซึ่งเติบโตจากสิ่งที่คุณเลือกเอง และตามสภาพของตัวละคร ระหว่างที่มีการตัดสินใจค้างอยู่ คุณยังกดพูดคุย เดินทาง ลาออก หรือยืดอายุได้ มันจะรอในคิวและทำทันทีหลังจากนั้น ตัวเลือกจะแสดงเพียงสิ่งที่ต้องใช้ เช่น ทอยเสน่ห์ หรือราคา ไม่บอกผลลัพธ์</p>
 <h4>เป้าหมาย: มีชีวิตยืนยาว</h4>

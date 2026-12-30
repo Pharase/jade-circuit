@@ -19,7 +19,7 @@ export default [
     choices: [
       { label: b('Mend the shrine', 'ซ่อมแซมศาลเจ้า'), check: { stat: 'qi', dc: 'hard' }, ai: 1, risk: 1,
         win: () => { add('qi', 2); say(b('The anger under the stone settles. You feel lighter.', 'ความโกรธใต้หินสงบลง คุณรู้สึกเบาสบาย')); },
-        lose: hex(['shrunken_fate', 'beggar_luck', 'outcast', 'wasting_body', 'fading_arts', 'beast_lure', 'hollow_heart', 'withering'], b('The stone cracks further, and the anger climbs into you.', 'หินแตกร้าวมากขึ้น และความโกรธก็คืบคลานเข้าสู่ตัวคุณ')) },
+        lose: hex(['shrunken_fate', 'beggar_luck', 'outcast', 'wasting_body', 'fading_arts', 'beast_lure', 'hollow_heart', 'withering', 'iron_shackles', 'crow_omen', 'thousand_needles', 'greedy_spirit', 'moth_heart', 'broken_dice', 'tainted_blood', 'dull_mind'], b('The stone cracks further, and the anger climbs into you.', 'หินแตกร้าวมากขึ้น และความโกรธก็คืบคลานเข้าสู่ตัวคุณ')) },
       { label: b('Walk on quickly', 'รีบเดินผ่านไป'), ai: 1.1, win: () => say(b('You do not look back.', 'คุณไม่หันกลับไปมอง')) },
     ],
   },

@@ -11,19 +11,19 @@ import { PLACE } from './world.js';
 import { b, cat } from './i18n.js';
 
 export const STOCK = {
-  plains: ['ginseng', 'calmTea', 'joyPill', 'leather', 'silkRobe', 'luckyCoin', 'bambooHat', 'strawSandals', 'rattanShield', 'book_ironBody', 'book_silverTongue'],
-  sects: ['spiritPill', 'sagePill', 'tigerBone', 'marrowPill', 'taoistRobe', 'jadePendant', 'jadeHairpin', 'clothLeggings', 'ironFan', 'book_cloudStep', 'book_flowingPalm', 'book_swordHeart', 'book_turtleBreath', 'book_nineDragons'],
-  forest: ['ginseng', 'calmTea', 'roseDew', 'foxCharm', 'joyPill', 'book_turtleBreath'],
-  peaks: ['peach', 'longPill', 'marrowPill', 'cloudRobe', 'windBoots', 'heartLantern', 'book_xianArt', 'book_arcaneSight'],
-  neon: ['nanoShot', 'nanoWeave', 'neuralCrown', 'cyberVisor', 'servoLegs', 'sagePill', 'joyPill', 'book_hackDeck', 'book_nanoReflex'],
-  coast: ['roseDew', 'ginseng', 'ironMail', 'luckyCoin', 'memoryLocket', 'book_silverTongue'],
-  west: ['tigerBone', 'ironMail', 'dragonScale', 'ironHelm', 'ironGreaves', 'calmTea', 'book_nineDragons'],
-  haunt: ['exorcism', 'wardCharm', 'ghostLantern', 'bronzeMirror', 'calmTea', 'memoryLocket', 'book_arcaneSight'],
-  dark: ['demonMask', 'tigerBone', 'exorcism', 'marrowPill'],
-  heaven: ['peach', 'longPill', 'heartLantern', 'cloudRobe', 'starSeal', 'phoenixCrown', 'book_xianArt'],
+  plains: ['ginseng', 'calmTea', 'joyPill', 'leather', 'silkRobe', 'luckyCoin', 'bambooHat', 'strawSandals', 'rattanShield', 'book_ironBody', 'book_silverTongue', 'jadeDew', 'scr_willowShadow'],
+  sects: ['spiritPill', 'sagePill', 'tigerBone', 'marrowPill', 'taoistRobe', 'jadePendant', 'jadeHairpin', 'clothLeggings', 'ironFan', 'book_cloudStep', 'book_flowingPalm', 'book_swordHeart', 'book_turtleBreath', 'book_nineDragons', 'windPill', 'inkPill', 'insightPill', 'scr_spearWheel', 'scr_thunderPalm', 'scr_goldenBell'],
+  forest: ['ginseng', 'calmTea', 'roseDew', 'foxCharm', 'joyPill', 'book_turtleBreath', 'jadeDew', 'dreamIncense', 'scr_arrowRain'],
+  peaks: ['peach', 'longPill', 'marrowPill', 'cloudRobe', 'windBoots', 'heartLantern', 'book_xianArt', 'book_arcaneSight', 'purityPill', 'foundationPill', 'scr_heavenGate', 'nineTurn'],
+  neon: ['nanoShot', 'nanoWeave', 'neuralCrown', 'cyberVisor', 'servoLegs', 'sagePill', 'joyPill', 'book_hackDeck', 'book_nanoReflex', 'neuralStim', 'vigorPill', 'scr_circuitSutra'],
+  coast: ['roseDew', 'ginseng', 'ironMail', 'luckyCoin', 'memoryLocket', 'book_silverTongue', 'dreamIncense', 'vigorPill', 'scr_fanWind'],
+  west: ['tigerBone', 'ironMail', 'dragonScale', 'ironHelm', 'ironGreaves', 'calmTea', 'book_nineDragons', 'windPill', 'vigorPill', 'scr_spearWheel'],
+  haunt: ['exorcism', 'wardCharm', 'ghostLantern', 'bronzeMirror', 'calmTea', 'memoryLocket', 'book_arcaneSight', 'purityPill', 'dreamIncense', 'scr_mirrorMind'],
+  dark: ['demonMask', 'tigerBone', 'exorcism', 'marrowPill', 'bloodLotus', 'scr_bloodBoil'],
+  heaven: ['peach', 'longPill', 'heartLantern', 'cloudRobe', 'starSeal', 'phoenixCrown', 'book_xianArt', 'phoenixAsh', 'foundationPill', 'nineTurn', 'scr_heavenGate'],
 };
 const MARKUP = { plains: 1.1, sects: 1.25, forest: 1.1, peaks: 1.5, neon: 1.3, coast: 1.15, west: 1.2, haunt: 1.3, dark: 1.4, heaven: 1.6 };
-const BLACK = ['book_necromancy', 'book_heartDevour', 'demonMask', 'longPill', 'nanoShot', 'starSeal', 'dragonScale', 'memoryLocket', 'book_xianArt', 'heartLantern'];
+const BLACK = ['book_necromancy', 'book_heartDevour', 'demonMask', 'longPill', 'nanoShot', 'starSeal', 'dragonScale', 'memoryLocket', 'book_xianArt', 'heartLantern', 'bloodLotus', 'starMarrow', 'scr_bloodBoil', 'nineTurn'];
 const BLACK_AT = ['lower_slums', 'ghost_village', 'bone_pagoda', 'demon_gate', 'blood_wastes', 'neon_docks', 'buried_tomb'];
 
 const region = S => PLACE[S.place]?.region || 'plains';
