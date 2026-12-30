@@ -111,6 +111,12 @@ export const skillYears = S => Object.entries(S.skills).reduce((s, [id, lv]) => 
 // of World's End (inventory.js turns each into a "Scripture" you can read). Weapon arts help most
 // with the weapon they are written for.
 Object.assign(SKILLS, {
+  // healing arts: each level heals you every year (heal), and they help the people you treat
+  healingHands: { school: 'charm', name: b('Hands of Spring', 'หัตถ์วสันต์'), desc: b('Knowledge and Charm rolls, heals 4 a level each year', 'การทอยความรอบรู้และเสน่ห์ ฟื้นสุขภาพ 4 ต่อระดับทุกปี'), max: 5, per: { lore: 0.7, charm: 0.5 }, heal: 4, years: 1, qiType: 'nature' },
+  lotusRenewal: { school: 'immortal', name: b('Lotus Renewal Sutra', 'สูตรบัวฟื้นชีวิต'), desc: b('Qi rolls, heals 6 a level each year, +3 years a level', 'การทอยปราณ ฟื้นสุขภาพ 6 ต่อระดับทุกปี อายุ +3 ปีต่อระดับ'), max: 5, per: { qi: 0.8 }, heal: 6, years: 3, qiType: 'nature' },
+  needleArt: { school: 'arcane', name: b('Ninefold Needle Craft', 'วิชาเข็มเก้าชั้น'), desc: b('Analysis and Knowledge rolls, heals 3 a level each year', 'การทอยการวิเคราะห์และความรอบรู้ ฟื้นสุขภาพ 3 ต่อระดับทุกปี'), max: 5, per: { mind: 0.7, lore: 0.6 }, heal: 3 },
+  nanoMend: { school: 'tech', name: b('Nano-Mend Protocol', 'โปรโตคอลซ่อมนาโน'), desc: b('Analysis rolls, heals 5 a level each year', 'การทอยการวิเคราะห์ ฟื้นสุขภาพ 5 ต่อระดับทุกปี'), max: 5, per: { mind: 0.8 }, heal: 5 },
+  bloodRestore: { school: 'dark', name: b('Blood-Drinking Restoration', 'วิชาดื่มโลหิตฟื้นกาย'), desc: b('Body rolls, heals 8 a level each year, darkens the heart', 'การทอยกาย ฟื้นสุขภาพ 8 ต่อระดับทุกปี หัวใจมืดลง'), max: 5, per: { body: 0.8 }, heal: 8, corrupt: 3, qiType: 'blood' },
   spearWheel: { school: 'martial', name: b('Seven-Star Spear Wheel', 'หอกวงล้อเจ็ดดารา'), desc: b('Body and Agility rolls', 'การทอยกายและความว่องไว'), max: 5, per: { body: 1, agi: 0.5 } },
   arrowRain: { school: 'martial', name: b('Falling Rain Archery', 'ศรห่าฝน'), desc: b('Strong Agility rolls', 'การทอยความว่องไวอย่างแรง'), max: 5, per: { agi: 1.5 } },
   fanWind: { school: 'martial', name: b('Fan of the Nine Winds', 'พัดเก้าวายุ'), desc: b('Qi and Charm rolls', 'การทอยปราณและเสน่ห์'), max: 5, per: { qi: 1, charm: 0.5 }, qiType: 'nature' },

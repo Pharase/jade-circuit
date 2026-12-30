@@ -33,7 +33,7 @@ export const UI = {
   noFullscreen: b('This browser cannot go full screen. Add the game to your home screen instead.', 'เบราว์เซอร์นี้เต็มจอไม่ได้ ลองเพิ่มเกมไปยังหน้าจอโฮมแทน'),
   navFate: b('Fate', 'ชะตา'), language: b('Language', 'ภาษา'),
   extendLife: b('Extend your life', 'ยืดอายุขัย'), begin2: b('Begin', 'เริ่ม'), goTo: b('Go to', 'ไปที่'),
-  menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), ranking: b('Ranking', 'อันดับ'), musicH: b('Music', 'ดนตรี'), towerH: b('Tower', 'หอคอย'), towerFloor: b('Floor', 'ชั้น'), towerNext: b('Next: floor', 'ถัดไป: ชั้น'), towerPrize: b('Great reward at floor', 'รางวัลใหญ่ที่ชั้น'), towerClimb: b('Climb the next floor', 'ปีนชั้นถัดไป'), towerDoneH: b("You have conquered the Tower of World's End.", 'คุณพิชิตหอคอยสิ้นโลกาแล้ว'), youLv: b('you', 'คุณ'), tower_fight: b('a monster', 'สัตว์ประหลาด'), tower_warden: b('the warden', 'ผู้พิทักษ์'), tower_hall: b('a training hall', 'ห้องฝึก'), tower_trial: b('a trial of the mind', 'บททดสอบปัญญา'), fxH: b('Sound', 'เสียงประกอบ'), onH: b('On', 'เปิด'), offH: b('Off', 'ปิด'), save: b('Save', 'บันทึก'),
+  menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), ranking: b('Ranking', 'อันดับ'), musicH: b('Music', 'ดนตรี'), towerH: b('Tower', 'หอคอย'), towerFloor: b('Floor', 'ชั้น'), towerNext: b('Next: floor', 'ถัดไป: ชั้น'), towerPrize: b('Great reward at floor', 'รางวัลใหญ่ที่ชั้น'), towerClimb: b('Enter the tower', 'เข้าหอคอย'), towerInside: b('You are inside the tower', 'คุณอยู่ในหอคอย'), virtueH: b('Virtue', 'คุณธรรม'), handRollH: b('Roll by hand', 'ทอยเอง'), rollNowH: b('Roll!', 'ทอย!'), achHidden: b('Hidden', 'ลับ'), achSecret: b('A hidden achievement. Keep playing to find it.', 'ความสำเร็จลับ เล่นต่อไปเพื่อค้นหา'), towerDoneH: b("You have conquered the Tower of World's End.", 'คุณพิชิตหอคอยสิ้นโลกาแล้ว'), youLv: b('you', 'คุณ'), tower_fight: b('a monster', 'สัตว์ประหลาด'), tower_warden: b('the warden', 'ผู้พิทักษ์'), tower_hall: b('a training hall', 'ห้องฝึก'), tower_trial: b('a trial of the mind', 'บททดสอบปัญญา'), fxH: b('Sound', 'เสียงประกอบ'), onH: b('On', 'เปิด'), offH: b('Off', 'ปิด'), save: b('Save', 'บันทึก'),
   rankNote: b('The longest lives of everyone who plays. Each life you finish is added.', 'ชีวิตที่ยืนยาวที่สุดของผู้เล่นทุกคน ทุกชีวิตที่จบลงจะถูกเพิ่มเข้าไป'),
   rankOff: b('The online scoreboard is not set up yet.', 'ยังไม่ได้ตั้งค่ากระดานคะแนนออนไลน์'),
   rankLoading: b('Loading the ranking…', 'กำลังโหลดอันดับ…'), rankEmpty: b('No lives on the board yet. Yours could be the first.', 'ยังไม่มีชีวิตบนกระดาน ชีวิตของคุณอาจเป็นชีวิตแรก'),
@@ -61,123 +61,153 @@ export const UI = {
 };
 
 export const GUIDE = b(
-`<h4>How a life works</h4>
-<p>You are born and a year passes every few seconds. Events come to you on the road. Each choice shows the stat it uses, the number you need and your chance.</p>
-<h4>Rolls</h4>
-<p>Your roll is the fate die, plus your stat ÷ 10, plus martial arts and your weapon. Spend jade to grow the die: d6, d8, d10, d12, d20, d40, d60, d80 and d100. A bigger die rolls higher, but the targets grow with it, more slowly than the die: a check that needs 5 on a d6 needs about 14 on a d20 and 55 on a d100. Your stat bonus grows with the die in the same way, so stats matter on every die. Some curses shrink the die you roll, down to a d4. To use a dice item, put it on your potion belt, then tap it on the Play tab before a choice: it is used on that roll.</p>
-<p>Six stats: Body, Agility (running, climbing, dodging, sneaking), Knowledge (reading, study, herbs, history), Analysis (working things out), Qi and Charm. Pick one in Me › Training to grow it faster. Qi comes in four kinds: inner, demonic, blood and nature qi. You hold a kind once you train an art that runs on it, and each kind adds to your Qi rolls.</p>
-<p>Personality: you are born with a temperament, and the choices you make by hand move it. Your two strongest personality types, such as Reckless madman or Composed, show in Fate › Habits. On auto they steer your choices: a reckless madman picks a choice that needs no thinking eight times out of ten.</p>
-<h4>Lifespan</h4>
-<p>A strong, healthy human can reach 120. Sickness takes years away, and old age wears down your health. Some species live longer.</p>
-<h4>Paths</h4>
-<p>At 15 you choose: the sword sect (cultivator), the wizard academy, a mad scientist's lab, or an ordinary trade. Each path has a main quest and can stretch your life: realms of cultivation, the lich ritual, cyber implants and a mind upload.</p>
-<h4>The world and its people</h4>
-<p>The land has 54 places in ten regions: villages and the capital of the Central Plains, ten sects (สำนัก) in the Sect Mountains, deep forests, high peaks, a neon megacity, the coast, the desert, haunted lands, the Castle of the Dark Lord and the Heavenly Realm. From age 12 you can travel for a little jade. Some places open only when you are older or stronger.</p>
-<p>Every place has someone to meet. Tap Talk to meet them, or wait and they will come to you. They can teach you an art, sell you goods, heal you, offer a bounty, or give you a task. Tasks ask you to carry a letter to another place, raise a stat, win rolls, or bring jade. Finish one for jade and a reward that fits the giver. You can carry three tasks at once.</p>
-<p>Meeting someone always gives you two choices: Talk or Goodbye. Talk leads to Hear their stories or Ask. Ask shows Trade (a list of everything they sell) and what they need: their tasks, training, healing and other services. Every step gives you two answers. People tell you their troubles, old stories, how they face long years, or test your skill, and each talk goes three steps deep, so it can end in 8 or more different ways: friendship, jade, treasure, an art, years of life, spirit, a curse or a darker heart. Some endings ask for a roll. People remember you: be kind and they become friends, pay more for tasks and may give you a gift.</p>
-<h4>Inventory</h4>
-<p>Your pack holds up to 24 things besides your dice items: potions to use, armor and charms to wear (they add to rolls), and treasures to sell for jade. You find them on the road, get them as rewards and buy them from merchants, smiths and healers.</p>
-<h4>Extending your life</h4>
-<p>Besides your path, you can choose to extend your life yourself from the Me tab: cyborg surgery in the neon city (five upgrades), secluded cultivation in the sects, peaks and forests (years pass while you meditate), and the immortal arts on the high peaks and in heaven (+20 years a level). Each is a roll, and failing hurts.</p>
-<h4>Changing species</h4>
-<p>Your blood can change during a life: a fox spirit’s kiss in the forests, a dying dragon on the peaks, the mist of the mountains, a synthetic rebuild in the neon city, black demon blood in the Dark Lands, or a falling star anywhere. New blood adds to the old, so you can be a fox-kin vampire with cyber parts. Some mixes cannot happen: vampire and wolf blood reject each other, and a fully steel body has no blood to bite, so a vampire who finishes the cyborg surgeries loses the vampire blood. Monsters can claim you too: a vampire in the haunted lands, a werewolf in the deep forests, or a beast core on the peaks and in the desert, each with its own hungers and dangers. A pure spring in heaven can make you human again. Your stats and lifespan follow the new blood.</p>
-<h4>Comprehension</h4>
-<p>Every being can cultivate, vampires and cyborgs included, but each understands the arts differently. Comprehension comes from your blood and from the stats an art uses: elves and spirits take to immortal arts, werewolves to martial ones, synths and cyborgs to tech, and every cyber part makes qi harder to feel. Each lesson gives insight equal to your comprehension, and a full point is a level, so a genius can jump two levels while a dull student needs several lessons. It also sets how much power and life each level gives. Teachers of your own blood can show you a bloodline art that only your kind can learn. The Me tab shows your comprehension.</p>
-<h4>Markets, auctions and rivals</h4>
-<p>From age 10, World › Here has a Market whose goods depend on the region: sects sell arts manuals and pills, the neon city sells chrome, haunted towns sell wards and heaven sells long life. Reading a manual is a lesson in that art. In the slums, the haunted lands and the Dark Lands there is a Black market: cheap and forbidden, but some goods are fakes, guards may fine you and some are cursed. Auctions happen in the cities, and your rivals may bid against you. Three rivals grow up with you: they choose paths, grow toward your strength, duel you, and can die before you. Monsters prowl outside the cities and sometimes raid villages.</p>
-<h4>Your own actions and levels</h4>
-<p>On the Play tab, the Actions row lets you make things happen yourself: Explore here, Hunt a monster of this land, Journey to a new place, Train hard, or Challenge a rival or the local master. Each costs one energy, and energy refills every year. If a decision is already open, your tap waits in the queue. On auto (Fate › Habits › Your own actions), your personality picks the actions.</p>
-<p>You no longer grow stronger just by getting older. Each stat learns from use: rolls teach it (a loss teaches a little), and work, training, fights and practising arts teach more. Hard fights teach the most. Your level rises from all of it and moves through the realms, from Mortal to Immortal. Each level gives 2 points to spend with the + buttons in Me, raises every stat's limit and, every 10 levels, adds energy. Monsters and duels show their level next to yours.</p>
+`<h4>The goal</h4>
+<p>Live as long as you can. You are born, a year passes every few seconds, and life brings you events to decide. Your record shows next to your age.</p>
+<h4>The Play tab</h4>
+<ul><li><b>Top:</b> the event's name and what is happening.</li>
+<li><b>Middle:</b> your two answers. Each shows the stat it rolls and the number you need.</li>
+<li><b>Bottom:</b> your potion belt (tap to use) and your actions.</li>
+<li><b>Actions:</b> Explore, Hunt, Journey, Train, Challenge, and Heal if you are a healer. Each costs ⚡1. Energy refills every year.</li>
+<li><b>Queue:</b> tap an action during a decision and it runs right after.</li>
+<li><b>Speed:</b> ×1 to ×20. <b>Auto:</b> your habits choose for you.</li></ul>
+<h4>Dice and rolls</h4>
+<ul><li><b>Roll:</b> the die + your stat bonus + arts and gear. Reach the target to win.</li>
+<li><b>Bigger die:</b> buy d8 up to d100 with jade. Targets grow too, but slower.</li>
+<li><b>Dice items:</b> pick one in the belt before you answer to change the roll.</li>
+<li><b>Roll by hand:</b> turn it on in the menu, then tap Roll! (or Space) to throw the die yourself.</li></ul>
+<h4>Fights and health</h4>
+<ul><li><b>Health bar:</b> every monster, boss and opponent has health and a level.</li>
+<li><b>Each win strikes it.</b> A bigger win, a better weapon and a higher level hit harder.</li>
+<li><b>While it stands:</b> choose Strike again or Fall back. A missed blow lets it hit you.</li>
+<li><b>Your health:</b> at 0 you die. Heal with pills, potions, healers or healing arts.</li></ul>
+<h4>Stats and levels</h4>
+<ul><li><b>Six stats:</b> Body, Agility, Knowledge, Analysis, Qi, Charm.</li>
+<li><b>Grow by use,</b> not by age. Rolls, fights, training and work teach.</li>
+<li><b>Level up:</b> +2 points to spend. Levels move you through the realms, Mortal to Immortal.</li>
+<li><b>Focus:</b> Me › Training picks the stat that grows fastest.</li></ul>
+<h4>Lifespan and spirit</h4>
+<ul><li><b>Lifespan:</b> a healthy human reaches about 120. Species, paths, arts, pills and surgery add years.</li>
+<li><b>Spirit:</b> your will to live. Dreams, friends and joy raise it.</li>
+<li><b>Past your natural span,</b> keep spirit above half, or you may lose the will to live.</li>
+<li><b>Me › Extend life:</b> cyborg surgery, seclusion, immortal arts.</li></ul>
+<h4>Good and evil</h4>
+<ul><li><b>Virtue:</b> from −100 to +100, shown in Me. Kind choices raise it, cruel or dark ones lower it.</li>
+<li><b>Righteous people</b> (monks, healers, upright sects) like the good. <b>Wicked people</b> (demons, dark lands, the underworld) like the evil.</li>
+<li><b>Same side:</b> warm greetings, 15% off, more pay. <b>Other side:</b> 30% more, less pay, and at the extremes no work at all.</li></ul>
+<h4>Species and paths</h4>
+<ul><li><b>Birth:</b> Human, Spirit, Elf, Demon, Angel, Monster or Machine. Each has strengths and weaknesses.</li>
+<li><b>Blood can change</b> through rare events, and some kinds can mix.</li>
+<li><b>Paths at 15:</b> cultivator, wizard, mad scientist or an ordinary trade. Lich and machine roads come later.</li>
+<li><b>Corruption:</b> failure and dark deeds fill it. When full, your heart breaks toward the demonic path.</li></ul>
+<h4>Arts, sects and healing</h4>
+<ul><li><b>Arts:</b> learn from masters, manuals and scriptures. They add to rolls and some add years.</li>
+<li><b>Sects:</b> eleven, each with a ladder of 11 arts and one secret art for trusted disciples.</li>
+<li><b>Jade Spring Healing Sect:</b> healing arts that mend you every year. Healers can use the Heal action to treat the sick for free (virtue) or for a fee (jade).</li>
+<li><b>Healing items:</b> poultices, potions, bone-mending pills, med-gel and elixirs.</li></ul>
+<h4>Items and gear</h4>
+<ul><li><b>Bag:</b> pills to use, gear to wear, treasures to sell.</li>
+<li><b>Equipment:</b> head, body, legs, both hands and a belt of 5 potions. Gear shows on your character.</li>
+<li><b>Ranks:</b> normal, rare, epic, legend, myth, impossible. The best are very hard to find.</li>
+<li><b>Weapons:</b> swords, spears, bows, fans, whips, guns and more, each with its own strike.</li></ul>
+<h4>The world</h4>
+<ul><li><b>Here:</b> the person of this place. Talk, then hear stories or ask for trade, work and tasks.</li>
+<li><b>Market:</b> goods by region. Black market and auctions in shady places.</li>
+<li><b>Travel:</b> 55 places in ten regions, for jade.</li>
+<li><b>Tasks:</b> jobs people give you, with rewards.</li>
+<li><b>Rivals:</b> grow and live their own lives beside you.</li>
+<li><b>The Crimson Eclipse:</b> a dark order. Join it or fight it.</li></ul>
 <h4>The Tower of World's End</h4>
-<p>In World › Tower you climb a tower of 1,000 floors, one floor for one energy. Most floors hold a monster that gets stronger as you climb, every 10th floor a warden with loot, every 5th a training hall and every 7th a trial of the mind. Losing throws you out hurt, but you keep the floors you cleared. Every 100 floors gives a great reward, and the top floor gives the greatest of all. When you are far stronger than the next floors, one climb clears up to five.</p>
-<h4>Sound</h4>
-<p>Meetings, dice, blows and level-ups have sounds, and each land has its own music. Turn music or sound off in the menu.</p>
-<h4>Habits and the queue</h4>
-<p>In Fate, Habits lets you set each kind of decision to Manual or Auto. On auto it is decided by your personality (bold, kind, greedy, curious, ruthless), which grows from the choices you make by hand, and by how you are doing. While a decision is open you can still tap Talk, Travel, Quit or a way to extend your life: it waits in a queue and runs right after. Choices show only what they ask of you, like a Charm roll or a price, never the result.</p>
-<h4>The goal: a long life</h4>
-<p>The point of every life is to live as long as you can. The top bar shows your record next to your age, your ten longest lives are kept under Longest lives in the menu, and the end screen tells you where this life ranks. Many achievements are for reaching great ages.</p>
-<h4>Spirit and dreams</h4>
-<p>Spirit is your will to live. Now and then a new dream comes to you: pick one, and when it comes true you gain years and spirit. Old friends lift your spirit, grey days and the endless years wear it down. Once you outlive your species' natural span (120 years plus your blood's years), it drains every year, faster each century, and the bar turns red under 50. Every year it stays under 50 you may lose the will to live and the life ends: the lower it is, the likelier, almost certain at zero. Joy pills, heart lanterns and a memory locket worn as a charm help, so keep chasing new dreams.</p>
-<p>Titles (ฉายา): the world names you for what you do, such as Iron Fist for a strong body or Victor of a Hundred Rolls. Each title adds stat points when you earn it and raises that stat's limit. Your newest title shows next to your name. Your species, life stage and titles are tags in Me › You; tap Titles to see them all.</p>
-<p>Stats start with a limit of 100. Titles raise it, and when the stat you focus on sits at its limit it may break through and grow 25 further. There is no top limit. Your stats, arts and gear add to every roll.</p>
-<p>Equipment has slots for head, body, legs, right hand (your weapon) and left hand, plus a belt of five potions. Belt potions are one tap away, and when your health or spirit drops low, a belt potion is used automatically.</p>
-<p>The Equipment screen shows your character with a box for each slot around them. Tap a box to see what is in it. What you wear shows on your character: body gear colours the robe, head gear changes the hat, leg gear colours the trousers and boots. Every item has a rarity, shown by the colour of its box and name: normal (white), rare (blue), epic (yellow), legend (red), myth (black) and impossible (rainbow). Impossible items are almost never found.</p>
-<p>Every land has its own bosses, like the Iron-Tusk Boar King on the plains or the Frost Roc on the high peaks, and you can run into one anywhere out there. Beating a boss pays well and can drop rare gear; losing hurts, and a few leave a curse. Curses now reach every part of life: your money, markets, stats, die, arts, how often monsters find you, and your spirit and lifespan.</p>
-<p>At birth you pick one of seven: Human (your parents are ordinary, or you were grown in a lab), Spirit, Elf, Demon, Angel, Monster (chance makes you a vampire, werewolf, fox-kin, jiangshi or ghost) or Machine. A die next to a choice means chance decides your blood.</p>
-<p>Every blood has two strengths and two weaknesses, shown in green and red on the birth screen and under Details in ตัวฉัน. They change your rolls, what shops charge and what work pays, how often monsters find you, how hard sickness hits, and your health each year in certain lands. A vampire burns in the sun of the plains, the desert and heaven, while an elf heals in the forests and sickens in the Neon City.</p>
-<p>Each event happens only once in a life. Something like it can come again only from someone new, and then the story opens differently and names who brings it. Steady parts of life, like work, training, the blood's hunger, rivals, bosses and the Eclipse, keep their own rhythm. On top of the main events there are 540 everyday stories, each told in its own way in every land, with its own people, places, finds, food, beasts and disasters. Curses show as a dark aura around you, one colour for each curse. When you talk to someone, every path is taken once; afterwards they ask whether there is anything else, and you can say there is more or say goodbye.</p>
-<p>Every event now plays as a short scene: its story appears one sentence at a time under the picture, and the figures act it out. Danger makes the other figure rear up, sadness brings tears, joy makes them hop, and a find glints on the ground. When you answer, your character acts it out: a strike, a dash, gathering qi, a bow, reading a scroll, thinking, handing over jade, sitting or praying, or turning to leave. Then the other figure reacts to how it went. At speed ×10 and ×20 each scene is one quick beat.</p>
-<p>The Crimson Eclipse is a dark-side organisation that means to conquer the world, and its grip grows every year (World › Here shows it). You can swear to it, carry out its orders and climb its ranks to the throne, or refuse it, break its plots and survive its assassins until it falls. The stronger it grows, the more dangerous the world becomes for everyone outside it.</p>
-<p>Every sect teaches its own ladder of 11 arts. The elder shows you the next one once you reach Lv 2 in the one before, and the later arts are taught only to disciples the elder trusts, so keep visiting and learning. Learn all 11 and earn a close bond, and the elder shows you the sect's secret art. Secret arts also turn up in the manuals of dead masters, and the five immortal arts, which add the most years of all, are found only carved in hidden caves in the mountains and in heaven.</p>
-<p>Each of the ten lands has its own 11 monsters, 110 in all, from boars and sand scorpions to patrol drones, hungry ghosts and sky whales. The monster that attacks a village or haunts a city road is one that lives where you are. Meet 40 different ones and you earn a title.</p>
-<h4>Never growing old</h4>
-<p>Vampires, jiangshi, liches, digital ghosts and true immortals never die of old age: their lifespan shows ∞. They can still die of wounds, sickness and hunters, heavenly tribulations strike them every century, harder each time, heaven may curse them back into mortality, and after centuries the weight of endless years may make them choose to rest. A jiangshi rises from corpse qi in haunted places or from a jiangshi bite. A celestial’s lotus rebirth can turn a lich, jiangshi or vampire back into a living human with a fresh mortal span.</p>
-<h4>Curses</h4>
-<p>Witches, cursed relics and heaven itself can curse you. Each curse does its own harm: worse rolls, fewer years, lost jade, a darkening heart, sealed meridians, or an ageless being made mortal. Exorcist monks break curses for jade or a Qi roll, or you can swallow a curse and turn it into power at the cost of your heart. An exorcism scroll breaks one, a peach-wood ward blocks the next, and the pure spring or a lotus rebirth wash them all away. The Me tab lists your curses.</p>
-<h4>Corruption</h4>
-<p>Failure, betrayal and dark choices fill the corruption meter. When it is full your heart shatters and you may fall to the demonic path: great power, a cold heart, and hunters at your door. Redemption is possible.</p>
-<h4>Money</h4>
-<p>There are 17 jobs, from farmer and blacksmith to netrunner and assassin. Find them on the job board or ask the people you meet ("Work here"). Each job has four ranks: work builds experience, and with enough of it you get a promotion review and higher pay. Thieves and assassins earn well but darken the heart. You can quit any time.</p>
-<p>Your work and your path bring jade each year, and living costs take some back. Keep spare jade in the bank for 5% a year.</p>
-<h4>Saving</h4>
-<p>Your life saves itself every year. Continue from the title page. Achievements stay with you across every life.</p>`,
-`<h4>ชีวิตดำเนินไปอย่างไร</h4>
-<p>คุณถือกำเนิด และหนึ่งปีผ่านไปทุกไม่กี่วินาที เหตุการณ์จะเข้ามาหาคุณระหว่างทาง แต่ละตัวเลือกจะบอกค่าสถานะที่ใช้ แต้มที่ต้องได้ และโอกาสสำเร็จ</p>
-<h4>การทอย</h4>
-<p>แต้มของคุณคือลูกเต๋าชะตา บวกค่าสถานะหารสิบ บวกวิชายุทธ์และอาวุธ ใช้หยกเพื่อขยายลูกเต๋า: d6, d8, d10, d12, d20, d40, d60, d80 และ d100 ลูกเต๋าที่ใหญ่ขึ้นทอยได้สูงขึ้น แต่เป้าหมายก็เพิ่มตาม โดยเพิ่มช้ากว่าขนาดลูกเต๋า: การทดสอบที่ต้องได้ 5 บน d6 จะต้องได้ราว 14 บน d20 และ 55 บน d100 แต้มเสริมจากค่าสถานะก็เพิ่มตามลูกเต๋าแบบเดียวกัน ค่าสถานะจึงสำคัญกับลูกเต๋าทุกขนาด คำสาปบางอย่างทำให้ลูกเต๋าที่ทอยเล็กลง จนถึง d4 การใช้ไอเทมลูกเต๋า ให้ใส่ไว้บนเข็มขัดยาก่อน แล้วแตะที่แท็บเล่นก่อนเลือก จะใช้กับการทอยครั้งนั้น</p>
-<p>ค่าสถานะมีหกอย่าง: กาย ความว่องไว (วิ่ง ปีน หลบ แอบ) ความรอบรู้ (อ่าน ศึกษา สมุนไพร ประวัติศาสตร์) การวิเคราะห์ (คิดหาทางออก) ปราณ และเสน่ห์ เลือกหนึ่งอย่างใน ตัวฉัน › การฝึกฝน เพื่อให้โตเร็วขึ้น ปราณมีสี่ชนิด: ปราณภายใน ปราณมาร ปราณโลหิต และปราณธรรมชาติ คุณจะมีปราณชนิดนั้นเมื่อฝึกวิชาที่ใช้มัน และแต่ละชนิดช่วยเพิ่มแต้มการทอยปราณ</p>
-<p>ลักษณะนิสัย: คุณเกิดมาพร้อมอุปนิสัยติดตัว และสิ่งที่คุณเลือกเองจะค่อย ๆ เปลี่ยนมัน ลักษณะนิสัยสองแบบที่เด่นที่สุด เช่น คนบ้ามุทะลุ หรือ สุขุม จะแสดงใน ชะตา › นิสัย เมื่อเล่นอัตโนมัติ นิสัยจะชี้นำการเลือก: คนบ้ามุทะลุจะเลือกทางที่ไม่ต้องใช้ความคิดแปดในสิบครั้ง</p>
-<h4>อายุขัย</h4>
-<p>มนุษย์ที่แข็งแรงอยู่ได้ถึง 120 ปี โรคภัยจะลดอายุขัย และความชราจะกัดกร่อนสุขภาพ บางเผ่าพันธุ์มีอายุยืนกว่า</p>
-<h4>เส้นทาง</h4>
-<p>เมื่ออายุ 15 คุณเลือกได้ว่าจะเข้าสำนักกระบี่ (ผู้บำเพ็ญ) สถาบันเวทมนตร์ ห้องแล็บของนักวิทยาศาสตร์บ้า หรืออาชีพธรรมดา ทุกเส้นทางมีภารกิจหลักและยืดอายุได้ ทั้งขั้นบำเพ็ญ พิธีลิช อวัยวะไซเบอร์ และการอัปโหลดจิต</p>
-<h4>โลกและผู้คน</h4>
-<p>แผ่นดินนี้มี 54 สถานที่ใน 10 ภูมิภาค ทั้งหมู่บ้านและเมืองหลวงแห่งที่ราบภาคกลาง สำนักสิบแห่งบนเทือกเขาสำนัก ป่าลึก ยอดเขาสูง มหานครนีออน ชายฝั่ง ทะเลทราย ดินแดนผีสิง ปราสาทจอมมาร และแดนสวรรค์ เมื่ออายุ 12 ปีคุณเดินทางได้โดยเสียหยกเล็กน้อย บางแห่งจะเปิดเมื่อคุณโตขึ้นหรือแข็งแกร่งขึ้น</p>
-<p>ทุกสถานที่มีผู้คนให้พบ แตะ "คุยกับ" เพื่อพบพวกเขา หรือรอให้พวกเขามาหาคุณเอง พวกเขาสอนวิชา ขายของ รักษาโรค ให้งานล่าค่าหัว หรือมอบภารกิจ ภารกิจมีทั้งนำจดหมายไปส่งอีกที่ เพิ่มค่าสถานะ ทอยชนะ หรือนำหยกมาให้ ทำสำเร็จจะได้หยกและรางวัลตามแบบของผู้ให้ภารกิจ รับภารกิจได้พร้อมกันสามอย่าง</p>
-<p>เมื่อพบใครจะมีสองทางเลือกเสมอ คือ พูดคุย หรือ ลาก่อน พูดคุยจะนำไปสู่ ฟังเรื่องเล่า หรือ ถาม ถามจะแสดง ซื้อขาย (รายการสินค้าทั้งหมดที่เขาขาย) และสิ่งที่เขาต้องการ: ภารกิจ การฝึก การรักษา และบริการอื่น ทุกขั้นมีคำตอบให้เลือกสองแบบ ผู้คนจะเล่าเรื่องเดือดร้อน ตำนานเก่า วิธีรับมือกับกาลเวลา หรือขอทดสอบฝีมือคุณ แต่ละบทสนทนาลึกสามขั้น จึงจบได้ 8 แบบขึ้นไป ทั้งมิตรภาพ หยก สมบัติ วิชา อายุ จิตใจ คำสาป หรือใจที่มืดลง บางตอนจบต้องทอยลูกเต๋า ผู้คนจดจำคุณ ถ้าคุณใจดี เขาจะกลายเป็นเพื่อน ให้รางวัลภารกิจมากขึ้น และอาจมีของขวัญให้</p>
-<h4>กระเป๋า</h4>
-<p>กระเป๋าของคุณใส่ของได้ถึง 24 ชิ้น นอกจากไอเทมลูกเต๋า ทั้งยาที่ใช้ได้ ชุดเกราะและเครื่องรางที่สวมได้ (ช่วยเพิ่มแต้มทอย) และของมีค่าที่ขายเป็นหยกได้ หาได้ระหว่างทาง ได้เป็นรางวัล และซื้อได้จากพ่อค้า ช่างตีเหล็ก และหมอ</p>
-<h4>การยืดอายุขัย</h4>
-<p>นอกจากเส้นทางของคุณ คุณเลือกยืดอายุเองได้จากแท็บตัวฉัน ทั้งผ่าตัดไซบอร์กในมหานครนีออน (อัปเกรดห้าขั้น) บำเพ็ญเพียรในสำนัก ยอดเขา และป่า (เวลาผ่านไประหว่างบำเพ็ญ) และวิชาเซียนบนยอดเขาสูงและสวรรค์ (+20 ปีต่อระดับ) ทุกอย่างต้องทอย และล้มเหลวจะเจ็บตัว</p>
-<h4>การเปลี่ยนเผ่าพันธุ์</h4>
-<p>สายเลือดของคุณเปลี่ยนได้ระหว่างชีวิต ทั้งจุมพิตจิ้งจอกในป่า มังกรใกล้ตายบนยอดเขา หมอกแห่งขุนเขา การสร้างร่างสังเคราะห์ในมหานคร เลือดมารในดินแดนมืด หรือดาวตกที่ใดก็ได้ สายเลือดใหม่จะเพิ่มเข้ากับของเดิม คุณจึงเป็นแวมไพร์จิ้งจอกที่มีชิ้นส่วนไซเบอร์ได้ แต่บางแบบผสมกันไม่ได้ เลือดแวมไพร์กับหมาป่าไม่อาจอยู่ร่วมกัน และร่างเหล็กทั้งตัวไม่มีเลือดให้กัด แวมไพร์ที่ผ่าตัดไซบอร์กจนครบจึงสูญเสียสายเลือดแวมไพร์ ปีศาจก็อาจครอบงำคุณได้ ทั้งแวมไพร์ในดินแดนผีสิง มนุษย์หมาป่าในป่าลึก หรือแก่นอสูรบนยอดเขาและทะเลทราย แต่ละแบบมีความหิวกระหายและอันตรายของตัวเอง น้ำพุบริสุทธิ์บนสวรรค์ทำให้กลับเป็นมนุษย์ได้ ค่าสถานะและอายุขัยจะเปลี่ยนตามสายเลือดใหม่</p>
-<h4>ความเข้าใจในวิชา</h4>
-<p>ทุกเผ่าพันธุ์บำเพ็ญได้ รวมถึงแวมไพร์และไซบอร์ก แต่ความเข้าใจในวิชาต่างกัน ความเข้าใจมาจากสายเลือดและค่าสถานะที่วิชานั้นใช้ เอลฟ์และผู้เกิดจากวิญญาณถนัดวิชาเซียน มนุษย์หมาป่าถนัดวิชายุทธ์ ผู้สังเคราะห์และไซบอร์กถนัดเทค และชิ้นส่วนไซเบอร์ทุกชิ้นทำให้รับรู้ปราณยากขึ้น ทุกบทเรียนให้ความรู้แจ้งเท่ากับค่าความเข้าใจ ครบหนึ่งแต้มคือหนึ่งขั้น อัจฉริยะจึงก้าวได้ทีละสองขั้น ส่วนผู้หัวทึบต้องเรียนหลายครั้ง ความเข้าใจยังกำหนดพลังและอายุที่ได้จากแต่ละขั้นด้วย อาจารย์ร่วมสายเลือดสอนวิชาสายเลือดที่มีแต่เผ่าของคุณเรียนได้ ดูความเข้าใจได้ที่แท็บตัวฉัน</p>
-<h4>ตลาด การประมูล และคู่แข่ง</h4>
-<p>ตั้งแต่อายุ 10 ปี หน้าโลก › ที่นี่ จะมีตลาดซึ่งสินค้าขึ้นกับภูมิภาค สำนักขายคัมภีร์วิชาและยา มหานครนีออนขายชิ้นส่วนโครม เมืองผีสิงขายเครื่องรางกันคุณ สวรรค์ขายของอายุยืน การอ่านคัมภีร์คือบทเรียนของวิชานั้น ในสลัม ดินแดนผีสิง และดินแดนมืดมีตลาดมืด ราคาถูกและต้องห้าม แต่บางชิ้นเป็นของปลอม ยามอาจปรับ และบางชิ้นติดคำสาป ในเมืองใหญ่มีการประมูล และคู่แข่งอาจประมูลแข่งกับคุณ คู่แข่งสามคนเติบโตไปพร้อมกับคุณ เลือกเส้นทางของตน แข็งแกร่งขึ้นตามคุณ ท้าประลอง และอาจตายก่อนคุณ ปีศาจป้วนเปี้ยนนอกเมืองและบางครั้งบุกหมู่บ้าน</p>
-<h4>การกระทำของคุณและเลเวล</h4>
-<p>ในแท็บเล่น แถวการกระทำให้คุณลงมือเองได้: สำรวจที่นี่ ล่าสัตว์ประหลาดของดินแดนนี้ เดินทางไปที่ใหม่ ฝึกหนัก หรือท้าประลองกับคู่แข่งหรือปรมาจารย์ประจำถิ่น แต่ละอย่างใช้พลังงาน 1 หน่วย และพลังงานจะเติมเต็มทุกปี ถ้ามีการตัดสินใจค้างอยู่ สิ่งที่คุณกดจะรอในคิว เมื่อเป็นโหมดอัตโนมัติ (ชะตา › นิสัย › การกระทำของคุณ) ลักษณะนิสัยจะเลือกให้</p>
-<p>คุณจะไม่แข็งแกร่งขึ้นเพียงเพราะอายุมากขึ้นอีกต่อไป ค่าสถานะแต่ละอย่างเรียนรู้จากการใช้: การทอยสอนให้ (แพ้ก็ได้เรียนรู้เล็กน้อย) ส่วนงาน การฝึก การต่อสู้ และการฝึกวิชาสอนได้มากกว่า การต่อสู้ที่ยากที่สุดสอนได้มากที่สุด เลเวลของคุณสูงขึ้นจากทั้งหมดนี้และผ่านขั้นต่าง ๆ ตั้งแต่ปุถุชนจนถึงเซียน ทุกเลเวลให้ 2 แต้มเพื่อแจกด้วยปุ่ม + ในตัวฉัน เพิ่มขีดจำกัดของค่าสถานะทุกอย่าง และทุก 10 เลเวลจะเพิ่มพลังงาน สัตว์ประหลาดและการดวลจะแสดงเลเวลของมันเทียบกับของคุณ</p>
+<ul><li><b>Enter</b> from World › Tower for ⚡1. You stay inside and climb floor by floor.</li>
+<li><b>Between floors:</b> Climb on or Leave the tower. Each floor takes a month.</li>
+<li><b>1,000 floors:</b> monsters, halls, trials and wardens. Big rewards every 100 floors.</li></ul>
+<h4>Work and money</h4>
+<ul><li><b>Jobs:</b> 17, each with four ranks. Find them on the job board or ask people.</li>
+<li><b>Jade:</b> pay each year, minus living costs.</li>
+<li><b>Bank:</b> 5% a year. Deposit all or withdraw any amount.</li></ul>
+<h4>Fate</h4>
+<ul><li><b>Habits:</b> set each kind of decision to Manual or Auto.</li>
+<li><b>Personality:</b> grows from the choices you make by hand. Auto follows it.</li>
+<li><b>Dreams:</b> pick a dream. When it comes true, you gain years and spirit.</li>
+<li><b>Curses:</b> they hurt rolls, years, jade or more. Exorcists can lift them.</li></ul>
+<h4>Achievements and ranking</h4>
+<ul><li><b>Achievements:</b> 260 in all, kept across lives. 50 are hidden as ??? until you earn them.</li>
+<li><b>Titles:</b> names the world gives you. Each adds stat points.</li>
+<li><b>Ranking:</b> the online board of the longest lives, in the menu.</li></ul>
+<h4>Menu and saving</h4>
+<ul><li><b>Menu (top right):</b> guide, achievements, ranking, music, sound, roll by hand and language.</li>
+<li><b>Saving:</b> automatic every year. Continue from the title page.</li></ul>`,
+`<h4>เป้าหมาย</h4>
+<p>มีชีวิตให้ยืนยาวที่สุด คุณถือกำเนิด หนึ่งปีผ่านไปทุกไม่กี่วินาที และชีวิตจะนำเหตุการณ์มาให้คุณตัดสินใจ สถิติสูงสุดแสดงข้างอายุของคุณ</p>
+<h4>แท็บเล่น</h4>
+<ul><li><b>ด้านบน:</b> ชื่อเหตุการณ์และสิ่งที่กำลังเกิดขึ้น</li>
+<li><b>ตรงกลาง:</b> คำตอบสองข้อ แต่ละข้อบอกค่าสถานะที่ใช้ทอยและตัวเลขที่ต้องการ</li>
+<li><b>ด้านล่าง:</b> เข็มขัดยา (แตะเพื่อใช้) และการกระทำของคุณ</li>
+<li><b>การกระทำ:</b> สำรวจ ล่า เดินทาง ฝึกหนัก ท้าประลอง และรักษาถ้าคุณเป็นหมอ ใช้ ⚡1 ต่อครั้ง พลังงานเติมทุกปี</li>
+<li><b>คิว:</b> แตะการกระทำระหว่างตัดสินใจ แล้วมันจะทำต่อทันทีหลังจากนั้น</li>
+<li><b>ความเร็ว:</b> ×1 ถึง ×20 <b>อัตโนมัติ:</b> ให้นิสัยเลือกแทนคุณ</li></ul>
+<h4>ลูกเต๋าและการทอย</h4>
+<ul><li><b>การทอย:</b> ลูกเต๋า + โบนัสค่าสถานะ + วิชาและอุปกรณ์ ถึงเป้าหมายก็ชนะ</li>
+<li><b>ลูกเต๋าใหญ่ขึ้น:</b> ซื้อ d8 ถึง d100 ด้วยหยก เป้าหมายจะโตตามแต่ช้ากว่า</li>
+<li><b>ไอเทมลูกเต๋า:</b> เลือกจากเข็มขัดก่อนตอบเพื่อเปลี่ยนผลทอย</li>
+<li><b>ทอยเอง:</b> เปิดในเมนู แล้วแตะ ทอย! (หรือ Space) เพื่อทอยลูกเต๋าด้วยตัวเอง</li></ul>
+<h4>การต่อสู้และพลังชีวิต</h4>
+<ul><li><b>แถบพลังชีวิต:</b> สัตว์ประหลาด บอส และคู่ต่อสู้ทุกตัวมีพลังชีวิตและเลเวล</li>
+<li><b>ชนะแต่ละครั้งคือการโจมตี</b> ชนะมาก อาวุธดี และเลเวลสูง จะตีแรงขึ้น</li>
+<li><b>ขณะที่มันยังยืนอยู่:</b> เลือกโจมตีต่อหรือถอยกลับ ถ้าพลาด มันจะโต้กลับ</li>
+<li><b>สุขภาพของคุณ:</b> ถ้าเหลือ 0 คุณจะตาย รักษาด้วยยาเม็ด โอสถ หมอ หรือวิชารักษา</li></ul>
+<h4>ค่าสถานะและเลเวล</h4>
+<ul><li><b>หกค่าสถานะ:</b> กาย ความว่องไว ความรอบรู้ การวิเคราะห์ ปราณ เสน่ห์</li>
+<li><b>เติบโตจากการใช้</b> ไม่ใช่จากอายุ การทอย การต่อสู้ การฝึก และการงานช่วยสอน</li>
+<li><b>เลเวลอัป:</b> ได้ 2 แต้มให้แจก เลเวลพาคุณผ่านขั้นการบำเพ็ญ จากปุถุชนถึงเซียน</li>
+<li><b>จุดเน้น:</b> ตัวฉัน › การฝึกฝน เลือกค่าสถานะที่โตเร็วที่สุด</li></ul>
+<h4>อายุขัยและจิตใจ</h4>
+<ul><li><b>อายุขัย:</b> มนุษย์ที่แข็งแรงอยู่ได้ราว 120 ปี เผ่าพันธุ์ เส้นทาง วิชา ยา และการผ่าตัดเพิ่มปีได้</li>
+<li><b>จิตใจ:</b> ความต้องการมีชีวิต ความฝัน เพื่อน และความสุขช่วยเพิ่ม</li>
+<li><b>เมื่ออยู่เกินอายุขัยตามธรรมชาติ</b> รักษาจิตใจให้เกินครึ่ง ไม่เช่นนั้นอาจสิ้นหวังที่จะมีชีวิต</li>
+<li><b>ตัวฉัน › ยืดอายุขัย:</b> ผ่าตัดไซบอร์ก ปลีกวิเวก วิชาเซียน</li></ul>
+<h4>ธรรมะและอธรรม</h4>
+<ul><li><b>คุณธรรม:</b> จาก −100 ถึง +100 แสดงในตัวฉัน การเลือกที่ใจดีเพิ่ม ส่วนที่โหดร้ายหรือมืดมนลด</li>
+<li><b>คนฝ่ายธรรมะ</b> (พระ หมอ สำนักฝ่ายธรรมะ) ชอบคนดี <b>คนฝ่ายอธรรม</b> (มาร ดินแดนมืด โลกใต้ดิน) ชอบคนชั่ว</li>
+<li><b>ฝ่ายเดียวกัน:</b> ต้อนรับอบอุ่น ลด 15% ค่าจ้างมากขึ้น <b>ต่างฝ่าย:</b> แพงขึ้น 30% ค่าจ้างน้อยลง และถ้าสุดขั้วจะไม่ให้งานเลย</li></ul>
+<h4>เผ่าพันธุ์และเส้นทาง</h4>
+<ul><li><b>กำเนิด:</b> มนุษย์ วิญญาณ เอลฟ์ มาร เทวดา อสูร หรือจักรกล แต่ละแบบมีข้อดีและข้อเสีย</li>
+<li><b>สายเลือดเปลี่ยนได้</b> จากเหตุการณ์หายาก และบางแบบผสมกันได้</li>
+<li><b>เส้นทางเมื่ออายุ 15:</b> ผู้บำเพ็ญ จอมเวท นักวิทยาศาสตร์บ้า หรืออาชีพธรรมดา เส้นทางลิชและจักรกลมาทีหลัง</li>
+<li><b>ความมืด:</b> ความล้มเหลวและการกระทำชั่วเติมมัน เมื่อเต็ม ใจของคุณจะแตกสลายสู่เส้นทางมาร</li></ul>
+<h4>วิชา สำนัก และการรักษา</h4>
+<ul><li><b>วิชา:</b> เรียนจากปรมาจารย์ ตำรา และคัมภีร์ เพิ่มผลทอย บางวิชาเพิ่มอายุ</li>
+<li><b>สำนัก:</b> สิบเอ็ดสำนัก แต่ละแห่งมีบันได 11 วิชาและวิชาลับหนึ่งวิชาสำหรับศิษย์ที่ไว้ใจ</li>
+<li><b>สำนักธาราหยกโอสถ:</b> วิชารักษาที่ฟื้นฟูคุณทุกปี หมอใช้การกระทำรักษาเพื่อรักษาคนป่วยฟรี (ได้คุณธรรม) หรือคิดค่ารักษา (ได้หยก)</li>
+<li><b>ไอเทมรักษา:</b> ยาพอก โอสถ ยาต่อกระดูก เจลรักษา และน้ำอมฤต</li></ul>
+<h4>ไอเทมและอุปกรณ์</h4>
+<ul><li><b>กระเป๋า:</b> ยาไว้ใช้ อุปกรณ์ไว้สวม สมบัติไว้ขาย</li>
+<li><b>อุปกรณ์:</b> ศีรษะ ลำตัว ขา มือทั้งสอง และเข็มขัดยา 5 ช่อง สิ่งที่สวมแสดงบนตัวละคร</li>
+<li><b>ระดับ:</b> ธรรมดา หายาก มหากาพย์ ตำนาน เทพนิยาย เป็นไปไม่ได้ ของดีที่สุดหายากมาก</li>
+<li><b>อาวุธ:</b> กระบี่ หอก ธนู พัด แส้ ปืน และอื่น ๆ แต่ละแบบมีท่าโจมตีของตัวเอง</li></ul>
+<h4>โลก</h4>
+<ul><li><b>ที่นี่:</b> ผู้คนของสถานที่นี้ พูดคุย แล้วฟังเรื่องเล่าหรือถามเรื่องซื้อขาย งาน และภารกิจ</li>
+<li><b>ตลาด:</b> สินค้าตามภูมิภาค ตลาดมืดและการประมูลในที่ลับตา</li>
+<li><b>เดินทาง:</b> 55 สถานที่ในสิบภูมิภาค จ่ายด้วยหยก</li>
+<li><b>ภารกิจ:</b> งานที่ผู้คนมอบให้ พร้อมรางวัล</li>
+<li><b>คู่แข่ง:</b> เติบโตและใช้ชีวิตของตัวเองไปพร้อมคุณ</li>
+<li><b>สุริยคราสโลหิต:</b> องค์กรมืด จะเข้าร่วมหรือต่อต้านก็ได้</li></ul>
 <h4>หอคอยสิ้นโลกา</h4>
-<p>ใน โลก › หอคอย คุณปีนหอคอย 1,000 ชั้น ชั้นละ 1 พลังงาน ส่วนใหญ่มีสัตว์ประหลาดที่แข็งแกร่งขึ้นเรื่อย ๆ ทุกชั้นที่ 10 มีผู้พิทักษ์พร้อมของรางวัล ทุกชั้นที่ 5 เป็นห้องฝึก และทุกชั้นที่ 7 เป็นบททดสอบปัญญา ถ้าแพ้จะถูกเหวี่ยงออกมาพร้อมบาดแผล แต่ชั้นที่ผ่านแล้วยังอยู่ ทุก 100 ชั้นได้รางวัลใหญ่ และชั้นบนสุดได้รางวัลยิ่งใหญ่ที่สุด เมื่อคุณแข็งแกร่งกว่าชั้นถัดไปมาก การปีนหนึ่งครั้งจะผ่านได้ถึงห้าชั้น</p>
-<h4>เสียง</h4>
-<p>การพบเจอ ลูกเต๋า การโจมตี และการขึ้นเลเวลมีเสียงประกอบ และแต่ละดินแดนมีดนตรีของตัวเอง ปิดดนตรีหรือเสียงประกอบได้ในเมนู</p>
-<h4>นิสัยและคิวคำสั่ง</h4>
-<p>ในแท็บชะตา หน้านิสัยให้ตั้งการตัดสินใจแต่ละประเภทเป็นเลือกเองหรืออัตโนมัติ เมื่ออัตโนมัติ จะตัดสินตามบุคลิก (กล้าได้กล้าเสีย ใจดี ละโมบ ช่างสงสัย เหี้ยมโหด) ซึ่งเติบโตจากสิ่งที่คุณเลือกเอง และตามสภาพของตัวละคร ระหว่างที่มีการตัดสินใจค้างอยู่ คุณยังกดพูดคุย เดินทาง ลาออก หรือยืดอายุได้ มันจะรอในคิวและทำทันทีหลังจากนั้น ตัวเลือกจะแสดงเพียงสิ่งที่ต้องใช้ เช่น ทอยเสน่ห์ หรือราคา ไม่บอกผลลัพธ์</p>
-<h4>เป้าหมาย: มีชีวิตยืนยาว</h4>
-<p>เป้าหมายของทุกชีวิตคือมีชีวิตให้ยืนยาวที่สุด แถบด้านบนแสดงสถิติข้างอายุของคุณ สิบชีวิตที่ยาวที่สุดเก็บไว้ที่ชีวิตที่ยืนยาวที่สุดในเมนู และหน้าจบบอกว่าชีวิตนี้อยู่อันดับเท่าไร ความสำเร็จจำนวนมากมีไว้สำหรับการมีอายุยืนยาว</p>
-<h4>สภาพจิตใจและความฝัน</h4>
-<p>สภาพจิตใจคือความต้องการที่จะมีชีวิตอยู่ เป็นครั้งคราวจะมีความฝันใหม่เกิดขึ้น เลือกหนึ่งอย่าง และเมื่อมันเป็นจริงคุณจะได้อายุและจิตใจเพิ่มขึ้น เพื่อนเก่าช่วยให้จิตใจดีขึ้น ส่วนวันสีเทาและกาลเวลาอันยาวนานกัดกร่อนมัน เมื่อมีอายุเกินอายุขัยตามธรรมชาติของเผ่าพันธุ์ (120 ปีบวกอายุของสายเลือด) จิตใจจะลดลงทุกปีและเร็วขึ้นทุกศตวรรษ แถบจะเป็นสีแดงเมื่อต่ำกว่า 50 ทุกปีที่ต่ำกว่า 50 คุณอาจหมดความต้องการที่จะมีชีวิตและชีวิตจะจบลง ยิ่งต่ำยิ่งมีโอกาสมาก และแทบแน่นอนเมื่อถึงศูนย์ ยาแห่งความสุข โคมหัวใจ และล็อกเก็ตความทรงจำที่สวมเป็นเครื่องรางช่วยได้ จึงต้องไล่ตามความฝันใหม่อยู่เสมอ</p>
-<p>ฉายา: ผู้คนจะตั้งชื่อเรียกคุณตามสิ่งที่คุณทำ เช่น หมัดเหล็ก เมื่อร่างกายแข็งแกร่ง หรือ ผู้ชนะร้อยครา แต่ละฉายาเพิ่มแต้มค่าสถานะเมื่อได้รับ และขยายขีดจำกัดของค่านั้น ฉายาล่าสุดจะแสดงข้างชื่อคุณ เผ่าพันธุ์ ช่วงวัย และฉายาจะแสดงเป็นป้ายใน ตัวฉัน › ตัวคุณ แตะ ฉายา เพื่อดูทั้งหมด</p>
-<p>ค่าสถานะเริ่มต้นมีขีดจำกัด 100 ฉายาช่วยขยายขีดจำกัด และเมื่อค่าที่คุณฝึกเน้นแตะขีดจำกัด อาจทะลวงขีดจำกัดเพิ่มได้อีก 25 ไม่มีเพดานสูงสุด ค่าสถานะ วิชา และอุปกรณ์จะเพิ่มแต้มในทุกการทอย</p>
-<p>อุปกรณ์สวมใส่มีช่องศีรษะ ลำตัว ขา มือขวา (อาวุธ) และมือซ้าย พร้อมเข็มขัดยาห้าช่อง ยาบนเข็มขัดใช้ได้ด้วยการแตะครั้งเดียว และเมื่อสุขภาพหรือจิตใจต่ำ ยาบนเข็มขัดจะถูกใช้เอง</p>
-<p>หน้าอุปกรณ์สวมใส่แสดงตัวละครของคุณพร้อมช่องสี่เหลี่ยมรอบตัวสำหรับแต่ละช่อง แตะช่องเพื่อดูของที่อยู่ข้างใน ของที่สวมจะแสดงบนตัวละคร: อุปกรณ์ลำตัวเปลี่ยนสีชุด อุปกรณ์ศีรษะเปลี่ยนหมวก อุปกรณ์ขาเปลี่ยนสีกางเกงและรองเท้า ไอเทมทุกชิ้นมีระดับ ดูได้จากสีของกรอบและชื่อ: ธรรมดา (ขาว) หายาก (น้ำเงิน) มหากาพย์ (เหลือง) ตำนาน (แดง) เทพนิยาย (ดำ) และเป็นไปไม่ได้ (สีรุ้ง) ไอเทมระดับเป็นไปไม่ได้แทบไม่มีวันพบ</p>
-<p>แต่ละดินแดนมีบอสของตัวเอง เช่น ราชาหมูป่างาเหล็กในที่ราบ หรือนกยักษ์แห่งน้ำแข็งบนยอดเขาสูง และคุณอาจเจอมันได้ทุกที่ในดินแดนนั้น การปราบบอสได้รางวัลงามและอาจได้อุปกรณ์หายาก ถ้าแพ้จะบาดเจ็บ และบางตัวทิ้งคำสาปไว้ คำสาปตอนนี้ส่งผลได้ทุกด้านของชีวิต: เงิน ตลาด ค่าสถานะ ลูกเต๋า วิชา ความถี่ที่ปีศาจหาคุณเจอ จิตใจ และอายุขัย</p>
-<p>เมื่อเกิด คุณเลือกได้หนึ่งในเจ็ด: มนุษย์ (พ่อแม่เป็นคนธรรมดา หรือคุณถูกเพาะในห้องแล็บ) วิญญาณ เอลฟ์ ปีศาจ เทวดา อสูร (โชคชะตาทำให้คุณเป็นแวมไพร์ มนุษย์หมาป่า เผ่าจิ้งจอก ผีดิบ หรือผี) หรือเครื่องจักร ลูกเต๋าข้างตัวเลือกหมายถึงโชคชะตาจะเลือกสายเลือดให้คุณ</p>
-<p>ทุกสายเลือดมีจุดแข็งสองข้อและจุดอ่อนสองข้อ แสดงเป็นสีเขียวและสีแดงในหน้าถือกำเนิด และในรายละเอียดของแท็บตัวฉัน ส่งผลต่อแต้มทอย ราคาในร้าน ค่าจ้าง ความถี่ที่อสูรจะพบเจ้า ความรุนแรงของโรค และสุขภาพในแต่ละปีเมื่ออยู่ในบางดินแดน เช่น แวมไพร์จะถูกแดดแผดเผาในที่ราบ ทะเลทราย และสวรรค์ ส่วนเอลฟ์จะฟื้นตัวในป่าและป่วยในมหานครนีออน</p>
-<p>แต่ละเหตุการณ์เกิดขึ้นเพียงครั้งเดียวในหนึ่งชีวิต เรื่องทำนองเดียวกันจะกลับมาได้ก็ต่อเมื่อมาจากคนใหม่ และเรื่องจะเปิดต่างออกไปพร้อมบอกว่าใครนำมา ส่วนจังหวะประจำของชีวิต เช่น งาน การฝึก ความกระหายของสายเลือด คู่แข่ง บอส และสมาคมสุริยคราส ยังเป็นไปตามจังหวะเดิม นอกจากเหตุการณ์หลักยังมีเรื่องราวในชีวิตประจำวันอีก 540 เรื่อง เล่าต่างกันไปในแต่ละดินแดน ทั้งผู้คน สถานที่ ของที่พบ อาหาร สัตว์ร้าย และภัยพิบัติ คำสาปจะแสดงเป็นออร่ามืดรอบตัวคุณ หนึ่งสีต่อหนึ่งคำสาป เมื่อพูดคุยกับใคร แต่ละทางเลือกเลือกได้ครั้งเดียว จากนั้นเขาจะถามว่ามีอะไรอีกไหม คุณตอบได้ว่ามีอีก หรือลาก่อน</p>
-<p>ทุกเหตุการณ์จะเล่นเป็นฉากสั้น ๆ เรื่องราวจะปรากฏทีละประโยคใต้ภาพ และตัวละครจะแสดงตาม อันตรายทำให้อีกฝ่ายผงาดขึ้น ความเศร้าทำให้น้ำตาไหล ความสุขทำให้กระโดดดีใจ และของที่พบจะส่องประกายบนพื้น เมื่อคุณเลือกคำตอบ ตัวละครของคุณจะแสดงตาม เช่น ฟาดฟัน พุ่งตัว รวบรวมปราณ คำนับ อ่านคัมภีร์ ครุ่นคิด ยื่นหยกให้ นั่งหรือสวดมนต์ หรือหันหลังจากไป แล้วอีกฝ่ายจะตอบสนองตามผลที่เกิดขึ้น ที่ความเร็ว ×10 และ ×20 แต่ละฉากจะเหลือเพียงจังหวะเดียว</p>
-<p>สมาคมสุริยคราสโลหิตคือองค์กรฝ่ายมืดที่หมายจะยึดครองโลก และอำนาจของมันเพิ่มขึ้นทุกปี (ดูได้ที่ โลก › ที่นี่) คุณจะสาบานตนเข้าร่วม ทำตามคำสั่ง ไต่เต้าจนถึงบัลลังก์ หรือปฏิเสธ ทำลายแผนร้าย และรอดจากนักฆ่าจนกว่ามันจะล่มสลายก็ได้ ยิ่งมันแข็งแกร่ง โลกก็ยิ่งอันตรายสำหรับทุกคนที่อยู่นอกสมาคม</p>
-<p>ทุกสำนักมีวิชาของตัวเอง 11 ขั้น ผู้อาวุโสจะสอนขั้นถัดไปเมื่อคุณฝึกขั้นก่อนหน้าถึง Lv 2 และขั้นสูงจะสอนเฉพาะศิษย์ที่ผู้อาวุโสไว้ใจ จึงควรแวะไปเรียนบ่อย ๆ เมื่อเรียนครบ 11 ขั้นและสนิทกันมากพอ ผู้อาวุโสจะสอนวิชาลับประจำสำนักให้ วิชาลับยังพบได้ในคัมภีร์ของปรมาจารย์ที่ล่วงลับ ส่วนวิชาอมตะทั้งห้า ซึ่งเพิ่มอายุขัยได้มากที่สุด มีสลักไว้ในถ้ำลับบนภูเขาและบนสวรรค์เท่านั้น</p>
-<p>ดินแดนทั้งสิบมีสัตว์ประหลาดของตัวเองแห่งละ 11 ตัว รวม 110 ตัว ตั้งแต่หมูป่าและแมงป่องทราย ไปจนถึงโดรนลาดตระเวน เปรต และวาฬฟ้า สัตว์ประหลาดที่บุกหมู่บ้านหรือออกอาละวาดนอกเมืองจะเป็นตัวที่อาศัยอยู่ในดินแดนที่คุณอยู่ พบครบ 40 ชนิดจะได้รับฉายา</p>
-<h4>ผู้ไม่มีวันแก่</h4>
-<p>แวมไพร์ ผีดิบ ลิช วิญญาณดิจิทัล และเซียนอมตะ ไม่มีวันตายด้วยความชรา อายุขัยแสดงเป็น ∞ แต่ยังตายได้จากบาดแผล โรคภัย และนักล่า ทัณฑ์สวรรค์ผ่าลงมาทุกศตวรรษและหนักขึ้นทุกครั้ง สวรรค์อาจสาปให้กลับเป็นปุถุชน และหลังผ่านไปหลายร้อยปี น้ำหนักของกาลเวลาอาจทำให้เลือกพักผ่อนชั่วนิรันดร์ ผีดิบเกิดจากปราณศพในดินแดนผีสิงหรือจากการถูกผีดิบกัด กายบัวคืนชีพของเทพทำให้ลิช ผีดิบ หรือแวมไพร์กลับเป็นมนุษย์ที่มีชีวิตพร้อมอายุขัยใหม่</p>
-<h4>คำสาป</h4>
-<p>แม่มด วัตถุต้องสาป และสวรรค์เองสาปคุณได้ แต่ละคำสาปให้โทษต่างกัน ทั้งการทอยแย่ลง อายุสั้นลง หยกหายไป ใจมืดลง เส้นลมปราณถูกผนึก หรือทำให้ผู้ไม่มีวันแก่กลับเป็นปุถุชน พระผู้ขับไล่ถอนคำสาปได้ด้วยหยกหรือการทอยปราณ หรือคุณจะกลืนคำสาปให้กลายเป็นพลังแลกกับใจที่มืดลงก็ได้ คัมภีร์ขับไล่ถอนได้หนึ่งคำสาป เครื่องรางไม้ท้อกันคำสาปครั้งถัดไป และน้ำพุบริสุทธิ์หรือกายบัวคืนชีพล้างได้ทั้งหมด ดูคำสาปได้ที่แท็บตัวฉัน</p>
-<h4>ความมืด</h4>
-<p>ความล้มเหลว การทรยศ และทางเลือกที่ชั่วร้ายจะเติมมาตรความมืด เมื่อเต็ม จิตใจของคุณจะแตกสลายและอาจตกสู่วิถีมาร พลังมหาศาล หัวใจเย็นชา และนักล่าที่หน้าประตู แต่การกลับใจยังเป็นไปได้</p>
-<h4>การเงิน</h4>
-<p>มีอาชีพ 17 แบบ ตั้งแต่ชาวนา ช่างตีเหล็ก ไปจนถึงนักเจาะระบบและนักฆ่า หางานได้จากกระดานหางาน หรือถามผู้คนที่พบ ("ทำงานที่นี่") แต่ละอาชีพมีสี่ตำแหน่ง ทำงานแล้วได้ประสบการณ์ เมื่อพอจะได้พิจารณาเลื่อนตำแหน่งและรายได้สูงขึ้น หัวขโมยและนักฆ่าได้เงินดีแต่ใจมืดลง ลาออกได้ทุกเมื่อ</p>
-<p>งานและเส้นทางของคุณให้หยกทุกปี และค่าครองชีพจะหักคืนบางส่วน ฝากหยกที่เหลือในธนาคารเพื่อรับดอกเบี้ย 5% ต่อปี</p>
-<h4>การบันทึก</h4>
-<p>ชีวิตของคุณบันทึกเองทุกปี เล่นต่อได้จากหน้าแรก ความสำเร็จจะติดตัวคุณไปทุกชาติ</p>`);
+<ul><li><b>เข้า</b> จาก โลก › หอคอย ใช้ ⚡1 คุณจะอยู่ข้างในและปีนทีละชั้น</li>
+<li><b>ระหว่างชั้น:</b> ปีนต่อหรือออกจากหอคอย แต่ละชั้นใช้เวลาหนึ่งเดือน</li>
+<li><b>1,000 ชั้น:</b> สัตว์ประหลาด ห้องฝึก บททดสอบ และผู้พิทักษ์ รางวัลใหญ่ทุก 100 ชั้น</li></ul>
+<h4>การงานและการเงิน</h4>
+<ul><li><b>อาชีพ:</b> 17 อาชีพ แต่ละอาชีพมีสี่ระดับ หาได้จากกระดานงานหรือถามผู้คน</li>
+<li><b>หยก:</b> ได้ค่าจ้างทุกปี หักค่าครองชีพ</li>
+<li><b>ธนาคาร:</b> ดอกเบี้ย 5% ต่อปี ฝากทั้งหมดหรือถอนตามจำนวนที่ต้องการ</li></ul>
+<h4>ชะตา</h4>
+<ul><li><b>นิสัย:</b> ตั้งการตัดสินใจแต่ละแบบเป็นเลือกเองหรืออัตโนมัติ</li>
+<li><b>บุคลิก:</b> เติบโตจากการเลือกด้วยตัวเอง โหมดอัตโนมัติจะทำตามบุคลิก</li>
+<li><b>ความฝัน:</b> เลือกความฝัน เมื่อเป็นจริงจะได้อายุและจิตใจเพิ่ม</li>
+<li><b>คำสาป:</b> ทำร้ายผลทอย อายุ หยก และอื่น ๆ พระไล่ผีช่วยถอนได้</li></ul>
+<h4>ความสำเร็จและอันดับ</h4>
+<ul><li><b>ความสำเร็จ:</b> ทั้งหมด 260 รายการ เก็บไว้ข้ามทุกชีวิต 50 รายการซ่อนเป็น ??? จนกว่าจะได้</li>
+<li><b>ฉายา:</b> ชื่อที่โลกตั้งให้คุณ แต่ละฉายาเพิ่มแต้มค่าสถานะ</li>
+<li><b>อันดับ:</b> กระดานออนไลน์ของชีวิตที่ยืนยาวที่สุด อยู่ในเมนู</li></ul>
+<h4>เมนูและการบันทึก</h4>
+<ul><li><b>เมนู (มุมขวาบน):</b> คู่มือ ความสำเร็จ อันดับ ดนตรี เสียง ทอยเอง และภาษา</li>
+<li><b>การบันทึก:</b> อัตโนมัติทุกปี เล่นต่อจากหน้าแรก</li></ul>`);

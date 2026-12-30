@@ -296,7 +296,10 @@ export function checkQuest() {
   if (S.quest >= (QUESTS[S.path] || []).length) flag('questDone');
 }
 export function checkAchievements() {
-  const S = G.S;
+  const S = G.S, c = (S.c ||= {});
+  if ((S.jade || 0) <= 0) c.wasBroke = 1;
+  if ((S.jade || 0) + (S.bank || 0) >= 10000) c.wasRich = 1;
+  if ((S.lvl || 1) >= 10 && S.age < 70) c.lvl10Early = 1;
   let changed = false;
   for (const [id, a] of Object.entries(ACHIEVEMENTS)) {
     if (G.ach[id] || !a.test(S)) continue;
@@ -341,6 +344,8 @@ export function yearTick() {
   }
   // your blood heals or hurts you where you are
   { const h = perkHeal(S, PLACE[S.place]?.region || 'plains'); if (h) S.health = clamp(S.health + h, 0, 100); }
+  // healing arts mend you every year
+  { let h = 0; for (const [a, lv] of Object.entries(S.skills)) h += (SKILLS[a]?.heal || 0) * lv; if (h) { S.health = clamp(S.health + h, 0, 100); S.healed = (S.healed || 0) + h; } }
   // old age wears the body down
   const wear = Math.max(0, 1 + (age - 50) / 15 - S.stats.body / 40) * decay() * HARD.wear;
   if (age >= 50 && wear > 0) S.health = clamp(S.health - wear, 0, 100);

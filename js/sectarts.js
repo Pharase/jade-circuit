@@ -18,9 +18,11 @@ const SECTS = {
   iron_mountain: ['body', 'lore', 'internal', 'martial', 0, 0],
   heavenly_peak: ['qi', 'mind', 'internal', 'immortal', 4, 0],
   starfall: ['lore', 'mind', 'nature', 'arcane', 1, 0],
+  jade_spring: ['lore', 'charm', 'nature', 'charm', 2, 0],
 };
 const N = (...pairs) => pairs.map(p => b(...p.split('|')));
 const NAMES = {
+  jade_spring: N('Pulse Reading|การจับชีพจร', 'Herb Lore|ตำราสมุนไพร', 'Warm Palm Breath|ลมหายใจฝ่ามืออุ่น', 'Silver Needle Method|วิธีเข็มเงิน', 'Spring Water Qi|ปราณธาราวสันต์', 'Bone Setting Hands|หัตถ์ต่อกระดูก', 'Fever-Cooling Lotus|บัวดับไข้', 'Poison Drawing Art|วิชาดูดพิษ', 'Hundred Herb Furnace|เตาร้อยสมุนไพร', 'Life Thread Mending|วิชาเย็บด้ายชีวิต', 'Merciful Heart Sutra|สูตรใจกรุณา'),
   azure_sword: N('Azure Wind Sword|กระบี่ลมคราม', 'Falling Sky Thrust|แทงฟ้าถล่ม', 'Thousand Petal Sword|กระบี่พันกลีบ', 'Sword Light Body|กายแสงกระบี่', 'Cloud-Splitting Slash|ฟันแหวกเมฆ', 'Heart-Guard Sword Wall|กำแพงกระบี่พิทักษ์ใจ', 'Seven Star Sword Array|ค่ายกลกระบี่เจ็ดดาว', 'Flying Sword Mind|จิตกระบี่เหิน', 'Azure Dragon Sword Qi|ปราณกระบี่มังกรคราม', 'Sword Intent of the Sky|เจตจำนงกระบี่แห่งนภา', 'One Sword, Ten Thousand Ways|หนึ่งกระบี่หมื่นวิถี'),
   stone_bell: N('Bell-Ringing Breath|ลมหายใจตีระฆัง', 'Golden Bell Shield|ระฆังทองคุ้มกาย', 'Stone Monk Stance|ท่าพระศิลา', 'Arhat Fist|หมัดอรหันต์', 'Sutra of the Calm Mind|สูตรจิตสงบ', 'Diamond Palm|ฝ่ามือวัชระ', 'Eighteen Arhat Staff|ไม้พลองสิบแปดอรหันต์', 'Tendon-Changing Classic|คัมภีร์เปลี่ยนเส้นเอ็น', 'Marrow-Washing Sutra|สูตรล้างไขกระดูก', 'Bodhi Heart|จิตโพธิ', 'Echo of the Great Bell|เสียงก้องระฆังใหญ่'),
   crimson_lotus: N('Lotus Step Dance|ระบำก้าวบัว', 'Rouge Poison Needle|เข็มพิษชาด', 'Petal Whisper|กระซิบกลีบบัว', 'Red Silk Ribbon|แพรแดงพันวิญญาณ', 'Hundred Herb Venom Lore|ตำราพิษร้อยสมุนไพร', 'Heart-Stealing Smile|ยิ้มขโมยใจ', 'Blood Lotus Bloom|บัวโลหิตบาน', 'Moon-in-the-Mirror Glamour|มนตร์จันทร์ในกระจก', 'Thousand Poison Body|กายพันพิษ', 'Crimson Lotus Rebirth|บัวชาดคืนชีพ', 'Sea of Flowers Domain|แดนทะเลบุปผา'),
@@ -34,6 +36,7 @@ const NAMES = {
 };
 // The secret art of each sect: shown only to a trusted disciple who has learned all 11 arts
 const SECRET = {
+  jade_spring: ['Spring That Never Ends|ธาราไม่สิ้นสาย', { lore: 2, charm: 2, qi: 1.5 }, 20],
   azure_sword: ['Heart Sword Without a Blade|กระบี่ใจไร้คม', { body: 2.5, agi: 1.5, qi: 1 }],
   stone_bell: ['Silent Bell of Nirvana|ระฆังเงียบแห่งนิพพาน', { body: 2, mind: 2, qi: 1 }, 15],
   crimson_lotus: ['Lotus That Eats the Moon|บัวกลืนจันทร์', { charm: 3, lore: 1.5, qi: 1 }],
@@ -61,12 +64,13 @@ for (const [sect, [s1, s2, qiType, school, yrs, corrupt]] of Object.entries(SECT
     const per = { [s1]: +(0.5 + 0.15 * i).toFixed(2), [s2]: +(0.3 + 0.1 * i).toFixed(2) };
     if (i % 3 === 2 && s1 !== 'qi' && s2 !== 'qi') per.qi = 0.5;
     const years = yrs && i >= 4 ? Math.round(yrs * (1 + i / 5)) : 0;
-    SECT_SKILLS[id] = { school, sect, rung: i + 1, name, max: 5, per, qiType, ...(years && { years }), ...(corrupt && { corrupt }),
-      desc: b(rolls(Object.keys(per)).en + (years ? ', +' + years + ' years a level' : ''), rolls(Object.keys(per)).th + (years ? ' อายุ +' + years + ' ปีต่อระดับ' : '')) };
+    const heal = sect === 'jade_spring' ? 1 + Math.floor(i / 3) : 0;
+    SECT_SKILLS[id] = { school, sect, rung: i + 1, name, max: 5, per, qiType, ...(years && { years }), ...(corrupt && { corrupt }), ...(heal && { heal }),
+      desc: b(rolls(Object.keys(per)).en + (years ? ', +' + years + ' years a level' : '') + (heal ? ', heals ' + heal + ' a level each year' : ''), rolls(Object.keys(per)).th + (years ? ' อายุ +' + years + ' ปีต่อระดับ' : '') + (heal ? ' ฟื้นสุขภาพ ' + heal + ' ต่อระดับทุกปี' : '')) };
     return id;
   });
   const [nm, per, years] = SECRET[sect], id = sect + '_secret';
-  SECT_SKILLS[id] = { school, sect, secret: true, name: b(...nm.split('|')), max: 5, per, qiType, ...(years && { years }),
+  SECT_SKILLS[id] = { school, sect, secret: true, name: b(...nm.split('|')), max: 5, per, qiType, ...(years && { years }), ...(sect === 'jade_spring' && { heal: 10 }),
     desc: b('Secret art. ' + rolls(Object.keys(per)).en + (years ? ', +' + years + ' years a level' : ''), 'วิชาลับ ' + rolls(Object.keys(per)).th + (years ? ' อายุ +' + years + ' ปีต่อระดับ' : '')) };
   SECT_SECRET[sect] = id;
 }

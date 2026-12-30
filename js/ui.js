@@ -1,5 +1,6 @@
 // The page around the canvas: title page, guide, achievements, character sheet, event card,
 // items, martial arts, weapons, money, fate die and pace.
+import { standing, virtue } from './karma.js';
 import { G, randomName, say } from './state.js';
 import { DICE, DIE_COST, VERSION } from './config.js';
 import { ITEMS } from './items.js';
@@ -30,6 +31,7 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
+import { morph } from './morph.js';
 import { boardOn, boardName, setBoardName, topLives } from './scoreboard.js';
 import { SOUND, setSound, sfx, music, unlock } from './audio.js';
 import { ACTIONS, canAct, doAction, setEvents, energyLeft } from './actions.js';
@@ -49,7 +51,7 @@ import { drawDoll } from './actors.js';
 import { gearBonus } from './inventory.js';
 import { beltCount, beltable } from './inventory.js';
 import { INV, SLOTS, RIGHT, INV_MAX, invCount, itemInfo, sellPrice, use, wear, unwear, sell, fixGear, beltPut, beltOff, onBelt } from './inventory.js';
-import { choose, newLife, continueLife, toTitle } from './game.js';
+import { choose, newLife, continueLife, toTitle , setHandRoll, rollNow } from './game.js';
 import { hasSave, loadSave, save } from './save.js';
 import { L, UI, LANGS, GUIDE, getLang, setLang, cat, b } from './i18n.js';
 import { esc } from './util.js';
@@ -57,6 +59,8 @@ import { setList, fit, fitLine, turn, first } from './pager.js';
 import { skipCut } from './cutscene.js';
 
 const $ = id => document.getElementById(id);
+// write HTML into a part of the page, keeping the buttons already there (see morph.js)
+const htm = id => ({ set innerHTML(v) { morph(document.getElementById(id), v); } });
 const T = x => esc(L(x));
 const pct = p => Math.round(p * 100) + '%';
 let pickedSpecies = 'human';
@@ -84,7 +88,7 @@ function renderTitle() {
 function drawBirth() {
   setList('speciesBox', Object.entries(BIRTH).map(([k, s]) =>
     '<button type="button" data-sp="' + k + '" class="' + (k === pickedSpecies ? 'on' : '') + '" aria-pressed="' + (k === pickedSpecies) + '"><b>' + T(s.name) + (s.roll.length > 1 ? ' 🎲' : '') + '</b><small>' + T(s.desc) + '</small></button>'), '', 8);
-  if ($('birthDesc')) { const g = BIRTH[pickedSpecies], cnt = {}; (g?.roll || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]), one = top.length && (top.length === 1 || top[0][1] > top[1][1]) ? top[0][0] : null; $('birthDesc').innerHTML = T(g?.desc || '') + (one ? perkRows(one, true) : ''); }
+  if ($('birthDesc')) { const g = BIRTH[pickedSpecies], cnt = {}; (g?.roll || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]), one = top.length && (top.length === 1 || top[0][1] > top[1][1]) ? top[0][0] : null; htm('birthDesc').innerHTML = T(g?.desc || '') + (one ? perkRows(one, true) : ''); }
 }
 function showTitle(on) { $('title').classList.toggle('on', on); if (on) renderTitle(); }
 
@@ -107,8 +111,8 @@ export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
   // the tune follows where you are; the tower and the title screen have their own
-  music(G.mode === 'title' ? 'title' : G.event?.id === 'act_tower' ? 'tower' : PLACE[S.place]?.region || 'plains');
-  $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH);
+  music(G.mode === 'title' ? 'title' : S.tower?.inside ? 'tower' : PLACE[S.place]?.region || 'plains');
+  $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH); $('handBtn').textContent = L(UI.handRollH) + ': ' + L(G.handRoll ? UI.onH : UI.offH);
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
@@ -116,8 +120,8 @@ export function refresh() {
   $('titleTxt').textContent = L(epithet(S) || title());
   const kindsNow = [S.species, ...(S.traits || [])].filter(k => SPECIES[k]);
   const tt = (S.titles || []).filter(id => TITLES[id]);
-  $('kindTags').innerHTML = '<button class="tag tbtn" id="titlesBtn">' + T(UI.titlesH) + ' ' + tt.length + '</button>' + [...kindsNow.map(k => '<span class="tag kind">' + T(SPECIES[k].name) + '</span>'), '<span class="tag">' + T(STAGE_NAMES[lifeStage()]) + '</span>', S.form !== 'human' ? '<span class="tag dark">' + T(FORMS[S.form].name) + '</span>' : ''].join('') + tt.slice(-2).reverse().map(id => '<span class="tag title">' + T(TITLES[id].name) + '</span>').join('');
-  $('titleList').innerHTML = Object.entries(TITLES).sort(([a], [c]) => tt.includes(c) - tt.includes(a)).map(([id, X]) => '<div class="it' + (tt.includes(id) ? ' on' : ' off') + '"><p><b>' + T(X.name) + '</b><small>' + T(bonusText(X)) + '</small></p></div>').join('');
+  htm('kindTags').innerHTML = '<button class="tag tbtn" id="titlesBtn">' + T(UI.titlesH) + ' ' + tt.length + '</button>' + [...kindsNow.map(k => '<span class="tag kind">' + T(SPECIES[k].name) + '</span>'), '<span class="tag">' + T(STAGE_NAMES[lifeStage()]) + '</span>', (() => { const st = standing(S); return '<span class="tag" style="color:' + st[3] + ';border-color:' + st[3] + '">' + T(UI.virtueH) + ' ' + T(st[2]) + ' ' + (virtue(S) > 0 ? '+' : '') + virtue(S) + '</span>'; })(), S.form !== 'human' ? '<span class="tag dark">' + T(FORMS[S.form].name) + '</span>' : ''].join('') + tt.slice(-2).reverse().map(id => '<span class="tag title">' + T(TITLES[id].name) + '</span>').join('');
+  htm('titleList').innerHTML = Object.entries(TITLES).sort(([a], [c]) => tt.includes(c) - tt.includes(a)).map(([id, X]) => '<div class="it' + (tt.includes(id) ? ' on' : ' off') + '"><p><b>' + T(X.name) + '</b><small>' + T(bonusText(X)) + '</small></p></div>').join('');
   $('path').textContent = L(PATHS[S.path].name) + (S.form !== 'human' ? ' · ' + L(FORMS[S.form].name) : '');
   const q = currentQuest(S);
   $('questTxt2').textContent = q ? L(q.goal) : '—';
@@ -125,15 +129,15 @@ export function refresh() {
   $('questStep2').textContent = steps ? Math.min(S.quest + 1, steps) + '/' + steps : '';
   $('questBox2').classList.toggle('open', questOpen);
   $('qhudTxt').textContent = q ? L(q.goal) + (steps ? ' · ' + $('questStep2').textContent : '') + (S.npcQ.length ? ' · +' + S.npcQ.length : '') : '';
-  $('qhud').classList.toggle('on', !!q && G.mode !== 'dead');
+  $('qhud').classList.toggle('on', !!q && G.mode !== 'dead' && !G.roll);
   refreshWorld();
   for (const k of Object.keys(STAT_NAMES)) S.stats[k] ??= 0;
   { const lv = level(S), pts = S.points || 0;
-    $('lvlBox').innerHTML = ('<span class="tag lvtag" style="--xp:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"><b>' + T(UI.lvlH) + ' ' + lv + '</b> ' + T(realmOf(lv)) + (pts ? ' <em>+' + pts + '</em>' : '') + '</span>'); }
-  $('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
+    htm('lvlBox').innerHTML = ('<span class="tag lvtag" style="--xp:' + Math.min(100, (S.exp || 0) / levelNeed(lv) * 100) + '%"><b>' + T(UI.lvlH) + ' ' + lv + '</b> ' + T(realmOf(lv)) + (pts ? ' <em>+' + pts + '</em>' : '') + '</span>'); }
+  htm('stats').innerHTML = Object.keys(STAT_NAMES).map(k =>
     '<div class="st' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? ' hasplus' : '') + '"><span>' + T(STAT_NAMES[k]) + '</span><b>' + S.stats[k] + '<em>/' + statCap(S, k) + '</em></b><i style="width:' + Math.min(100, S.stats[k] / statCap(S, k) * 100) + '%"></i><small>' + (v => (v < 0 ? '' : '+') + v)(scaleB(statBonus(k), S)) + '</small><u style="width:' + Math.min(100, ((S.xp?.[k] || 0) / statNeed(S.stats[k])) * 100) + '%"></u>' + ((S.points || 0) > 0 && S.stats[k] < statCap(S, k) ? '<button class="plus" data-plus="' + k + '" aria-label="+1">+</button>' : '') + '</div>').join('');
-  $('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
-  $('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0), fromB = perkRoll(S, k), fromA = tot - fromS - fromG - fromB, sg = n => (n < 0 ? '− ' + -n : '+ ' + n);
+  htm('kindInfo').innerHTML = kindsNow.map(k => '<p class="kv"><b>' + T(SPECIES[k].name) + '</b>: ' + T(SPECIES[k].desc || '') + '</p>' + perkRows(k)).join('');
+  htm('statInfo').innerHTML = Object.keys(STAT_NAMES).map(k => { const tot = statBonus(k), fromS = Math.floor(S.stats[k] / 10), fromG = gearBonus(S, k) + (WEAPONS[S.weapon]?.bonus?.[k] || 0), fromB = perkRoll(S, k), fromA = tot - fromS - fromG - fromB, sg = n => (n < 0 ? '− ' + -n : '+ ' + n);
     return '<p class="kv"><b>' + T(STAT_NAMES[k]) + ' ' + S.stats[k] + '/' + statCap(S, k) + '</b>: ' + sg(tot) + ' = ' + fromS + ' ' + T(UI.fromStat) + ' ' + sg(fromG) + ' ' + T(UI.fromGear) + ' ' + sg(fromA) + ' ' + T(UI.fromArts) + (fromB ? ' ' + sg(fromB) + ' ' + T(UI.fromBlood) : '') + (Math.abs(dieScale(S) - 1) > 0.01 ? ' → ×' + dieScale(S).toFixed(1) + ' = ' + sg(scaleB(tot, S)) : '') + '</p>'; }).join('');
   $('sick').textContent = S.sick.length ? S.sick.map(x => L(x.name) + ' (−' + x.years + ')').join(', ') : L(UI.none);
 
@@ -170,33 +174,33 @@ export function refresh() {
   // the Tower of World's End, in World › Tower
   { const TW = tower(S), f = TW.floor + 1, done = towerDone(S), M = nextMilestone(S), en = Math.max(0, energyLeft(S)), q = G.queue?.some(x => x.key === 'act:tower');
     const kind = done ? '' : kindOf(f), my = level(S), FL = floorLevel(f), mon = kind === 'fight' || kind === 'warden' ? MONSTERS[floorMonster(f)]?.name : null;
-    $('towerBox').innerHTML = '<p class="kv"><b>' + T(UI.towerFloor) + ' ' + Math.min(TW.floor, FLOORS) + ' / ' + FLOORS + '</b></p><i class="xpbar"><i style="width:' + (TW.floor / FLOORS * 100) + '%"></i></i>'
+    htm('towerBox').innerHTML = '<p class="kv"><b>' + T(UI.towerFloor) + ' ' + Math.min(TW.floor, FLOORS) + ' / ' + FLOORS + '</b></p><i class="xpbar"><i style="width:' + (TW.floor / FLOORS * 100) + '%"></i></i>'
       + (done ? '<p class="note">' + T(UI.towerDoneH) + '</p>' : '<p class="note">' + T(UI.towerNext) + ' ' + f + ': ' + T(UI['tower_' + kind]) + (mon ? ' · ' + T(mon) : '') + ' · ' + T(UI.lvlH) + ' ' + FL + ' (' + T(UI.youLv) + ' ' + my + ')</p>')
       + (M ? '<p class="note">' + T(UI.towerPrize) + ' ' + M.floor + ': ' + T(M.text) + '</p>' : '');
-    $('towerBtn').textContent = L0(q ? UI.inQueueShort : done ? UI.towerDoneH : UI.towerClimb) + (done || q ? '' : ' ⚡1');
+    $('towerBtn').textContent = L0(TW.inside ? UI.towerInside : q ? UI.inQueueShort : done ? UI.towerDoneH : UI.towerClimb) + (done || q || TW.inside ? '' : ' ⚡1');
     $('towerBtn').disabled = !q && (done || !canAct('tower', S)); $('towerBtn').classList.toggle('queued', !!q); }
   // your own actions: five buttons and the energy left this year
   { const en = Math.max(0, energyLeft(S));
-    $('actRow').innerHTML = '<span class="energy' + (en > 0 ? '' : ' empty') + '" title="' + T(en > 0 ? UI.actsH : UI.noEnergy) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).filter(([, A]) => A.row !== false).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
+    htm('actRow').innerHTML = '<span class="energy' + (en > 0 ? '' : ' empty') + '" title="' + T(en > 0 ? UI.actsH : UI.noEnergy) + '">⚡<b>' + en + '</b><small>/' + energyMax(S) + '</small></span>' + Object.entries(ACTIONS).filter(([k, A]) => A.row !== false && (!A.hideOff || A.ok(S) || G.queue?.some(x => x.key === 'act:' + k))).map(([k, A]) => { const q = G.queue?.some(x => x.key === 'act:' + k), ok = canAct(k, S);
       return '<button data-act="' + k + '" class="' + (q ? 'queued' : '') + '"' + (ok || q ? '' : ' disabled') + ' title="' + T(en > 0 ? A.info : UI.noEnergy) + '"><i>' + A.icon + '</i>' + T(A.name) + (q ? '<small>' + T(UI.inQueueShort) + '</small>' : '') + '</button>'; }).join(''); }
-  $('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
+  htm('bag').innerHTML = '<div class="pouch"><span class="plabel">' + T(UI.beltTitle) + '</span>' + S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0, tier = INV[id]?.tier || ITEMS[id]?.tier;
     return '<button class="pslot' + (n && S.sel === id ? ' sel' : '') + (n ? '' : ' empty') + '" data-bslot="' + i + '"' + (offB && n ? ' disabled' : '') + ' title="' + (n ? T(INV[id]?.name || ITEMS[id].name) : '') + '">' + iconBox(n ? id : null, tier) + (n ? '<em>' + n + '</em>' : '<i>+</i>') + '</button>'; }).join('') + '</div>' +
     (S.sel && ITEMS[S.sel] ? '<p class="psel">✓ ' + T(ITEMS[S.sel].name) + ': ' + T(ITEMS[S.sel].desc) + '</p>' : '');
-  $('bagList').innerHTML = owned.map(k => {
+  htm('bagList').innerHTML = owned.map(k => {
     const I = ITEMS[k], off = G.mode === 'rolling' || G.mode === 'dead';
     return '<button data-k="' + k + '" class="' + (S.sel === k ? 'sel' : '') + '"' + (off ? ' disabled' : '') + '>' + iconBox(k, I.tier) + rareName(T(I.name), I.tier) + ' ×' + S.bag[k] + '<small>' + T(I.desc) + '</small></button>';
   }).join('') || '<p class="sub">' + T(UI.none2) + '</p>';
   $('lastLog').textContent = G.queue?.length ? L(UI.queued) + ': ' + G.queue.map(q => L(q.what)).join(', ') : (S.log[0] ? L(S.log[0]) : L(UI.yearsPass));
   setList('habitBox', Object.keys(KINDS).map(k => { const on = S.auto || (S.habits || {})[k] === 'auto'; return '<div class="hab"><span>' + T(KINDS[k]) + '</span><button data-hab="' + k + '" class="' + (on ? 'on' : '') + '"' + (S.auto ? ' disabled' : '') + '>' + T(on ? UI.autoW : UI.manual) + '</button></div>'; }));
   const P = persona(S);
-  $('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + personalityOf(S).map(id => '<span class="ptype">' + T(TYPES[id].name) + '</span>').join(' ') + ' <small>' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ') + '</small>';
+  htm('personaBox').innerHTML = '<b>' + T(UI.personality) + ':</b> ' + personalityOf(S).map(id => '<span class="ptype">' + T(TYPES[id].name) + '</span>').join(' ') + ' <small>' + Object.keys(TRAITS).map(k => T(TRAITS[k]) + ' ' + Math.round(P[k])).join(' · ') + '</small>';
   $('sptxt').textContent = Math.round(S.spirit ?? 70); $('spbar').style.width = (S.spirit ?? 70) + '%';
   $('spbar').parentElement?.classList?.toggle?.('danger', pastNatural(S) && (S.spirit ?? 70) < 50);
   $('dreamTxt').textContent = S.dream && DREAMS[S.dream.id] ? L(DREAMS[S.dream.id].name) + ' (' + L(DREAMS[S.dream.id].desc) + ')' : L(UI.noDream);
 
   const qt = qiTypes(S);
-  $('qiTags').innerHTML = Object.keys(QI_TYPES).filter(k => qt[k]).map(k => '<span class="tag qi-' + k + '">' + T(QI_TYPES[k]) + ' ' + qt[k] + '</span>').join('') || '<span class="tag">' + T(UI.noQi) + '</span>';
-  $('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
+  htm('qiTags').innerHTML = Object.keys(QI_TYPES).filter(k => qt[k]).map(k => '<span class="tag qi-' + k + '">' + T(QI_TYPES[k]) + ' ' + qt[k] + '</span>').join('') || '<span class="tag">' + T(UI.noQi) + '</span>';
+  htm('focusBox').innerHTML = Object.keys(STAT_NAMES).map(k => '<button data-focus="' + k + '" class="' + (S.focus === k ? 'on' : '') + '">' + T(STAT_NAMES[k]) + '</button>').join('');
   const arts = Object.entries(S.skills);
   const cmp = id => { const c = comprehension(S, id); return T(grade(c)) + ' ×' + c.toFixed(1); };
   const schools = '<div class="art"><b>' + T(UI.comprehension) + '</b><small>' + Object.keys(SCHOOLS).filter(k => k !== 'kin').map(k => T(SCHOOLS[k]) + ' ' + comprehension(S, k).toFixed(1)).join(' · ') + '</small></div>';
@@ -219,13 +223,13 @@ export function refresh() {
   // the equipment screen: your character in the middle, a box for each slot around it, the belt below
   const box = (key, label, id, tier) => '<div class="eslot' + (gearSel === key ? ' sel' : '') + '" data-slot="' + key + '">' + iconBox(id, tier) + '<small>' + T(label) + '</small></div>';
   const g = k => [S.gear[k], INV[S.gear[k]]?.tier];
-  $('dollL').innerHTML = box('head', SLOTS.head, ...g('head')) + box('body', SLOTS.body, ...g('body')) + box('legs', SLOTS.legs, ...g('legs'));
-  $('dollR').innerHTML = box('right', RIGHT, S.weapon !== 'fists' ? S.weapon : null, WEAPONS[S.weapon]?.tier) + box('left', SLOTS.left, ...g('left'));
-  $('beltRow').innerHTML = S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0; return '<div class="eslot belt' + (gearSel === 'b' + i ? ' sel' : '') + '" data-slot="b' + i + '">' + iconBox(n ? id : null, INV[id]?.tier || ITEMS[id]?.tier) + (n ? '<em>' + n + '</em>' : '') + '</div>'; }).join('');
+  htm('dollL').innerHTML = box('head', SLOTS.head, ...g('head')) + box('body', SLOTS.body, ...g('body')) + box('legs', SLOTS.legs, ...g('legs'));
+  htm('dollR').innerHTML = box('right', RIGHT, S.weapon !== 'fists' ? S.weapon : null, WEAPONS[S.weapon]?.tier) + box('left', SLOTS.left, ...g('left'));
+  htm('beltRow').innerHTML = S.belt.map((id, i) => { const n = id ? beltCount(S, id) : 0; return '<div class="eslot belt' + (gearSel === 'b' + i ? ' sel' : '') + '" data-slot="b' + i + '">' + iconBox(n ? id : null, INV[id]?.tier || ITEMS[id]?.tier) + (n ? '<em>' + n + '</em>' : '') + '</div>'; }).join('');
   const sel = gearSel || '', bi = sel[0] === 'b' ? +sel.slice(1) : -1;
   const info = (id, name, tier, txt, btns) => '<div class="it">' + iconBox(id, tier) + '<p><b>' + rareName(T(name), tier) + '</b><small>' + T(rarityOf(tier).name) + (txt ? ' · ' + txt : '') + '</small></p><span>' + (btns || '') + '</span></div>';
   const bId = bi >= 0 ? S.belt[bi] : null, bX = bId && (INV[bId] || ITEMS[bId]);
-  $('slotInfo').innerHTML = bi >= 0 ? (bId && beltCount(S, bId) > 0
+  htm('slotInfo').innerHTML = bi >= 0 ? (bId && beltCount(S, bId) > 0
       ? info(bId, bX.name, bX.tier, T(bX.desc) + ' ×' + beltCount(S, bId), '<button data-belt="use" data-i="' + bi + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button><button data-belt="off" data-i="' + bi + '">' + T(UI.remove) + '</button>')
       : '<p class="sub">' + T(UI.beltNote) + '</p>')
     : sel === 'right' ? info(S.weapon, WEAPONS[S.weapon].name, WEAPONS[S.weapon].tier, bon(WEAPONS[S.weapon]) || '—', '')
@@ -235,7 +239,7 @@ export function refresh() {
   const beltHtml = S.belt.map((id, i) => id && S.inv[id] > 0
     ? '<div class="slot">' + iconBox(id, INV[id].tier) + '<b>' + rareName(T(INV[id].name), INV[id].tier) + ' ×' + S.inv[id] + '</b><span><button data-belt="use" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>' + T(UI.use) + '</button><button data-belt="off" data-i="' + i + '">' + T(UI.remove) + '</button></span></div>'
     : '<div class="slot empty"><i>' + (i + 1) + '. ' + T(UI.emptySlot) + '</i></div>').join('');
-  $('beltQuick').innerHTML = beltHtml;
+  htm('beltQuick').innerHTML = beltHtml;
   $('invCount').textContent = L(UI.carrying) + ': ' + invCount(S) + '/' + INV_MAX;
   const have = Object.keys(INV).filter(k => S.inv[k] > 0);
   const invItems = have.map(k => {
@@ -273,7 +277,7 @@ export function refresh() {
   $('depBtn').disabled = S.jade < 1 || G.mode === 'dead'; $('depAllBtn').disabled = S.jade < 1 || G.mode === 'dead'; $('wdAllBtn').disabled = S.bank <= 0 || G.mode === 'dead'; $('wdBtn').disabled = S.bank <= 0 || G.mode === 'dead';
 
   const rd = rollDie(S);
-  $('ladder').innerHTML = DICE.map((d, i) => i === 0 && rd > 0 ? '' : '<span class="' + (i <= S.die ? 'have' : '') + (i === rd && rd !== S.die ? ' cursed' : '') + '">d' + d + '</span>').join('');
+  htm('ladder').innerHTML = DICE.map((d, i) => i === 0 && rd > 0 ? '' : '<span class="' + (i <= S.die ? 'have' : '') + (i === rd && rd !== S.die ? ' cursed' : '') + '">d' + d + '</span>').join('');
   const nd = S.die + 1;
   $('upDie').textContent = nd < DICE.length ? L(UI.upgradeTo) + ' d' + DICE[nd] + ' · ' + DIE_COST[nd] + ' ' + L(UI.jade) : L(UI.dieMax);
   $('dieReach').textContent = L(UI.dieNow) + ' d' + DICE[S.die] + (rd !== S.die ? ' (' + L(UI.cursedTo) + ' d' + DICE[rd] + ')' : '') + ' · ' + L(UI.targetsX) + ' ×' + dieScale(S).toFixed(1);
@@ -298,7 +302,7 @@ function refreshWorld() {
     const keep = $('goSel').value;
     const groups = {};
     for (const x of PLACES) (groups[x.region] ||= []).push(x);
-    $('goSel').innerHTML = '<option value="">' + T(S.age < 12 ? UI.tooYoung : UI.pickPlace) + '</option>' + Object.entries(groups).map(([r, list]) =>
+    htm('goSel').innerHTML = '<option value="">' + T(S.age < 12 ? UI.tooYoung : UI.pickPlace) + '</option>' + Object.entries(groups).map(([r, list]) =>
       '<optgroup label="' + T(REGIONS[r]) + '">' + list.map(x => {
         const ok = x.id !== S.place && canGo(x, S);
         return '<option value="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + T(x.name) + (S.visited[x.id] ? ' ✓' : '') + (canGo(x, S) || S.age < 12 ? '' : ' · ' + T(UI.locked)) + '</option>';
@@ -421,9 +425,12 @@ async function showRanking() {
   } catch (e) { $('rankNote').textContent = L(UI.rankFail); }
 }
 function showAchievements() {
-  const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
-  $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
-  setList('achList', ids.map(id => '<div class="ach ' + (G.ach[id] ? 'got' : '') + '"><b>' + T(ACHIEVEMENTS[id].name) + '</b><small>' + T(ACHIEVEMENTS[id].desc) + '</small></div>'));
+  // earned first, then open ones, then the hidden ones (shown as ??? until earned)
+  const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length, hid = ids.filter(id => ACHIEVEMENTS[id].hidden), hidGot = hid.filter(id => G.ach[id]).length;
+  const order = [...ids.filter(id => G.ach[id]), ...ids.filter(id => !G.ach[id] && !ACHIEVEMENTS[id].hidden), ...ids.filter(id => !G.ach[id] && ACHIEVEMENTS[id].hidden)];
+  $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length + ' · ' + L(UI.achHidden) + ' ' + hidGot + '/' + hid.length;
+  setList('achList', order.map(id => { const A = ACHIEVEMENTS[id], secret = A.hidden && !G.ach[id];
+    return '<div class="ach ' + (G.ach[id] ? 'got' : '') + (A.hidden ? ' hid' : '') + '"><b>' + (secret ? '???' : (A.hidden ? '✦ ' : '') + T(A.name)) + '</b><small>' + (secret ? T(UI.achSecret) : T(A.desc)) + '</small></div>'; }));
   $('achModal').classList.add('on');
 }
 
@@ -453,6 +460,7 @@ function showRoll(w) {
   if (!w) return;
   $('rollHead').textContent = w.head; $('rollNote').textContent = w.note; $('rollRes').textContent = w.res;
   $('rollRes').className = w.win ? 'win' : 'miss';
+  $('rollbox').classList.toggle('wait', !!w.wait);
 }
 
 export function initUI() {
@@ -483,6 +491,9 @@ export function initUI() {
   $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
   $('musicBtn').addEventListener('click', () => { unlock(); setSound('music', !SOUND.music); refresh(); });
   $('fxBtn').addEventListener('click', () => { unlock(); setSound('fx', !SOUND.fx); sfx('click'); refresh(); });
+  $('handBtn').addEventListener('click', () => { setHandRoll(!G.handRoll); refresh(); });
+  $('rollNow').addEventListener('click', () => { unlock(); rollNow(); });
+  document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && G.roll?.wait && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName || '')) { e.preventDefault(); rollNow(); } });
   for (const id of ['rankBtn1', 'rankBtn2']) $(id)?.addEventListener('click', () => { closeMenu(); showRanking(); });
   $('rankForm')?.addEventListener('submit', ev => { ev.preventDefault(); setBoardName($('rankName').value.trim()); $('rankName').blur(); say(b('Your name on the board is saved.', 'บันทึกชื่อบนกระดานแล้ว')); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));

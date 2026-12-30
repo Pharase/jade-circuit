@@ -5,8 +5,9 @@
 //   treasure: worth jade; sell it from the inventory
 // You can carry INV_MAX things. Finds come from events, NPC rewards and shops.
 // To add an item: add an entry here with kind, value and tier (1 common to 5 heavenly).
+import { useInv } from './achievements2.js';
 import { sfx } from './audio.js';
-import { G, say } from './state.js';
+import { G, say, tally } from './state.js';
 import { add, health, cure, moreYears, corrupt, jade, liftCurse, spirit, train, STAT_NAMES } from './status.js';
 import { SKILLS } from './skills.js';
 import { naturalSpan } from './dreams.js';
@@ -54,6 +55,14 @@ export const INV = {
   foundationPill: P('Foundation pill', 'ยาสร้างรากฐาน', 'Experience for every stat', 'ประสบการณ์ให้ทุกด้าน', 140, 4, () => { for (const k of ['body', 'agi', 'lore', 'mind', 'qi', 'charm']) gainXp(k, 25); }),
   phoenixAsh: P('Phoenix-ash pill', 'ยาเถ้าหงส์', 'Full health, cures every sickness', 'สุขภาพเต็ม รักษาทุกโรค', 160, 4, () => { health(100); for (let i = 0; i < 9; i++) cure(); }),
   nineTurn: P('Nine-turn golden pill', 'ยาทองเก้ารอบ', '+15 years of life', 'อายุขัย +15 ปี', 400, 5, () => moreYears(15, b('Nine turns of the furnace burn in your blood.', 'ไฟเตาเก้ารอบเผาผลาญในสายเลือดของคุณ'))),
+  // healing
+  herbPoultice: P('Herb poultice', 'ยาพอกสมุนไพร', '+12 health', '+12 สุขภาพ', 8, 1, () => health(12)),
+  redPotion: P('Red healing potion', 'โอสถแดงสมานแผล', '+25 health', '+25 สุขภาพ', 15, 1, () => health(25)),
+  springWater: P('Spring-of-life water', 'น้ำพุชีวิต', '+40 health, +5 spirit', '+40 สุขภาพ +5 จิตใจ', 30, 2, () => { health(40); spirit(5); }),
+  boneMend: P('Bone-mending pill', 'ยาต่อกระดูก', '+50 health, +1 Body', '+50 สุขภาพ +1 กาย', 45, 2, () => { health(50); add('body', 1); }),
+  medGel: P('Med-gel injector', 'เข็มเจลรักษา', '+45 health, cures sickness', '+45 สุขภาพ รักษาโรค', 50, 3, () => { health(45); cure(); }),
+  greaterPotion: P('Greater healing potion', 'โอสถสมานแผลขั้นสูง', '+70 health, cures sickness', '+70 สุขภาพ รักษาโรค', 75, 3, () => { health(70); cure(); }),
+  lotusElixir: P('Hundred-lotus elixir', 'น้ำอมฤตร้อยบัว', 'Full health, cures, +10 spirit, +2 years', 'สุขภาพเต็ม รักษาโรค +10 จิตใจ อายุ +2 ปี', 220, 4, () => { health(100); cure(); spirit(10); moreYears(2, b('The elixir renews your body.', 'น้ำอมฤตฟื้นฟูร่างกายของคุณ')); }),
   starMarrow: P('Star-marrow pill', 'ยาไขดารา', '+2 points to spend', 'แต้มให้แจก +2', 500, 5, () => { G.S.points = (G.S.points || 0) + 2; }),
   // gear
   silkRobe: E('Silk robe', 'ชุดผ้าไหม', 'armor', { charm: 1 }, 20, 1),
@@ -142,7 +151,7 @@ export function use(id) {
   sfx('item');
   const S = G.S, I = INV[id];
   if (!I || I.kind !== 'potion' || !(S.inv[id] > 0) || G.mode === 'rolling' || G.mode === 'dead' || G.mode === 'title') return;
-  S.inv[id]--; I.use();
+  S.inv[id]--; I.use(); tally('used'); if (/health/i.test(I.desc?.en || '')) tally('healItems');
   say(cat(b('You use: ', 'คุณใช้: '), I.name));
   G.hooks.ui();
 }
@@ -217,3 +226,4 @@ export function autoInventory(S = G.S) {
   for (const id of [...HEAL, ...JOY, 'calmTea', 'exorcism']) if (S.inv[id] > 0) beltPut(id);
   for (const id of ['lotus', 'chip', 'eye', 'tali', 'mirror', 'pill']) if (S.bag?.[id] > 0) beltPut(id);
 }
+useInv(INV);

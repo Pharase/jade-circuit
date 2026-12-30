@@ -1,13 +1,15 @@
 // Game flow: time passing, events arriving, choosing, rolling, saving, and the frame loop.
 import { sfx, music } from './audio.js';
 import { habitOn, kindOf, learnFrom } from './habits.js';
-import { G, fresh, say } from './state.js';
+import { G, fresh, say , tally, most } from './state.js';
 import { SPECIES } from './species.js';
 import { b, cat } from './i18n.js';
 import { W, H, ZOOM, HX, RUN_SPEED, STOP_GAP, SECONDS_PER_YEAR, DICE, RES } from './config.js';
 import { roll as rollDice, scaleB } from './dice.js';
 import { rollDie } from './curses.js';
-import { nextHappening, scheduleNext, yearScale, currentScene } from './map.js';
+import { nextHappening, scheduleNext, yearScale, currentScene, choicesFor } from './map.js';
+import { shiftVirtue, moralOf } from './karma.js';
+import { foeFor, strike, nextRound, foeHits, drawFoeBar, drawFoeText } from './foes.js';
 import { statBonus, yearTick, checkDeath, afterRoll, heartShattering, checkQuest, checkAchievements } from './status.js';
 import { aiPick } from './ai.js';
 import { drawBackdrop, drawWeather } from './scenery.js';
@@ -31,13 +33,16 @@ export function choose(c, it, byHand = false) {
   if (G.mode !== 'decide' || !G.event) return;
   if (c.need && !c.need(S)) return;
   if (byHand) learnFrom(S, c);
+  shiftVirtue(S, moralOf(c)); tally('choices'); tally(byHand ? 'byHand' : 'byHabit');
   if (c.T <= 0) { setAct(c); sayAnswer(c); endAct(true); c.win(0); sayResult(); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
   setAct(c); sayAnswer(c);
   const n = DICE[rollDie(S)], bonus = scaleB(statBonus(c.stat), S), res = rollDice(n, it), total = res.v + bonus;
-  G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false };
-  sfx('dice');
+  // rolling by hand: the die waits for your tap (choices your habits make still roll by themselves)
+  const wait = !!G.handRoll && byHand && !S.auto;
+  G.roll = { n, a: c, it, T: c.T, stat: c.stat, bonus, res, total, win: total >= c.T, t: 0, dur: ROLL_TIME, done: false, wait };
+  if (!wait) sfx('dice');
   G.mode = 'rolling';
   G.hooks.ui();
 }
@@ -97,7 +102,7 @@ function update(dt) {
   const e = G.ent;
   if (e && !e.leaving && G.mode === 'live') {
     e.x -= ARRIVE_SPEED * dt;
-    if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; bossArrives(G.event); G.hooks.ui(); }
+    if (e.x <= HX + STOP_GAP) { e.x = HX + STOP_GAP; G.mode = 'decide'; G.wait = 0; bossArrives(G.event); if (choicesFor(G.event).some(c => isFight(G.event, c))) foeFor(G.event); G.hooks.ui(); }
   }
   if (e && e.leaving && !(G.act && G.act.after < 0.9)) {
     e.fade = (e.fade ?? 1) - dt * 1.5; e.x -= RUN_SPEED * dt;
@@ -109,15 +114,25 @@ function update(dt) {
   }
   for (const k of ['lunge', 'hurt', 'foeHit', 'glow']) G.anim[k] = Math.max(0, G.anim[k] - dt * 2);
   updateCombat(dt);
+  // nothing to decide: carry on living
+  if (G.mode === 'decide' && !G.event) { G.mode = 'live'; G.ent = null; }
   const R = G.roll;
   if (R) {
-    R.t += dt;
+    if (R.wait && G.S.auto) R.wait = false;
+    if (!R.wait) R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
-      afterRoll(R.win); sfx(R.win ? 'win' : 'lose'); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
+      afterRoll(R.win); sfx(R.win ? 'win' : 'lose'); tally(R.win ? 'rollWin' : 'rollLose'); if (R.res.v >= R.n) tally('maxRoll'); if (R.res.v <= 1) tally('minRoll'); if (R.it) tally('diceItem'); if (R.n === 100 && R.res.v >= 100) tally('hundred'); most('bigTotal', R.total); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (isFight(G.event, R.a)) fightResult(R.win);
-      if (R.win) { if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; } R.a.win(R.total); }
+      if (R.win) {
+        if (R.stat === 'body' && !G.fight) { G.anim.lunge = 1; G.anim.foeHit = 1; }
+        // a fight: the blow lands, and the foe falls only when its health runs out
+        if (isFight(G.event, R.a) && !strike(R)) { G.event.round = nextRound(R.a); R.a = { ...R.a, keep: true }; }
+        else R.a.win(R.total);
+      }
+      // a hurt foe hits back: you lose health and the fight goes on, unless you are close to falling
+      else if (isFight(G.event, R.a) && G.event.round && foeHits(R)) { R.a = { ...R.a, keep: true }; }
       else R.a.lose?.(R.total);
       sayResult(); // what came of your answer joins the chat
       G.hooks.ui();
@@ -135,7 +150,7 @@ function render(dt, realDt) {
   if (!title && !G.cut) {
     if (G.ent) drawEntity(lx, G.ent, T);
     drawHero(lx, T, G.mode === 'live');
-    drawStory(lx, T);
+    drawStory(lx, T); drawFoeBar(lx);
     drawSparks(lx, dt);
   }
   drawWeather(lx, realDt, T, scene);
@@ -145,7 +160,7 @@ function render(dt, realDt) {
   const sh = (G.anim.shake || 0) * 6, ox = sh ? Math.round((Math.random() - 0.5) * sh) : 0, oy = sh ? Math.round((Math.random() - 0.5) * sh) : 0;
   if (sh) { sx.fillStyle = '#05070f'; sx.fillRect(0, 0, W * ZOOM, H * ZOOM); }
   sx.drawImage(low, ox, oy, W * ZOOM, H * ZOOM);
-  drawFlash(sx, dt, W * ZOOM, H * ZOOM);
+  drawFlash(sx, dt, W * ZOOM, H * ZOOM); drawFoeText(sx);
   drawFloats(sx, dt);
   drawCutText(sx);
   drawStoryText();
@@ -171,3 +186,8 @@ export function start(canvas) {
   };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
+
+// ---- rolling by hand ----
+G.handRoll = (() => { try { return localStorage.getItem('jadecircuit.handroll') === '1'; } catch (e) { return false; } })();
+export function setHandRoll(on) { G.handRoll = !!on; try { localStorage.setItem('jadecircuit.handroll', on ? '1' : '0'); } catch (e) {} if (!on && G.roll?.wait) rollNow(); }
+export function rollNow() { const R = G.roll; if (!R || !R.wait) return; R.wait = false; sfx('dice'); G.hooks.ui(); }

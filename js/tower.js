@@ -2,11 +2,13 @@
 //   Most floors hold a monster of the tower's height (lands get harder every 100 floors).
 //   Every 10th floor is a warden (a boss) with loot; every 5th is a training hall; every 7th a trial of the mind.
 //   Every 100 floors gives a great reward, and the 1,000th floor gives the greatest of all.
-//   You keep the floors you have cleared; a defeat throws you out, hurt, to try again later.
+//   Going in costs one energy; inside you climb floor after floor, a month passing for each, until you
+//   choose to leave or a defeat throws you out, hurt. You keep the floors you have cleared.
 //   When you are far stronger than the next floors, one climb clears up to five of them.
 // To change a reward: edit MILESTONES. To change how hard it is: edit floorLevel.
 import { G, say, remember } from './state.js';
-import { health, jade, loot, moreYears, gainWeapon } from './status.js';
+import { health, jade, loot, moreYears, gainWeapon, yearTick } from './status.js';
+import { openEvent } from './map.js';
 import { gain, findLoot } from './inventory.js';
 import { gainXp, level, STATS } from './growth.js';
 import { MONSTERS, BY_LAND } from './monsters.js';
@@ -15,7 +17,8 @@ import { b, cat } from './i18n.js';
 export const FLOORS = 1000;
 const LANDS = ['plains', 'forest', 'coast', 'sects', 'west', 'neon', 'peaks', 'haunt', 'dark', 'heaven'];
 const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; return h >>> 0; };
-export const tower = (S = G.S) => (S.tower ||= { floor: 0, best: 0 });
+export const tower = (S = G.S) => (S.tower ||= { floor: 0, best: 0, inside: false });
+export const inTower = (S = G.S) => !!S.tower?.inside;
 export const kindOf = f => f % 10 === 0 ? 'warden' : f % 10 === 5 ? 'hall' : f % 10 === 7 ? 'trial' : 'fight';
 // a floor's level: about one level every eight floors, wardens a little more, every hundredth floor much more
 export const floorLevel = f => 1 + Math.floor(f * 0.12) + (f % 10 === 0 ? 3 : 0) + (f % 100 === 0 ? 6 : 0);
@@ -50,6 +53,25 @@ function clear(S, f, stat) {
   const M = MILESTONES[f];
   if (M) { M.give(S); remember(cat(b('You clear floor ', 'คุณผ่านชั้น '), String(f), b(" of the Tower of World's End: ", ' ของหอคอยสิ้นโลกา: '), M.text, '.')); G.cut = { kind: f === FLOORS ? 'victory' : 'rank', title: cat(b('Floor ', 'ชั้น '), String(f)), sub: M.text, t: 0, dur: S.speed >= 10 ? 1.6 : 3.4 }; }
   else say(cat(b('Floor ', 'ชั้น '), String(f), b(' cleared.', ' ผ่านแล้ว')));
+  passMonth(S);
+  // you stay inside: the next thing is a breath on the stairs, then the next floor if you climb on
+  if (T.inside && G.mode !== 'dead') G.after = () => { if (G.mode === 'live' && T.inside) openEvent(restEvent(S)); };
+}
+// a month passes for each floor; a new year brings its usual changes
+function passMonth(S) { const y = Math.floor(S.age); S.age += 1 / 12; if (Math.floor(S.age) > y && G.mode !== 'dead') yearTick(); }
+export function leaveTower(S = G.S, why) { tower(S).inside = false; if (why) say(why); }
+// between floors: climb on, or leave with what you have
+export function restEvent(S = G.S) {
+  const T = tower(S), f = T.floor + 1, my = level(S);
+  if (T.floor >= FLOORS) { T.inside = false; return null; }
+  const kind = kindOf(f), L = floorLevel(f), mon = (kind === 'fight' || kind === 'warden') ? MONSTERS[floorMonster(f)]?.name : null;
+  const KIND = { fight: b('a monster', 'สัตว์ประหลาด'), warden: b('the warden', 'ผู้พิทักษ์'), hall: b('a training hall', 'ห้องฝึก'), trial: b('a trial of the mind', 'บททดสอบปัญญา') };
+  return { id: 'act_tower_rest', age: [0, 99999], sprite: 'orb', scene: S.place, title: cat(b('Stairs to floor ', 'บันไดสู่ชั้น '), String(f)),
+    text: cat(b('You catch your breath on the stairs. Health ', 'คุณพักหายใจบนบันได สุขภาพ '), String(Math.round(S.health)), b('. Above waits ', ' ข้างบนมี'), KIND[kind], mon ? cat(' · ', mon) : '', b(' (level ', ' (เลเวล '), String(L), b(', you are ', ' คุณอยู่เลเวล '), String(my), b(').', ')')),
+    choices: [
+      { label: b('Climb on', 'ปีนต่อ'), info: cat(b('Floor ', 'ชั้น '), String(f)), T: 0, ai: S.health > 45 && L <= my + 8 ? 1.4 : 0.2, win: () => { G.after = () => { if (G.mode === 'live' && T.inside) openEvent(floorEvent(S)); }; } },
+      { label: b('Leave the tower', 'ออกจากหอคอย'), info: b('Keep what you have won', 'เก็บสิ่งที่ได้มา'), T: 0, ai: S.health > 45 && L <= my + 8 ? 0.3 : 1.4, win: () => leaveTower(S, cat(b('You leave the tower after floor ', 'คุณออกจากหอคอยหลังชั้น '), String(T.floor), '.')) },
+    ] };
 }
 // when you are far stronger, the floors after it fall quickly too
 function sweep(S, stat) {
@@ -57,13 +79,14 @@ function sweep(S, stat) {
   while (n < 4 && T.floor < FLOORS) { const f = T.floor + 1; if (MILESTONES[f] || kindOf(f) !== 'fight' || floorLevel(f) > level(S) - 10) break; T.floor = f; T.best = Math.max(T.best || 0, f); gainXp(stat, 3 + floorLevel(f)); n++; }
   if (n) say(cat(b('You sweep through ', 'คุณกวาดผ่านอีก '), String(n), b(' more floors.', ' ชั้น')));
 }
-const thrown = (S, f, L) => { const gap = Math.max(0, L - level(S)); health(-(8 + gap * 2), cat(b('You are thrown out of the tower from floor ', 'คุณถูกเหวี่ยงออกจากหอคอยที่ชั้น '), String(f), '.')); };
+const thrown = (S, f, L) => { tower(S).inside = false; passMonth(S); const gap = Math.max(0, L - level(S)); health(-(8 + gap * 2), cat(b('You are thrown out of the tower from floor ', 'คุณถูกเหวี่ยงออกจากหอคอยที่ชั้น '), String(f), '.')); };
 
 // the event of the next floor
+export function enterTower(S = G.S) { tower(S).inside = true; return floorEvent(S); }
 export function floorEvent(S = G.S) {
   const T = tower(S), f = T.floor + 1, L = floorLevel(f), my = level(S), kind = kindOf(f), dc = dcOf(L);
   const head = cat(b("Tower of World's End · floor ", 'หอคอยสิ้นโลกา · ชั้น '), String(f));
-  const ev = (sprite, text, choices) => ({ id: 'act_tower', age: [0, 99999], sprite, scene: S.place, title: cat(head, kind === 'warden' ? b(' · warden', ' · ผู้พิทักษ์') : ''), text, choices });
+  const ev = (sprite, text, choices) => ({ id: 'act_tower', lvl: L, boss: kind === 'warden', age: [0, 99999], sprite, scene: S.place, title: cat(head, kind === 'warden' ? b(' · warden', ' · ผู้พิทักษ์') : ''), text, choices });
   if (kind === 'hall') {
     const weak = STATS.slice().sort((a, c) => S.stats[a] - S.stats[c])[0], focus = S.focus || 'body';
     return ev('master', b('A quiet hall with training posts and a waterfall of qi. Masters long gone left their marks on the walls.', 'ห้องโถงเงียบสงบมีหลักฝึกและน้ำตกแห่งปราณ ปรมาจารย์ที่จากไปนานแล้วทิ้งร่องรอยไว้บนผนัง'), [

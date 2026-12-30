@@ -54,6 +54,10 @@ export function fresh({ name, species = 'human' } = {}) {
 }
 G.S = fresh();
 
+// a counter for achievements: S.c.kills, S.c.used and so on
+export const tally = (k, n = 1) => { const c = (G.S.c ||= {}); c[k] = (c[k] || 0) + n; return c[k]; };
+export const most = (k, n) => { const c = (G.S.c ||= {}); if (n > (c[k] || 0)) c[k] = n; };
+
 export function say(t) {
   const L = G.S.log;
   L.unshift(t);

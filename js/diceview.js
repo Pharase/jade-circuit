@@ -37,7 +37,7 @@ function pixelDie(cx, n, rot) {
 // Pixel layer: panel and die
 export function drawRollPixels(cx) {
   const Rl = G.roll; if (!Rl) return;
-  const spinning = Rl.t < Rl.dur;
+  const spinning = Rl.t < Rl.dur && !Rl.wait;
   cx.fillStyle = 'rgba(5,8,18,.86)'; cx.fillRect(BX, BY, BW, BH);
   cx.fillStyle = Rl.done ? (Rl.win ? C.jade : C.red) : '#2a3a5e';
   cx.fillRect(BX, BY, BW, 1); cx.fillRect(BX, BY + BH - 1, BW, 1); cx.fillRect(BX, BY, 1, BH); cx.fillRect(BX + BW - 1, BY, 1, BH);
@@ -50,12 +50,13 @@ export function drawRollText(sx) {
   const spinning = Rl.t < Rl.dur, x = PX * ZOOM;
   sx.textAlign = 'center';
   sx.font = '36px ' + FONT; sx.fillStyle = C.ink;
-  sx.fillText(String(spinning ? 1 + Math.floor(Math.random() * Rl.n) : Rl.res.v), x, PY * ZOOM + 18);
+  sx.fillText(Rl.wait ? '?' : String(spinning ? 1 + Math.floor(Math.random() * Rl.n) : Rl.res.v), x, PY * ZOOM + 18);
 }
 
 // Words about the roll, for the HTML layer over the canvas (stays readable on phones)
 export function rollWords(Rl = G.roll) {
   if (!Rl) return null;
+  if (Rl.wait) return { head: 'd' + Rl.n + (Rl.bonus ? ' + ' + L(STAT_NAMES[Rl.stat]) + ' ' + Rl.bonus : '') + ' · ' + L(UI.need) + ' ' + Rl.T + '+', note: '', res: '', win: true, wait: true };
   const done = Rl.t >= Rl.dur;
   return {
     head: 'd' + Rl.n + (Rl.bonus ? ' + ' + L(STAT_NAMES[Rl.stat]) + ' ' + Rl.bonus : '') + ' · ' + L(UI.need) + ' ' + Rl.T + '+',

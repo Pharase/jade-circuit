@@ -2,8 +2,9 @@
 //   talk, a task (quest) with a reward, and a service (shop, healing, training, bounty, pact...).
 // NPC quests: deliver a letter to another place, raise a stat, win rolls, or bring jade.
 // To add a role: add its quest kinds to KINDS, its reward to REWARD and its service to SERVICE.
+import { cost, payMul, refuses, leanOf, shiftVirtue } from './karma.js';
 import { pairUp, tradeChoice } from './map.js';
-import { G, say, remember } from './state.js';
+import { G, say, remember , tally } from './state.js';
 import { add, health, jade, cure, learn, gainWeapon, moreYears, corrupt, flag, setPath, STAT_NAMES } from './status.js';
 import { ITEMS } from './items.js';
 import { WEAPONS, SHOP_WEAPONS } from './weapons.js';
@@ -67,7 +68,8 @@ function reward(p, q) {
   if (q.kind === 'jade') jade(-q.goal);
   const warm = mem(q.giver).friend >= 30 ? 1.5 : 1;
   befriend(q.giver, 8);
-  jade(Math.round(((q.kind === 'jade' ? q.goal * 1.5 : 0) + 10 + t * 8) * warm));
+  jade(Math.round(((q.kind === 'jade' ? q.goal * 1.5 : 0) + 10 + t * 8) * warm * payMul(p)));
+  shiftVirtue(S, role === 'demon' || leanOf(p) < 0 ? -3 : 3);
   if (p.npc.art && SKILLS[p.npc.art] && (S.skills[p.npc.art] || 0) < SKILLS[p.npc.art].max) learn(p.npc.art);
   else if (role === 'smith') { const w = SHOP_WEAPONS.filter(x => !S.weapons.includes(x)); if (w.length) gainWeapon(pick(w)); else jade(20 * t); }
   else if (role === 'merchant') { const k = pick(Object.keys(ITEMS)); S.bag[k]++; say(cat(b('You get: ', 'คุณได้รับ: '), ITEMS[k].name)); findLoot(S, 1); }
@@ -119,21 +121,21 @@ function services(p, S, ev) {
     }]);
   }
   const work = WORK[n.role]?.filter(k => !S.job || k !== S.job);
-  if (work?.length && S.age >= 14 && !ev.used.hire) hireChoices(S, work).slice(0, 2).forEach((c, i) => out.push(['hire', { ...c, label: cat(b('Work here: ', 'ทำงานที่นี่: '), c.label) }]));
+  if (work?.length && S.age >= 14 && !ev.used.hire && !refuses(p, S)) hireChoices(S, work).slice(0, 2).forEach((c, i) => out.push(['hire', { ...c, label: cat(b('Work here: ', 'ทำงานที่นี่: '), c.label) }]));
   if (n.role === 'merchant') for (const k of ev.goods) out.push(['buy_' + k, {
-    label: cat(b('Buy ', 'ซื้อ'), ITEMS[k].name), info: cat(String(ITEMS[k].cost), ' ', b('jade', 'หยก'), ' · ', ITEMS[k].desc),
-    need: s => s.jade >= ITEMS[k].cost, ai: S.jade - ITEMS[k].cost >= 25 && S.bag[k] < 2 ? 0.9 : 0,
-    win: () => { S.jade -= ITEMS[k].cost; S.bag[k]++; say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); },
+    label: cat(b('Buy ', 'ซื้อ'), ITEMS[k].name), info: cat(String(cost(p, ITEMS[k].cost)), ' ', b('jade', 'หยก'), ' · ', ITEMS[k].desc),
+    need: s => s.jade >= cost(p, ITEMS[k].cost), ai: S.jade - cost(p, ITEMS[k].cost) >= 25 && S.bag[k] < 2 ? 0.9 : 0,
+    win: () => { S.jade -= cost(p, ITEMS[k].cost); S.bag[k]++; tally('buys'); say(cat(b('You buy: ', 'คุณซื้อ: '), ITEMS[k].name)); },
   }]);
   if ((n.role === 'merchant' || n.role === 'smith' || n.role === 'healer') && ev.wares) for (const k of ev.wares) out.push(['ware_' + k, {
-    label: cat(b('Buy ', 'ซื้อ'), INV[k].name), info: cat(String(INV[k].value), ' ', b('jade', 'หยก'), ' · ', itemInfo(k)),
-    need: s => s.jade >= INV[k].value && invCount(s) < INV_MAX, ai: S.jade - INV[k].value >= 40 ? 0.8 : 0,
-    win: () => { S.jade -= INV[k].value; gain(k); },
+    label: cat(b('Buy ', 'ซื้อ'), INV[k].name), info: cat(String(cost(p, INV[k].value)), ' ', b('jade', 'หยก'), ' · ', itemInfo(k)),
+    need: s => s.jade >= cost(p, INV[k].value) && invCount(s) < INV_MAX, ai: S.jade - cost(p, INV[k].value) >= 40 ? 0.8 : 0,
+    win: () => { S.jade -= cost(p, INV[k].value); gain(k); tally('buys'); },
   }]);
   if (n.role === 'smith') for (const w of ev.arms) out.push(['arm_' + w, {
-    label: cat(b('Buy ', 'ซื้อ'), WEAPONS[w].name), info: cat(String(WEAPONS[w].price), ' ', b('jade', 'หยก')),
-    need: s => s.jade >= WEAPONS[w].price, ai: S.jade - WEAPONS[w].price >= 20 && WEAPONS[w].price > (WEAPONS[S.weapon]?.price || 0) ? 1.5 : 0,
-    win: () => { S.jade -= WEAPONS[w].price; gainWeapon(w); },
+    label: cat(b('Buy ', 'ซื้อ'), WEAPONS[w].name), info: cat(String(cost(p, WEAPONS[w].price)), ' ', b('jade', 'หยก')),
+    need: s => s.jade >= cost(p, WEAPONS[w].price), ai: S.jade - cost(p, WEAPONS[w].price) >= 20 && WEAPONS[w].price > (WEAPONS[S.weapon]?.price || 0) ? 1.5 : 0,
+    win: () => { S.jade -= cost(p, WEAPONS[w].price); gainWeapon(w); tally('buys'); },
   }]);
   if (n.role === 'healer') out.push(['heal', {
     label: b('Treatment · 20 jade', 'รักษา · 20 หยก'), info: b('Cure one sickness, +25 health', 'หายจากโรคหนึ่งอย่าง +25 สุขภาพ'),
@@ -188,7 +190,7 @@ export function npcChoices(p, S, ev) {
     win: () => { S.npcQ.splice(S.npcQ.indexOf(mine), 1); remember(cat(b('Task done for ', 'ทำภารกิจให้'), n.name, '.')); reward(p, mine); },
   });
   else if (KINDS[n.role]?.length && mem(p.id).friend <= -30) out.push({ label: b('Ask for a task', 'ขอรับภารกิจ'), info: b('They do not like you enough to give you work', 'เขาไม่ชอบคุณพอจะให้งาน'), need: () => false });
-  else if (KINDS[n.role]?.length && !S.npcQ.some(q => q.giver === p.id) && !ev.used.task && S.age >= 10 && S.age >= (S.npcRest[p.id] || 0)) {
+  else if (KINDS[n.role]?.length && !refuses(p, S) && !S.npcQ.some(q => q.giver === p.id) && !ev.used.task && S.age >= 10 && S.age >= (S.npcRest[p.id] || 0)) {
     const q = ev.offer || (ev.offer = makeQuest(p, S));
     out.push(once(ev, 'task', {
       label: b('Ask for a task', 'ขอรับภารกิจ'), info: questText(q), need: s => s.npcQ.length < MAX_TASKS, ai: 2,
@@ -246,7 +248,7 @@ export function npcEvent(id, arriving = false) {
 export function travel(to) {
   const S = G.S, p = PLACE[to], c = travelCost(S.place, to);
   if (!p || to === S.place || !canGo(p, S) || S.jade < c.jade) return false;
-  S.jade -= c.jade;
+  S.jade -= c.jade; tally('travels');
   S.place = to;
   S.visited[to] = true;
   say(cat(b('You travel to ', 'คุณเดินทางไป'), p.name, ' · ', REGIONS[p.region], '.'));

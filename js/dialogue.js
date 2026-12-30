@@ -3,6 +3,7 @@
 // (Typed answers below are kept for questions that may still ask one.)
 // NPCs remember you: how often you met, how much they like you (friend, -100 to 100), and gifts given.
 // To add a topic: add it to TOPICS. To add a typed question: add it to ASKS.
+import { moralGreeting } from './karma.js';
 import { G, say } from './state.js';
 import { add, jade, corrupt, loot, health, spirit, curse, learn, moreYears, STAT_NAMES } from './status.js';
 import { SKILLS } from './skills.js';
@@ -25,6 +26,7 @@ export const BOND = f => f >= 60 ? b('Close friend', 'เพื่อนสน�
 export function greeting(p, S = G.S) {
   const n = p.npc, m = mem(p.id), first = S.name.split(' ').pop();
   const notes = [];
+  { const mg = moralGreeting(p, S); if (mg) notes.push(mg); }
   if (S.flags.darklordSlain) notes.push(b('They say you felled the Dark Lord himself!', 'ได้ยินว่าเจ้าปราบจอมมารได้ด้วยตัวเอง!'));
   if (S.form !== 'human') notes.push(cat(b('You are ', 'เจ้ากลายเป็น'), FORMS[S.form].name, b(' now… how strange.', ' แล้วหรือ… ช่างแปลกประหลาด')));
   else if (S.corruption >= 60) notes.push(b('Your eyes are dark. Be careful, the heart breaks easily.', 'ดวงตาเจ้ามืดหม่น ระวังด้วย ใจแตกสลายได้ง่าย'));

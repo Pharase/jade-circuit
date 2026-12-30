@@ -2,6 +2,7 @@
 //   setList(id, items, empty): give the list (HTML strings) for the element with that id
 //   fit(box, ids): shrink the page sizes of those lists until the box no longer overflows
 //   turn(id, d): next or previous page
+import { morph } from './morph.js';
 const P = {};
 const $ = id => document.getElementById(id);
 
@@ -17,9 +18,9 @@ export function draw(id) {
   const n = p.items.length, size = Math.max(1, p.size), pages = Math.max(1, Math.ceil(n / size));
   p.page = Math.min(Math.max(0, p.page), pages - 1);
   const slice = p.items.slice(p.page * size, (p.page + 1) * size);
-  el.innerHTML = (n ? slice.join('') : p.empty) + (pages > 1
+  morph(el, (n ? slice.join('') : p.empty) + (pages > 1
     ? '<div class="pager"><button data-pg="' + id + '" data-d="-1"' + (p.page ? '' : ' disabled') + '>‹</button><span>' + (p.page + 1) + ' / ' + pages + '</span><button data-pg="' + id + '" data-d="1"' + (p.page < pages - 1 ? '' : ' disabled') + '>›</button></div>'
-    : '');
+    : ''));
 }
 const over = box => box.scrollHeight > box.clientHeight + 1;
 // Text that is still too big after paging shrinks step by step (to 60% at most), never a scrollbar

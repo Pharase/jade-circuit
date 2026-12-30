@@ -4,6 +4,7 @@
 import { b } from './i18n.js';
 import { PATHS } from './paths.js';
 import { SKILLS, comprehension } from './skills.js';
+import { MORE_ACHIEVEMENTS } from './achievements2.js';
 
 // The lifespan, given by status.js once it loads (it imports this file, so it cannot be imported here)
 let lifespanOf = () => 0;
@@ -122,3 +123,4 @@ export const ACHIEVEMENTS = {
   married: { name: b('Red thread', 'ด้ายแดง'), desc: b('Get married.', 'แต่งงาน'), test: S => !!S.flags.married },
   survivor: { name: b('Survivor', 'ผู้รอดชีวิต'), desc: b('Reach 60 after being sick.', 'อายุถึง 60 หลังเคยป่วย'), test: S => S.age >= 60 && (S.flags.wasSick || S.sick.length > 0) },
 };
+Object.assign(ACHIEVEMENTS, MORE_ACHIEVEMENTS);

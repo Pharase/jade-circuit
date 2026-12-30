@@ -14,6 +14,7 @@ import { SKILLS } from './skills.js';
 import { PATHS, FORMS } from './paths.js';
 import { train, gainWeapon } from './status.js';
 import { aiAction } from './actions.js';
+import { inTower, restEvent } from './tower.js';
 import { MONSTERS } from './monsters.js';
 // names for figures that speak inside a story without saying who they are
 const WHO = { bandit: b('Bandit', 'โจร'), master: b('Master', 'ปรมาจารย์'), merchant: b('Merchant', 'พ่อค้า'), monk: b('Monk', 'พระ'), elder: b('Elder', 'ผู้อาวุโส'), child: b('Child', 'เด็ก'), cultist: b('Cultist', 'สาวกลัทธิ'), guard: b('Guard', 'ทหารยาม'), beggar: b('Beggar', 'ขอทาน'), scholar: b('Scholar', 'บัณฑิต'), ghost: b('Ghost', 'ผี'), fox: b('Fox spirit', 'ปีศาจจิ้งจอก'), drone: b('Drone', 'โดรน'), rival: b('Rival', 'คู่แข่ง'), healer: b('Healer', 'หมอ'), smith: b('Smith', 'ช่างตีเหล็ก'), villager: b('Villager', 'ชาวบ้าน'), crane: b('Crane', 'นกกระเรียน'), spirit: b('Spirit', 'วิญญาณ'), scientist: b('Scientist', 'นักวิทยาศาสตร์'), mage: b('Mage', 'จอมเวท'), boss: b('Boss', 'บอส'), werewolf: b('Werewolf', 'มนุษย์หมาป่า'), jiangshi: b('Jiangshi', 'ผีกระโดด'), yaoguai: b('Yaoguai', 'ปีศาจ'), vampire: b('Vampire', 'แวมไพร์'), elf: b('Elf', 'เอลฟ์'), darklord: b('Dark Lord', 'จอมมาร') };
@@ -115,6 +116,8 @@ export function goTo(id) {
 
 // When the time comes: a life event, a visit from the local NPC, or (on Auto) a journey
 export function nextHappening(S = G.S) {
+  // inside the tower nothing else happens: you are on the stairs until you leave
+  if (inTower(S)) { const e = restEvent(S); if (e) { openEvent(e); return true; } }
   if (habitOn(S, 'talk') && S.age >= 14 && Math.random() < 0.14) {
     const opts = reachable(S).filter(p => S.jade - travelCost(S.place, p.id).jade >= 15);
     const letters = opts.filter(p => S.npcQ.some(q => q.kind === 'deliver' && q.target === p.id));
@@ -168,6 +171,8 @@ export function choicesFor(ev = G.event) { return choicesRaw(ev).map(restat); }
 // The choices of the open event, with roll targets worked out
 function choicesRaw(ev = G.event) {
   if (!ev) return [];
+  // in the middle of a fight: strike again or fall back
+  if (ev.round) return ev.round;
   const S = G.S;
   if (ev.def.shop === 'weapons') {
     ev.trade = ev.stock.map(w => ({
