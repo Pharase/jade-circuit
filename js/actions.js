@@ -62,7 +62,7 @@ export const ACTIONS = {
   hunt: { name: b('Hunt', 'ล่า'), info: b('Go after a monster of this land', 'ออกล่าสัตว์ประหลาดของดินแดนนี้'), icon: '⚔', ok: S => S.age >= 12, open: S => {
     const L = land(S), list = BY_LAND[L], my = level(S);
     // the beasts near your level are easiest to find
-    const near = list.filter(id => monLevel(id) <= my + 4);
+    const near = list.filter(id => monLevel(id) <= my + 10);
     return huntEvent(S, (near.length ? near : list.slice(0, 2))[Math.floor(Math.random() * (near.length || 2))]);
   } },
   journey: { name: b('Journey', 'เดินทาง'), info: b('Travel the road to a new place', 'เดินทางไปยังที่ใหม่'), icon: '➶', ok: S => S.age >= 12 && reachable(S).length > 0, open: S => {

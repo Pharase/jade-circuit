@@ -33,7 +33,7 @@ import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
 import { morph } from './morph.js';
 import { boardOn, boardName, setBoardName, topLives } from './scoreboard.js';
-import { SOUND, setSound, sfx, music, unlock } from './audio.js';
+import { SOUND, setSound, sfx, music, unlock , nowPlaying } from './audio.js';
 import { ACTIONS, canAct, doAction, setEvents, energyLeft } from './actions.js';
 import { tower, towerDone, nextMilestone, kindOf, floorLevel, floorMonster, FLOORS } from './tower.js';
 import { MONSTERS } from './monsters.js';
@@ -111,8 +111,10 @@ export function refresh() {
   const S = G.S, ev = G.event;
   showTitle(G.mode === 'title');
   // the tune follows where you are; the tower and the title screen have their own
-  music(G.mode === 'title' ? 'title' : S.tower?.inside ? 'tower' : PLACE[S.place]?.region || 'plains');
-  $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH); $('handBtn').textContent = L(UI.handRollH) + ': ' + L(G.handRoll ? UI.onH : UI.offH);
+  // facing a foe: a 180 BPM fight track (a boss gets its own); otherwise the land's 120 BPM track
+  const facing = G.foe && G.event && G.foe.ev === G.event && G.foe.hp > 0;
+  music(G.mode === 'title' ? 'title' : facing ? (G.foe.boss ? 'boss' : 'fight') : S.tower?.inside ? 'tower' : PLACE[S.place]?.region || 'plains');
+  $('musicBtn').textContent = L(UI.musicH) + ': ' + L(SOUND.music ? UI.onH : UI.offH) + (SOUND.music && nowPlaying() ? ' · ' + nowPlaying() : ''); $('fxBtn').textContent = L(UI.fxH) + ': ' + L(SOUND.fx ? UI.onH : UI.offH); $('handBtn').textContent = L(UI.handRollH) + ': ' + L(G.handRoll ? UI.onH : UI.offH);
   if (ev?.id !== lastEv) { lastEv = ev?.id; first('acts'); }
   if (G.mode === 'title') return;
   refreshTop();
@@ -419,7 +421,7 @@ async function showRanking() {
   if (!boardOn()) { $('rankNote').textContent = L(UI.rankOff); setList('rankList', []); return; }
   $('rankNote').textContent = L(UI.rankLoading); setList('rankList', []);
   try {
-    const rows = await topLives(30);
+    const rows = await topLives(100);
     $('rankNote').textContent = L(rows.length ? UI.rankNote : UI.rankEmpty);
     setList('rankList', rows.map((r, i) => '<div class="ach got"><b>' + (i + 1) + '. ' + esc(r.name) + ' · ' + Math.floor(r.years) + ' ' + T(UI.years) + '</b><small>' + esc(getLang() === 'th' ? (r.who_th || r.who_en) : r.who_en) + (r.version ? ' · v' + esc(r.version) : '') + '</small></div>'));
   } catch (e) { $('rankNote').textContent = L(UI.rankFail); }

@@ -12,7 +12,7 @@ import { WEAPONS } from './weapons.js';
 import { MONSTERS, BY_LAND } from './monsters.js';
 import { PLACE } from './world.js';
 import { BOSSES } from './combat.js';
-import { level } from './growth.js';
+import { level, gainExp } from './growth.js';
 import { L, b, cat } from './i18n.js';
 
 const BASE = { plains: 1, forest: 5, coast: 8, sects: 10, west: 15, neon: 18, peaks: 22, haunt: 28, dark: 40, heaven: 60 };
@@ -28,7 +28,10 @@ function levelOf(ev) {
 export function foeFor(ev = G.event, lvlOf = 0) {
   if (!ev) return null;
   if (G.foe && G.foe.ev === ev) return G.foe;
-  const lvl = lvlOf || levelOf(ev), boss = isBoss(ev), max = Math.round((20 + lvl * 8) * (boss ? 2.5 : 1));
+  let lvl = lvlOf || levelOf(ev);
+  const chosen = /^act_(tower|challenge|hunt)/.test(ev.id) || lvlOf;   // a hunt is already near your level
+  if (!chosen) lvl = Math.min(lvl, (G.S.lvl || 1) + Math.floor(Math.random() * 11));
+  const boss = isBoss(ev), max = Math.round((20 + lvl * 8) * (boss ? 2.5 : 1));
   G.foe = { ev, lvl, boss, max, hp: max, name: ev.title, hit: 0 };
   return G.foe;
 }
@@ -43,7 +46,7 @@ export function strike(R) {
   if (R.a.foeLvl && F.lvl !== R.a.foeLvl && F.hp === F.max) { G.foe = null; F = foeFor(G.event, R.a.foeLvl); }
   const d = damage(R); F.hp = Math.max(0, F.hp - d); F.hit = 1; F.rounds = (F.rounds || 0) + 1;
   tally('blows'); tally('damage', d); most('bigHit', d);
-  if (F.hp <= 0) { tally('kills'); if (F.boss) tally('bossFelled'); if (F.rounds >= 5) tally('longFight'); if (F.rounds === 1 && F.max >= 200) tally('oneBlow'); if (G.S.health <= 20) tally('closeCall'); most('topFoe', F.lvl); }
+  if (F.hp <= 0) { gainExp(F.lvl * (F.boss ? 4 : 1.5)); tally('kills'); if (F.boss) tally('bossFelled'); if (F.rounds >= 5) tally('longFight'); if (F.rounds === 1 && F.max >= 200) tally('oneBlow'); if (G.S.health <= 20) tally('closeCall'); most('topFoe', F.lvl); }
   if (F.hp > 0) say(cat(b('You strike for ', 'คุณโจมตีได้ '), String(d), b('. It still stands: ', ' มันยังยืนอยู่: '), String(F.hp), ' / ', String(F.max), '.'));
   return F.hp <= 0;
 }

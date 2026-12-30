@@ -19,9 +19,9 @@ export function sendLife(S, rec) {
   try { fetch(SCORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {}); } catch (e) {}
 }
 // the longest lives on the board
-export async function topLives(n = 30) {
+export async function topLives(n = 100) {
   if (!boardOn()) return null;
   const r = await fetch(SCORE_URL + (SCORE_URL.includes('?') ? '&' : '?') + 'n=' + n);
   const d = await r.json();
-  return d?.ok ? d.scores : [];
+  return d?.ok ? (d.scores || []).slice(0, 100) : [];   // the board shows the top 100 lives at most
 }

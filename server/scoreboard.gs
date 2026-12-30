@@ -4,11 +4,11 @@
  * Setup steps are in docs/scoreboard.md.
  *
  *   POST  {name, years, who_en, who_th, cause_en, version, id}  -> adds one row
- *   GET   ?n=50                                                 -> the longest lives, longest first
+ *   GET   ?n=100                                                -> the longest lives, longest first
  */
 const SHEET = 'Scores';
 const MAX_YEARS = 1000000;      // no life in the game gets near this
-const MAX_ROWS_BACK = 50;
+const MAX_ROWS_BACK = 100;
 
 function sheet_() {
   const book = SpreadsheetApp.getActiveSpreadsheet();

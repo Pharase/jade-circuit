@@ -291,7 +291,7 @@ html.th .tab p,html.th .kv{line-height:1.45}
 .tbox>p{margin:4px 0}
 .mbox{overflow:hidden;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column}
 .mbox>*{flex:0 0 auto}
-#guideText,#achList{flex:0 1 auto;min-height:0}
+#guideText,#achList,#rankList{flex:0 1 auto;min-height:0}
 .over{overflow:hidden}
 .over>div{max-height:100%;display:flex;flex-direction:column;align-items:center}
 .story{max-height:none;overflow:hidden}
@@ -487,8 +487,8 @@ div.sub[data-sub]{color:inherit;font-size:inherit;margin:0}
 .persona{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.persona .st{padding:2px 4px}.persona .st span{font-size:12px}
 /* the guide and achievements scroll up and down instead of turning pages */
 #guideModal .mbox,#achModal .mbox{display:flex;flex-direction:column;overflow:hidden}
-#guideText,#achList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
-#guideText .pager,#achList .pager{display:none}
+#guideText,#achList,#rankList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+#guideText .pager,#achList .pager,#rankList .pager{display:none}
 /* popups sit inside the game frame, so their lists scroll (the page itself never does) */
 .modal .mbox{display:flex;flex-direction:column;overflow:hidden}
 .modal .mbox>.inv,.modal .mbox>.achs,.modal .mbox>.bag.pop,.modal .mbox>.chips,.modal .mbox>.tbox{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}

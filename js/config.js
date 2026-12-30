@@ -1,5 +1,5 @@
 // Game version: shown in the bottom left corner. Raise it with each release.
-export const VERSION = '2.12.0';
+export const VERSION = '2.13.0';
 // The online scoreboard: the web app address of your Google Sheet's script (see docs/scoreboard.md).
 // Leave it empty to play without a scoreboard.
 export const SCORE_URL = 'https://script.google.com/macros/s/AKfycbxAyouOu6gNry_RqBALBX1nchREYWZ1mI-2S7LCM9IJjcn_kd8HKy13hfUQ4TB262sS/exec';

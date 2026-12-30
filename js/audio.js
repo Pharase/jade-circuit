@@ -94,48 +94,94 @@ const HIT = {
 };
 export function weaponHit(look) { if (!SOUND.fx || !unlocked || !ctx) return; try { (HIT[look] || HIT.fist)(ctx.currentTime + 0.01); } catch (e) {} }
 
-// ---- background music: a slow tune made from a five-note scale, a drone and a soft drum ----
-// each land has its own scale, speed and voice; the neon city gets a synth line
-const TUNES = {
-  title: { root: 0, scale: [0, 2, 4, 7, 9], bpm: 64, voice: 'pluck', drum: 0 },
-  plains: { root: 0, scale: [0, 2, 4, 7, 9], bpm: 76, voice: 'pluck', drum: 1 },
-  sects: { root: 2, scale: [0, 2, 5, 7, 9], bpm: 68, voice: 'pluck', drum: 1 },
-  forest: { root: -3, scale: [0, 3, 5, 7, 10], bpm: 70, voice: 'flute', drum: 0 },
-  coast: { root: 5, scale: [0, 2, 4, 7, 9], bpm: 72, voice: 'flute', drum: 1 },
-  neon: { root: -2, scale: [0, 3, 5, 7, 10], bpm: 104, voice: 'synth', drum: 2 },
-  west: { root: 1, scale: [0, 1, 5, 7, 8], bpm: 80, voice: 'pluck', drum: 1 },
-  peaks: { root: 7, scale: [0, 2, 4, 7, 9], bpm: 58, voice: 'flute', drum: 0 },
-  haunt: { root: -4, scale: [0, 1, 5, 6, 10], bpm: 56, voice: 'flute', drum: 0 },
-  dark: { root: -6, scale: [0, 1, 3, 6, 7], bpm: 84, voice: 'synth', drum: 2 },
-  heaven: { root: 9, scale: [0, 2, 4, 7, 9], bpm: 60, voice: 'flute', drum: 0 },
-  tower: { root: -5, scale: [0, 1, 3, 7, 8], bpm: 96, voice: 'synth', drum: 2 },
+// ---- background music: EDM made in the browser ----
+// Sixteen tracks. The calm ones run at 120 BPM (one for each land, the title and the tower);
+// when you face a foe a fight track kicks in at 180 BPM. Every track is a fixed song (its own key,
+// chords, bass line, melody and drums, from its own seed), so it sounds the same each time.
+//   music(kind): a land, 'title', 'tower', 'fight' or 'boss'      nowPlaying(): the track's name
+// To add a track: add a line to TRACKS (name, bpm, key, scale, chords, style, seed) and point a kind at it.
+const MINOR = [0, 2, 3, 5, 7, 8, 10], DORIAN = [0, 2, 3, 5, 7, 9, 10], PHRYG = [0, 1, 3, 5, 7, 8, 10], MAJOR = [0, 2, 4, 5, 7, 9, 11], PENTA = [0, 3, 5, 7, 10, 12, 15];
+//              name                     bpm  key scale   chords (scale steps)  bass       lead     seed
+const TR = (name, bpm, key, scale, chords, bass, lead, seed, extra = {}) => ({ name, bpm, key, scale, chords, bass, lead, seed, ...extra });
+export const TRACKS = {
+  title:  TR('Lotus Startup',            120, 0,  MINOR,  [0, 5, 3, 4], 'offbeat', 'pluck', 11, { soft: true }),
+  plains: TR('Jade Dawn',                120, 3,  MAJOR,  [0, 4, 5, 3], 'offbeat', 'pluck', 21),
+  sects:  TR('Bell Mountain',            120, 2,  DORIAN, [0, 3, 4, 3], 'offbeat', 'pluck', 32),
+  forest: TR('Mossy Circuits',           120, -2, MINOR,  [0, 6, 5, 4], 'offbeat', 'flute', 43),
+  coast:  TR('Salt Wind Drive',          120, 5,  MAJOR,  [5, 3, 0, 4], 'octave',  'pluck', 54),
+  neon:   TR('Neon Rain',                120, -3, MINOR,  [0, 5, 2, 6], 'rolling', 'saw',   65),
+  west:   TR('Dune Runner',              120, 1,  PHRYG,  [0, 1, 0, 6], 'octave',  'saw',   76),
+  peaks:  TR('Cloud Step',               120, 7,  PENTA,  [0, 3, 4, 2], 'offbeat', 'flute', 87),
+  haunt:  TR('Lantern Ghosts',           120, -4, PHRYG,  [0, 5, 1, 0], 'offbeat', 'flute', 98),
+  dark:   TR('Ash Throne',               120, -6, PHRYG,  [0, 1, 5, 6], 'rolling', 'saw',   109),
+  heaven: TR('Silver Sky',               120, 9,  MAJOR,  [0, 5, 3, 4], 'offbeat', 'flute', 120),
+  tower:  TR('Spiral of a Thousand Floors', 120, -5, MINOR, [0, 6, 4, 5], 'rolling', 'saw', 131),
+  fight1: TR('Blade Storm',              180, -3, MINOR,  [0, 5, 6, 4], 'rolling', 'saw',   142, { arp: true }),
+  fight2: TR('Thunder Palm Rush',        180, 2,  PHRYG,  [0, 1, 6, 5], 'rolling', 'square', 153, { arp: true }),
+  fight3: TR('Chrome Fury',              180, -1, MINOR,  [0, 3, 6, 4], 'rolling', 'saw',   164, { arp: true }),
+  boss:   TR('Heaven Shatter',           180, -6, PHRYG,  [0, 1, 3, 1], 'rolling', 'square', 175, { arp: true, heavy: true }),
 };
-let want = null, playing = null, timer = null, step = 0, nextAt = 0, phrase = [];
+const FIGHTS = ['fight1', 'fight2', 'fight3'];
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// a voice through a low-pass filter (the classic EDM sound)
+function synth(f, t0, dur, { type = 'sawtooth', vol = 0.05, cut = 1800, q = 4, to = null, attack = 0.004 } = {}) {
+  if (!ctx) return; const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  fl.type = 'lowpass'; fl.Q.value = q; fl.frequency.setValueAtTime(cut, t0); fl.frequency.exponentialRampToValueAtTime(Math.max(80, to ?? cut * 0.35), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(fl); fl.connect(g); g.connect(mBus); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const kick = (t, v = 0.5) => tone(150, t, 0.22, { type: 'sine', vol: v, to: 42, bus: mBus });
+const clap = (t, v = 0.14) => { noise(t, 0.12, { vol: v, from: 1800, to: 900, q: 1.2, bus: mBus }); noise(t + 0.012, 0.1, { vol: v * 0.7, from: 1600, to: 800, q: 1.2, bus: mBus }); };
+const hat = (t, v = 0.05, open = false) => noise(t, open ? 0.16 : 0.035, { vol: v, from: 9000, to: 6000, q: 0.8, type: 'highpass', bus: mBus });
+// each track's melody: two 32-step phrases (A and B) drawn once from its seed
+function melody(T) {
+  const R = rng(T.seed), make = () => { let at = 2 + Math.floor(R() * 3); return Array.from({ length: 32 }, (_, i) => {
+    if (i % 2 && R() < 0.6) return null; if (R() < (T.bpm > 150 ? 0.18 : 0.3)) return null;
+    at = Math.max(0, Math.min(9, at + Math.round((R() - 0.5) * 4))); return at; }); };
+  return [make(), make()];
+}
+let want = null, playing = null, timer = null, step = 0, nextAt = 0, tunes = {}, fightPick = null;
 export function music(kind, force = false) {
-  want = TUNES[kind] ? kind : 'plains';
+  let k = kind;
+  if (k === 'fight') k = fightPick ||= FIGHTS[Math.floor(Math.random() * FIGHTS.length)];
+  else if (k !== 'boss') fightPick = null;
+  want = TRACKS[k] ? k : 'plains';
   if (!unlocked || !ctx) return;
   if (playing === want && !force) return;
-  playing = want; step = 0; phrase = []; nextAt = ctx.currentTime + 0.1;
-  if (!timer) timer = setInterval(tick, 120);
+  playing = want; step = 0; nextAt = ctx.currentTime + 0.1;
+  if (!timer) timer = setInterval(tick, 100);
 }
+export const nowPlaying = () => TRACKS[playing || want]?.name || '';
+const noteOf = (T, deg, oct = 0) => { const sc = T.scale, n = sc.length; return N(T.key + sc[((deg % n) + n) % n] + 12 * (Math.floor(deg / n) + oct)); };
 function tick() {
   if (!ctx || !playing) return;
   if (!SOUND.music) { nextAt = ctx.currentTime + 0.2; return; }
-  const T = TUNES[playing], beat = 60 / T.bpm / 2;
-  while (nextAt < ctx.currentTime + 0.3) {
-    const t = nextAt, s = step % 16;
-    // a new phrase every 16 steps: a short walk over the scale, so the tune changes but stays calm
-    if (s === 0) { let at = 2; phrase = Array.from({ length: 16 }, (_, i) => { if (i % 2 && Math.random() < 0.55) return null; at = Math.max(0, Math.min(9, at + Math.round((Math.random() - 0.5) * 3))); return at; }); }
-    const deg = phrase[s];
-    if (deg != null) {
-      const sc = T.scale, semi = T.root + sc[deg % 5] + 12 * Math.floor(deg / 5), f = N(semi + 3);
-      if (T.voice === 'pluck') pluck(f, t, 0.12, mBus);
-      else if (T.voice === 'flute') tone(f, t, beat * 1.8, { type: 'sine', vol: 0.1, bus: mBus, attack: 0.06, release: beat * 1.9 });
-      else tone(f, t, beat * 0.9, { type: 'square', vol: 0.035, bus: mBus, release: beat * 0.9 });
-    }
-    // a low drone on the first step of each bar
-    if (s % 8 === 0) tone(N(T.root - 12 + 3), t, beat * 8, { type: 'sine', vol: 0.07, bus: mBus, attack: 0.4, release: beat * 8 });
-    if (T.drum && (s % 4 === 0 || (T.drum > 1 && s % 4 === 2))) { tone(80, t, 0.25, { type: 'sine', vol: T.drum > 1 ? 0.16 : 0.1, to: 45, bus: mBus }); }
-    nextAt += beat; step++;
+  const T = TRACKS[playing], s16 = 60 / T.bpm / 4, M = (tunes[playing] ||= melody(T));
+  while (nextAt < ctx.currentTime + 0.25) {
+    const t = nextAt, s = step % 16, bar = Math.floor(step / 16), chord = T.chords[bar % 4], section = Math.floor(bar / 8) % 2;
+    const intro = bar < 2 && !T.heavy, fast = T.bpm > 150;
+    // drums: four on the floor, claps on two and four, hats between
+    if (s % 4 === 0 && !(T.soft && bar % 8 === 7)) kick(t, fast ? 0.55 : 0.45);
+    if (!intro && (s === 4 || s === 12)) clap(t);
+    if (fast && s === 14 && bar % 2) kick(t, 0.35);
+    if (!intro) { if (s % 4 === 2) hat(t, 0.06, bar % 4 === 3 && s === 14); else if (fast && s % 2) hat(t, 0.03); }
+    // bass: on the off-beat at 120, rolling sixteenths at 180
+    const root = noteOf(T, chord, -2);
+    if (T.bass === 'offbeat' && s % 4 === 2) synth(root, t, s16 * 1.8, { vol: 0.09, cut: 700 });
+    else if (T.bass === 'octave' && s % 2 === 0 && s % 4) synth(root * (s % 8 === 6 ? 2 : 1), t, s16 * 1.6, { vol: 0.08, cut: 900 });
+    else if (T.bass === 'rolling' && s % 4) synth(root, t, s16 * 0.9, { vol: fast ? 0.08 : 0.06, cut: fast ? 1100 : 800, q: 6 });
+    // pad: the chord at the start of every bar, ducked under the kick
+    if (s === 0) for (const d of [0, 2, 4]) tone(noteOf(T, chord + d), t, s16 * 15, { type: 'triangle', vol: T.soft ? 0.03 : 0.022, bus: mBus, attack: 0.08, release: s16 * 15 });
+    // arpeggio for the fight tracks
+    if (T.arp && !intro) synth(noteOf(T, chord + [0, 2, 4, 7][s % 4], 1), t, s16 * 0.8, { type: 'square', vol: 0.018, cut: 3200, q: 2 });
+    // the melody, after a short intro; section B from bar 9
+    if (bar >= 2) { const deg = M[section][(step % 32)]; if (deg != null) {
+      const f = noteOf(T, deg + chord % 2, 1);
+      if (T.lead === 'pluck') pluck(f, t, 0.07, mBus);
+      else if (T.lead === 'flute') tone(f, t, s16 * 3, { type: 'sine', vol: 0.06, bus: mBus, attack: 0.03, release: s16 * 3.2 });
+      else synth(f, t, s16 * (fast ? 1.4 : 2.2), { type: T.lead === 'square' ? 'square' : 'sawtooth', vol: 0.035, cut: 2600, q: 3 });
+    } }
+    nextAt += s16; step++;
   }
 }

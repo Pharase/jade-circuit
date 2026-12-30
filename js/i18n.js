@@ -34,7 +34,7 @@ export const UI = {
   navFate: b('Fate', 'ชะตา'), language: b('Language', 'ภาษา'),
   extendLife: b('Extend your life', 'ยืดอายุขัย'), begin2: b('Begin', 'เริ่ม'), goTo: b('Go to', 'ไปที่'),
   menu: b('Menu', 'เมนู'), close: b('Close', 'ปิด'), ranking: b('Ranking', 'อันดับ'), musicH: b('Music', 'ดนตรี'), towerH: b('Tower', 'หอคอย'), towerFloor: b('Floor', 'ชั้น'), towerNext: b('Next: floor', 'ถัดไป: ชั้น'), towerPrize: b('Great reward at floor', 'รางวัลใหญ่ที่ชั้น'), towerClimb: b('Enter the tower', 'เข้าหอคอย'), towerInside: b('You are inside the tower', 'คุณอยู่ในหอคอย'), virtueH: b('Virtue', 'คุณธรรม'), handRollH: b('Roll by hand', 'ทอยเอง'), rollNowH: b('Roll!', 'ทอย!'), achHidden: b('Hidden', 'ลับ'), achSecret: b('A hidden achievement. Keep playing to find it.', 'ความสำเร็จลับ เล่นต่อไปเพื่อค้นหา'), towerDoneH: b("You have conquered the Tower of World's End.", 'คุณพิชิตหอคอยสิ้นโลกาแล้ว'), youLv: b('you', 'คุณ'), tower_fight: b('a monster', 'สัตว์ประหลาด'), tower_warden: b('the warden', 'ผู้พิทักษ์'), tower_hall: b('a training hall', 'ห้องฝึก'), tower_trial: b('a trial of the mind', 'บททดสอบปัญญา'), fxH: b('Sound', 'เสียงประกอบ'), onH: b('On', 'เปิด'), offH: b('Off', 'ปิด'), save: b('Save', 'บันทึก'),
-  rankNote: b('The longest lives of everyone who plays. Each life you finish is added.', 'ชีวิตที่ยืนยาวที่สุดของผู้เล่นทุกคน ทุกชีวิตที่จบลงจะถูกเพิ่มเข้าไป'),
+  rankNote: b('The 100 longest lives of everyone who plays. Each life you finish is added.', 'ชีวิตที่ยืนยาวที่สุด 100 อันดับของผู้เล่นทุกคน ทุกชีวิตที่จบลงจะถูกเพิ่มเข้าไป'),
   rankOff: b('The online scoreboard is not set up yet.', 'ยังไม่ได้ตั้งค่ากระดานคะแนนออนไลน์'),
   rankLoading: b('Loading the ranking…', 'กำลังโหลดอันดับ…'), rankEmpty: b('No lives on the board yet. Yours could be the first.', 'ยังไม่มีชีวิตบนกระดาน ชีวิตของคุณอาจเป็นชีวิตแรก'),
   rankFail: b('The ranking could not be loaded here. It works when the game runs on its own site, such as GitHub Pages.', 'โหลดอันดับที่นี่ไม่ได้ จะใช้งานได้เมื่อเกมเปิดบนเว็บของตัวเอง เช่น GitHub Pages'), rankNameH: b('Name on the board', 'ชื่อบนกระดาน'), saved: b('Saved', 'บันทึกแล้ว'),
@@ -83,6 +83,7 @@ export const GUIDE = b(
 <h4>Stats and levels</h4>
 <ul><li><b>Six stats:</b> Body, Agility, Knowledge, Analysis, Qi, Charm.</li>
 <li><b>Grow by use,</b> not by age. Rolls, fights, training and work teach.</li>
+<li><b>Experience:</b> every event gives some, more for fights, bosses, hard rolls and wins, and a big share for each foe you defeat.</li>
 <li><b>Level up:</b> +2 points to spend. Levels move you through the realms, Mortal to Immortal.</li>
 <li><b>Focus:</b> Me › Training picks the stat that grows fastest.</li></ul>
 <h4>Lifespan and spirit</h4>
@@ -115,7 +116,7 @@ export const GUIDE = b(
 <li><b>Treasure and luck:</b> maps, wrecks, tombs and hoards to find, and lottery tickets for the festival draw.</li>
 <li><b>Market:</b> goods by region. Black market and auctions in shady places.</li>
 <li><b>Travel:</b> 55 places in ten regions, for jade. Each land opens at a level: forest 3, coast 5, sects 6, west 9, neon city 11, peaks 14, haunted lands 17, dark lands 22, heaven 28.</li>
-<li><b>Foes near your level:</b> beasts far stronger than you will not come looking for you.</li>
+<li><b>Foes near your level:</b> a foe that comes to you is at most 10 levels above you. The tower and challenges you pick yourself can be harder.</li>
 <li><b>Tasks:</b> jobs people give you, with rewards.</li>
 <li><b>Rivals:</b> grow and live their own lives beside you.</li>
 <li><b>The Crimson Eclipse:</b> a dark order. Join it or fight it.</li></ul>
@@ -135,9 +136,10 @@ export const GUIDE = b(
 <h4>Achievements and ranking</h4>
 <ul><li><b>Achievements:</b> 260 in all, kept across lives. 50 are hidden as ??? until you earn them.</li>
 <li><b>Titles:</b> names the world gives you. Each adds stat points.</li>
-<li><b>Ranking:</b> the online board of the longest lives, in the menu.</li></ul>
+<li><b>Ranking:</b> the online board of the 100 longest lives, in the menu.</li></ul>
 <h4>Menu and saving</h4>
 <ul><li><b>Menu (top right):</b> guide, achievements, ranking, music, sound, roll by hand and language.</li>
+<li><b>Music:</b> 16 EDM tracks, one for each land at 120 BPM, and fight tracks at 180 BPM whenever you face a foe.</li>
 <li><b>Saving:</b> automatic every year. Continue from the title page.</li></ul>`,
 `<h4>เป้าหมาย</h4>
 <p>มีชีวิตให้ยืนยาวที่สุด คุณถือกำเนิด หนึ่งปีผ่านไปทุกเจ็ดวินาที และชีวิตจะนำเหตุการณ์มาให้คุณตัดสินใจ สถิติสูงสุดแสดงข้างอายุของคุณ</p>
@@ -161,6 +163,7 @@ export const GUIDE = b(
 <h4>ค่าสถานะและเลเวล</h4>
 <ul><li><b>หกค่าสถานะ:</b> กาย ความว่องไว ความรอบรู้ การวิเคราะห์ ปราณ เสน่ห์</li>
 <li><b>เติบโตจากการใช้</b> ไม่ใช่จากอายุ การทอย การต่อสู้ การฝึก และการงานช่วยสอน</li>
+<li><b>ค่าประสบการณ์:</b> ทุกเหตุการณ์ให้ค่าประสบการณ์ การต่อสู้ บอส การทอยที่ยาก และการชนะให้มากกว่า และได้ก้อนใหญ่ทุกครั้งที่ปราบศัตรู</li>
 <li><b>เลเวลอัป:</b> ได้ 2 แต้มให้แจก เลเวลพาคุณผ่านขั้นการบำเพ็ญ จากปุถุชนถึงเซียน</li>
 <li><b>จุดเน้น:</b> ตัวฉัน › การฝึกฝน เลือกค่าสถานะที่โตเร็วที่สุด</li></ul>
 <h4>อายุขัยและจิตใจ</h4>
@@ -193,7 +196,7 @@ export const GUIDE = b(
 <li><b>สมบัติและโชค:</b> แผนที่ ซากเรือ สุสาน และขุมสมบัติให้ค้นหา และสลากสำหรับงานจับรางวัลเทศกาล</li>
 <li><b>ตลาด:</b> สินค้าตามภูมิภาค ตลาดมืดและการประมูลในที่ลับตา</li>
 <li><b>เดินทาง:</b> 55 สถานที่ในสิบภูมิภาค จ่ายด้วยหยก แต่ละดินแดนเปิดตามเลเวล: ป่า 3 ชายฝั่ง 5 สำนัก 6 ตะวันตก 9 มหานครนีออน 11 ยอดเขา 14 ดินแดนผีสิง 17 ดินแดนมืด 22 สวรรค์ 28</li>
-<li><b>ศัตรูใกล้เลเวลคุณ:</b> สัตว์ร้ายที่แข็งแกร่งกว่าคุณมากจะไม่มาหาคุณ</li>
+<li><b>ศัตรูใกล้เลเวลคุณ:</b> ศัตรูที่มาหาคุณจะเลเวลสูงกว่าคุณไม่เกิน 10 ส่วนหอคอยและการท้าประลองที่คุณเลือกเองอาจยากกว่านั้น</li>
 <li><b>ภารกิจ:</b> งานที่ผู้คนมอบให้ พร้อมรางวัล</li>
 <li><b>คู่แข่ง:</b> เติบโตและใช้ชีวิตของตัวเองไปพร้อมคุณ</li>
 <li><b>สุริยคราสโลหิต:</b> องค์กรมืด จะเข้าร่วมหรือต่อต้านก็ได้</li></ul>
@@ -213,7 +216,8 @@ export const GUIDE = b(
 <h4>ความสำเร็จและอันดับ</h4>
 <ul><li><b>ความสำเร็จ:</b> ทั้งหมด 260 รายการ เก็บไว้ข้ามทุกชีวิต 50 รายการซ่อนเป็น ??? จนกว่าจะได้</li>
 <li><b>ฉายา:</b> ชื่อที่โลกตั้งให้คุณ แต่ละฉายาเพิ่มแต้มค่าสถานะ</li>
-<li><b>อันดับ:</b> กระดานออนไลน์ของชีวิตที่ยืนยาวที่สุด อยู่ในเมนู</li></ul>
+<li><b>อันดับ:</b> กระดานออนไลน์ของ 100 ชีวิตที่ยืนยาวที่สุด อยู่ในเมนู</li></ul>
 <h4>เมนูและการบันทึก</h4>
 <ul><li><b>เมนู (มุมขวาบน):</b> คู่มือ ความสำเร็จ อันดับ ดนตรี เสียง ทอยเอง และภาษา</li>
+<li><b>ดนตรี:</b> เพลง EDM 16 เพลง ดินแดนละหนึ่งเพลงที่ 120 BPM และเพลงต่อสู้ 180 BPM เมื่อเผชิญหน้าศัตรู</li>
 <li><b>การบันทึก:</b> อัตโนมัติทุกปี เล่นต่อจากหน้าแรก</li></ul>`);

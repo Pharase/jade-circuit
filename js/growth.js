@@ -45,6 +45,26 @@ export function gainXp(stat, n, S = G.S) {
   while (S.exp >= levelNeed(S.lvl)) { S.exp -= levelNeed(S.lvl); levelUp(S); }
   return up;
 }
+// Experience for living: every event gives some toward your level, more for harder and riskier
+// moments (a fight, a boss, a high target, a win) and a little for the quiet ones (a talk, a purchase).
+export function gainExp(n, S = G.S) {
+  n = Math.round(n); if (!S || !(n > 0)) return 0;
+  init(S); S.exp += n; S.expEarned = (S.expEarned || 0) + n;
+  if (G.mode !== 'title') addFloat(HX + 8, GY - 30, '+' + n + ' EXP', C.gold);
+  while (S.exp >= levelNeed(S.lvl)) { S.exp -= levelNeed(S.lvl); levelUp(S); }
+  return n;
+}
+const EXP_KIND = { fight: 6, act: 4, life: 3, work: 3, dream: 3, talk: 1, shop: 1 };
+export function eventExp(ev, c, roll, S = G.S) {
+  if (!ev || !c) return 0;
+  const kind = expKind(ev, c), boss = ev.def?.boss || /boss|warden/.test(ev.id) ? 3 : 1;
+  let n = EXP_KIND[kind] ?? 2;
+  if (roll) n *= roll.win ? 1 + Math.min(3, roll.T / 12) : 0.5;   // a high target is worth more, a loss still teaches
+  else n *= 0.6;                                                    // an answer with no roll
+  return gainExp(n * boss * (1 + (S.lvl || 1) / 25), S);
+}
+let expKind = () => 'life';
+export const useExpKind = f => { expKind = f; };
 const STAT_SHORT = { body: b('Body', 'กาย'), agi: b('Agility', 'ความว่องไว'), lore: b('Knowledge', 'ความรอบรู้'), mind: b('Analysis', 'การวิเคราะห์'), qi: b('Qi', 'ปราณ'), charm: b('Charm', 'เสน่ห์') };
 function levelUp(S) {
   const before = realmOf(S.lvl);

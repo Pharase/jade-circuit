@@ -17,7 +17,7 @@ import { drawHero, drawEntity } from './actors.js';
 import { drawSparks, drawFloats, clearEffects , drawFlash, flash, ring } from './effects.js';
 import { drawRollPixels, drawRollText, rollWords } from './diceview.js';
 import { updateStory, drawStory, drawStoryText, setAct, endAct, sayAnswer, sayResult } from './story.js';
-import { learnFromRoll } from './growth.js';
+import { learnFromRoll , eventExp, useExpKind } from './growth.js';
 import { save, clearSave } from './save.js';
 import { tickCut, drawCut, drawCutText, drawStage } from './cutscene.js';
 import { bossArrives, updateCombat, fightResult, isFight, drawVs, drawVsText } from './combat.js';
@@ -34,7 +34,7 @@ export function choose(c, it, byHand = false) {
   if (c.need && !c.need(S)) return;
   if (byHand) learnFrom(S, c);
   shiftVirtue(S, moralOf(c)); tally('choices'); tally(byHand ? 'byHand' : 'byHabit');
-  if (c.T <= 0) { setAct(c); sayAnswer(c); endAct(true); c.win(0); sayResult(); finish(c); return; }
+  if (c.T <= 0) { setAct(c); sayAnswer(c); endAct(true); c.win(0); if (!c.keep || G.event?.def?.npc) eventExp(G.event, c, null); sayResult(); finish(c); return; }
   if (it && S.bag[it] > 0) S.bag[it]--; else it = null;
   S.sel = null;
   setAct(c); sayAnswer(c);
@@ -122,7 +122,7 @@ function update(dt) {
     if (!R.wait) R.t += dt;
     if (R.t >= R.dur && !R.done) {
       R.done = true;
-      afterRoll(R.win); sfx(R.win ? 'win' : 'lose'); tally(R.win ? 'rollWin' : 'rollLose'); if (R.res.v >= R.n) tally('maxRoll'); if (R.res.v <= 1) tally('minRoll'); if (R.it) tally('diceItem'); if (R.n === 100 && R.res.v >= 100) tally('hundred'); most('bigTotal', R.total); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
+      afterRoll(R.win); eventExp(G.event, R.a, R); sfx(R.win ? 'win' : 'lose'); tally(R.win ? 'rollWin' : 'rollLose'); if (R.res.v >= R.n) tally('maxRoll'); if (R.res.v <= 1) tally('minRoll'); if (R.it) tally('diceItem'); if (R.n === 100 && R.res.v >= 100) tally('hundred'); most('bigTotal', R.total); endAct(R.win); learnFromRoll(R.stat, R.win, !!(R.a.fight || G.event?.def?.fight));
       try { navigator.vibrate?.(R.win ? 25 : [40, 60, 40]); } catch (e) {}
       if (isFight(G.event, R.a)) fightResult(R.win);
       if (R.win) {
@@ -191,3 +191,4 @@ export function start(canvas) {
 G.handRoll = (() => { try { return localStorage.getItem('jadecircuit.handroll') === '1'; } catch (e) { return false; } })();
 export function setHandRoll(on) { G.handRoll = !!on; try { localStorage.setItem('jadecircuit.handroll', on ? '1' : '0'); } catch (e) {} if (!on && G.roll?.wait) rollNow(); }
 export function rollNow() { const R = G.roll; if (!R || !R.wait) return; R.wait = false; sfx('dice'); G.hooks.ui(); }
+useExpKind(kindOf);
