@@ -37,7 +37,7 @@ export const UI = {
   rankNote: b('The longest lives of everyone who plays. Each life you finish is added.', 'ชีวิตที่ยืนยาวที่สุดของผู้เล่นทุกคน ทุกชีวิตที่จบลงจะถูกเพิ่มเข้าไป'),
   rankOff: b('The online scoreboard is not set up yet.', 'ยังไม่ได้ตั้งค่ากระดานคะแนนออนไลน์'),
   rankLoading: b('Loading the ranking…', 'กำลังโหลดอันดับ…'), rankEmpty: b('No lives on the board yet. Yours could be the first.', 'ยังไม่มีชีวิตบนกระดาน ชีวิตของคุณอาจเป็นชีวิตแรก'),
-  rankFail: b('The ranking could not be loaded just now.', 'โหลดอันดับไม่ได้ในตอนนี้'), rankNameH: b('Name on the board', 'ชื่อบนกระดาน'), saved: b('Saved', 'บันทึกแล้ว'),
+  rankFail: b('The ranking could not be loaded here. It works when the game runs on its own site, such as GitHub Pages.', 'โหลดอันดับที่นี่ไม่ได้ จะใช้งานได้เมื่อเกมเปิดบนเว็บของตัวเอง เช่น GitHub Pages'), rankNameH: b('Name on the board', 'ชื่อบนกระดาน'), saved: b('Saved', 'บันทึกแล้ว'),
   age: b('Age', 'อายุ'), health: b('Health', 'สุขภาพ'), jade: b('Jade', 'หยก'), heart: b('Heart', 'จิตใจ'), corruption: b('Corruption', 'ความมืด'),
   lifeGoesOn: b('Life goes on', 'ชีวิตดำเนินต่อไป'), yearsPass: b('The years pass in rain and neon. Something will happen soon.', 'ปีผ่านไปท่ามกลางสายฝนและแสงนีออน อีกไม่นานจะมีเรื่องเกิดขึ้น'),
   endOfLife: b('The end of a life', 'จุดจบของชีวิต'), storyWritten: b('Your story is written.', 'เรื่องราวของคุณถูกจารึกแล้ว'),
