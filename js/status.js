@@ -15,6 +15,7 @@ import { autoShop } from './market.js';
 import { JOBS, BANK_RATE, income, upkeep } from './money.js';
 import { jobRank } from './jobs.js';
 import { checkTitles, breakthrough, statCap } from './titles.js';
+import { sendLife } from './scoreboard.js';
 import { gainXp, growthYear } from './growth.js';
 import { eclipseYear } from './events/eclipse.js';
 import { INV, gearBonus, gearCorrupt, findLoot, autoInventory, wornWith, beltGuard } from './inventory.js';
@@ -366,6 +367,7 @@ function recordLife(S, cause) {
   const rec = { name: S.name, age: Math.floor(S.age), who, cause, at: Date.now() };
   G.records = [...(G.records || []), rec].sort((a, c) => c.age - a.age).slice(0, 10);
   try { localStorage.setItem('jadecircuit.records', JSON.stringify(G.records)); } catch (e) {}
+  sendLife(S, rec); // to the online scoreboard, when one is set up
   return G.records.indexOf(rec) + 1;
 }
 export function die(text) {

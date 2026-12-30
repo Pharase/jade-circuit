@@ -30,11 +30,12 @@
     <h3 data-i18n="species"></h3>
     <div class="species" id="speciesBox"></div><p class="sub birthdesc" id="birthDesc"></p>
     <button id="startBtn" class="big primary" data-i18n="begin"></button>
-    <div class="trow"><button id="guideBtn1" data-i18n="guide"></button><button id="achBtn1" data-i18n="achievements"></button></div>
+    <div class="trow"><button id="guideBtn1" data-i18n="guide"></button><button id="achBtn1" data-i18n="achievements"></button><button id="rankBtn1" data-i18n="ranking"></button></div>
   </div>
 </div>
 <div class="modal" id="guideModal"><div class="mbox"><div id="guideText"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="achModal"><div class="mbox"><h3 data-i18n="achievements"></h3><p class="sub" id="achCount"></p><div class="achs" id="achList"></div><button class="mclose" data-i18n="close"></button></div></div>
+<div class="modal" id="rankModal"><div class="mbox"><h3 data-i18n="ranking"></h3><p class="sub" id="rankNote"></p><form class="row rankname" id="rankForm"><input id="rankName" maxlength="24" autocomplete="off"><button type="submit" data-i18n="save"></button></form><div class="achs" id="rankList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="recModal"><div class="mbox"><h3 data-i18n="records"></h3><p class="sub" data-i18n="recordsNote"></p><div class="achs" id="recList"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="itemModal"><div class="mbox"><h3 data-i18n="diceItems"></h3><p class="sub" data-i18n="diceItemsNote"></p><div class="bag pop" id="bagList"></div><h4 data-i18n="beltTitle"></h4><div class="belt" id="beltQuick"></div><button class="mclose" data-i18n="close"></button></div></div>
 <div class="modal" id="youModal"><div class="mbox"><h3 data-i18n="you"></h3><div class="mscroll yous"><p class="kv"><span data-i18n="pathW"></span>: <b id="path"></b></p><p class="kv"><span data-i18n="sickness"></span>: <b id="sick"></b></p><p class="kv"><span data-i18n="dream"></span>: <b id="dreamTxt"></b></p><h4 data-i18n="bloodW"></h4><div id="kindInfo"></div><h4 data-i18n="statsW"></h4><div id="statInfo"></div></div><button class="mclose" data-i18n="close"></button></div></div>
@@ -49,6 +50,7 @@
     <button id="guideBtn2" data-i18n="guide"></button>
     <button id="achBtn2" data-i18n="achievements"></button>
     <button id="recBtn" data-i18n="records"></button>
+    <button id="rankBtn2" data-i18n="ranking"></button>
     <button id="fullBtn" data-i18n="fullscreen"></button>
     <button id="titleBtn" data-i18n="toTitle"></button>
   </div>

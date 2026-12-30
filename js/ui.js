@@ -30,6 +30,7 @@ import { WAYS, startWay } from './longevity.js';
 import { openEvent } from './map.js';
 import { TITLES, epithet, bonusText, statCap } from './titles.js';
 import { QI_TYPES, qiTypes } from './skills.js';
+import { boardOn, boardName, setBoardName, topLives } from './scoreboard.js';
 import { ACTIONS, canAct, doAction, setEvents, energyLeft } from './actions.js';
 import { level, realmOf, levelNeed, statNeed, spendPoint, energyMax } from './growth.js';
 import { EVENTS as ALL_EVENTS } from './events/index.js';
@@ -391,6 +392,19 @@ function showRecords() {
   setList('recList', (G.records || []).map((r, i) => '<div class="ach got"><b>' + (i + 1) + '. ' + esc(r.name) + ' · ' + r.age + ' ' + T(UI.years) + '</b><small>' + T(r.who) + ' · ' + T(r.cause) + '</small></div>'), '<p class="sub">' + T(UI.noRecords) + '</p>');
   $('recModal').classList.add('on');
 }
+// the online ranking: the longest lives of everyone who plays
+async function showRanking() {
+  $('rankModal').classList.add('on');
+  $('rankName').value = boardName(); $('rankName').placeholder = T(UI.rankNameH);
+  $('rankForm').hidden = !boardOn();
+  if (!boardOn()) { $('rankNote').textContent = L(UI.rankOff); setList('rankList', []); return; }
+  $('rankNote').textContent = L(UI.rankLoading); setList('rankList', []);
+  try {
+    const rows = await topLives(30);
+    $('rankNote').textContent = L(rows.length ? UI.rankNote : UI.rankEmpty);
+    setList('rankList', rows.map((r, i) => '<div class="ach got"><b>' + (i + 1) + '. ' + esc(r.name) + ' · ' + Math.floor(r.years) + ' ' + T(UI.years) + '</b><small>' + esc(getLang() === 'th' ? (r.who_th || r.who_en) : r.who_en) + (r.version ? ' · v' + esc(r.version) : '') + '</small></div>'));
+  } catch (e) { $('rankNote').textContent = L(UI.rankFail); }
+}
 function showAchievements() {
   const ids = Object.keys(ACHIEVEMENTS), got = ids.filter(id => G.ach[id]).length;
   $('achCount').textContent = got + ' ' + L(UI.of) + ' ' + ids.length;
@@ -452,6 +466,8 @@ export function initUI() {
   for (const id of ['guideBtn1', 'guideBtn2']) $(id).addEventListener('click', () => { closeMenu(); first('guideText'); $('guideModal').classList.add('on'); });
   for (const id of ['achBtn1', 'achBtn2']) $(id).addEventListener('click', () => { closeMenu(); showAchievements(); });
   $('recBtn')?.addEventListener('click', () => { closeMenu(); showRecords(); });
+  for (const id of ['rankBtn1', 'rankBtn2']) $(id)?.addEventListener('click', () => { closeMenu(); showRanking(); });
+  $('rankForm')?.addEventListener('submit', ev => { ev.preventDefault(); setBoardName($('rankName').value.trim()); $('rankName').blur(); say(b('Your name on the board is saved.', 'บันทึกชื่อบนกระดานแล้ว')); });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', ev => { if (ev.target === m || ev.target.classList.contains('mclose')) m.classList.remove('on'); }));
   $('questBox2').addEventListener('click', () => { questOpen = !questOpen; refresh(); });
   $('scene').addEventListener('click', skipCut);
